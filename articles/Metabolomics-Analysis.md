@@ -460,7 +460,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] MSstatsBioNet_1.5.10 MSstats_4.20.0       BiocStyle_2.40.0    
+#> [1] MSstatsBioNet_1.7.0 MSstats_4.20.0      BiocStyle_2.40.0   
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
@@ -481,7 +481,7 @@ sessionInfo()
 #> [46] minqa_1.2.8           cachem_1.1.0          splines_4.6.2        
 #> [49] parallel_4.6.2        BiocManager_1.30.27   vctrs_0.7.3          
 #> [52] boot_1.3-32           Matrix_1.7-6          jsonlite_2.0.0       
-#> [55] bookdown_0.48         ggrepel_0.9.8         systemfonts_1.3.3    
+#> [55] bookdown_0.48         ggrepel_0.9.8         systemfonts_1.3.4    
 #> [58] limma_3.68.5          plotly_4.12.1         lgr_0.5.2            
 #> [61] tidyr_1.3.2           jquerylib_0.1.4       glue_1.8.1           
 #> [64] nloptr_2.2.1          pkgdown_2.2.1         gtable_0.3.6         
