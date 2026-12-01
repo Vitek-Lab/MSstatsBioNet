@@ -25,12 +25,13 @@
 #' }
 #'
 #' \code{neighborhood_query()} and
-#' \code{literature_expanded_subnetwork_query()} are meant for small lists:
-#' for now they stop when more than 10 rows of the entity table are
-#' selected. Both recover entities that were measured but missed the
-#' cutoffs, such as a complex member whose change was not significant. By
-#' default they add no entity outside the input
-#' (\code{restrict_to_entities = TRUE}).
+#' \code{literature_expanded_subnetwork_query()} both recover entities that
+#' were measured but missed the cutoffs, such as a complex member whose
+#' change was not significant. By default they add no entity outside the
+#' input (\code{measured_only = TRUE}).
+#' \code{literature_expanded_subnetwork_query()} is meant for small lists:
+#' for now it stops when more than 10 rows of the entity table are
+#' selected.
 #'
 #' More queries (shared regulators, regulator enrichment, paths, and
 #' others) are planned. \code{backend_capabilities(backend)$query_types} lists the
@@ -98,14 +99,10 @@ subnetwork_query <- function() {
 #' were measured but missed the cutoffs and are linked to the hits, such as
 #' a member of a complex whose change was not significant.
 #'
-#' Meant for small lists: for now \code{get_network()} stops when more than
-#' 10 rows of \code{entities} have \code{included_in_query = TRUE}
-#' (\code{passed_cutoffs} and \code{user_added} rows both count), before it
-#' sends any request. Tighten the cutoffs of
-#' \code{\link{select_entities}()} to select fewer.
-#'
 #' For INDRA, each selected entity is one request to CoGEx
-#' \code{get_statements}, which asks for all of its statements. The entity
+#' \code{get_statements}, which asks for all of its statements: a few
+#' seconds each for a well-studied protein. The number of selected entities
+#' is not limited. The entity
 #' is sent by its INDRA name (\code{entity_name} from
 #' \code{\link{convert_ids}()}), so \code{get_network()} stops when a
 #' selected row has none. Statements are kept only when one of their
@@ -119,12 +116,12 @@ subnetwork_query <- function() {
 #' \code{query_type = "neighborhood"}. \code{include_entities} is not
 #' supported.
 #'
-#' @param restrict_to_entities \code{TRUE} (default) keeps only the
-#' statements whose entities all match a row of \code{entities} (all rows,
-#' not only the selected ones), by namespace and identifier, so a
-#' biological process such as cell cycle is dropped. \code{FALSE} keeps
-#' the others too, as latent nodes (\code{measured = FALSE}). A message
-#' counts the dropped statements.
+#' @param measured_only \code{TRUE} (default) returns only measured nodes:
+#' it keeps only the statements whose entities all match a row of
+#' \code{entities} (all rows, not only the selected ones), by namespace and
+#' identifier, so a biological process such as cell cycle is dropped.
+#' \code{FALSE} keeps the others too, as latent nodes
+#' (\code{measured = FALSE}). A message counts the dropped statements.
 #' @return a \code{NeighborhoodQuery} object, to pass to
 #' \code{\link{get_network}()}
 #' @seealso \code{\link{network_queries}} for the other questions,
@@ -145,8 +142,8 @@ subnetwork_query <- function() {
 #' network <- get_network(indra, entities, neighborhood_query())
 #' network$nodes[, c("id", "included_in_query", "node_role")]
 #' }
-neighborhood_query <- function(restrict_to_entities = TRUE) {
-    new("NeighborhoodQuery", restrict_to_entities = restrict_to_entities)
+neighborhood_query <- function(measured_only = TRUE) {
+    new("NeighborhoodQuery", measured_only = measured_only)
 }
 
 #' How are my selected entities connected, and what else do the papers
@@ -205,7 +202,7 @@ neighborhood_query <- function(restrict_to_entities = TRUE) {
 #'                        literature_expanded_subnetwork_query())
 #' table(network$edges$literature_expansion)
 #' }
-literature_expanded_subnetwork_query <- function(restrict_to_entities = TRUE) {
+literature_expanded_subnetwork_query <- function(measured_only = TRUE) {
     new("LiteratureExpandedSubnetworkQuery",
-        restrict_to_entities = restrict_to_entities)
+        measured_only = measured_only)
 }

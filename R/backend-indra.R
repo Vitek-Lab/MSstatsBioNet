@@ -97,12 +97,12 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
         network
     })
 
-#' Most rows with included_in_query = TRUE that the neighborhood and
-#' literature-expanded queries take
+#' Most rows with included_in_query = TRUE that the literature-expanded
+#' subnetwork query takes
 #'
-#' Their requests grow with the number of selected rows (one per row, or
-#' one per paper behind the subnetwork), so they are meant for small lists
-#' for now. Raise it here when the queries scale.
+#' It makes one request per paper behind the subnetwork, and the number of
+#' papers grows quickly with the selection, so it is meant for small lists
+#' for now. Raise it here when the query scales.
 #' @keywords internal
 #' @noRd
 SMALL_QUERY_MAX_SELECTED <- 10L
@@ -110,13 +110,13 @@ SMALL_QUERY_MAX_SELECTED <- 10L
 #' Largest number of groundings one INDRA query takes, by query type
 #'
 #' CoGEx \code{indra_subnetwork_relations} takes fewer than 400, so at most
-#' 399. The neighborhood and literature-expanded queries make requests that
-#' grow with the selection, so they take at most
-#' \code{SMALL_QUERY_MAX_SELECTED} selected rows for now.
+#' 399. The neighborhood query sends one get_statements request per
+#' grounding, with no limit on their number. The literature-expanded query
+#' takes at most \code{SMALL_QUERY_MAX_SELECTED} selected rows for now.
 #' @keywords internal
 #' @noRd
 INDRA_MAX_NODES <- c(subnetwork = 399,
-                     neighborhood = SMALL_QUERY_MAX_SELECTED,
+                     neighborhood = Inf,
                      literature_expanded_subnetwork = SMALL_QUERY_MAX_SELECTED)
 
 #' @rdname backend_capabilities
@@ -345,14 +345,17 @@ ENTITY_TYPE_NAMES <- list(
 #' @param evidence_sources evidence sources filter
 #' @param include_entities character vector of \code{"namespace:identifier"}
 #' groundings to add to the query
+#' @param max_nodes the most groundings the query takes; the subnetwork
+#' query's by default
 #' @keywords internal
 #' @noRd
-.validateIndraSubnetworkInput <- function(groundings, evidence_sources,
-                                          include_entities) {
+.validateIndraSubnetworkInput <- function(
+        groundings, evidence_sources, include_entities,
+        max_nodes = INDRA_MAX_NODES[["subnetwork"]]) {
     unique_groundings <- unique(paste(groundings$namespace,
                                       groundings$entity_id, sep = ":"))
     num_proteins <- length(unique_groundings) + length(include_entities)
-    if (num_proteins > INDRA_MAX_NODES[["subnetwork"]]) {
+    if (num_proteins > max_nodes) {
         stop("Invalid Input Error: INDRA query must contain less than 400 proteins.  Consider lowering your p-value cutoff")
     }
     if (nrow(groundings) == 0) {

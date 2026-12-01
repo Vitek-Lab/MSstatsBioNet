@@ -50,9 +50,9 @@ setValidity("IndraBackend", function(object) {
 #' \code{NeighborhoodQuery} and \code{LiteratureExpandedSubnetworkQuery}
 #' have one slot:
 #'
-#' @slot restrict_to_entities \code{TRUE} keeps only the statements whose
-#'   entities are all rows of the entity table; \code{FALSE} adds the
-#'   others as latent nodes
+#' @slot measured_only \code{TRUE} returns only measured nodes, by keeping
+#'   only the statements whose entities are all rows of the entity table;
+#'   \code{FALSE} adds the others as latent nodes
 #'
 #' @seealso \code{\link{network_queries}}
 #' @name NetworkQuery-class
@@ -67,20 +67,20 @@ setClass("NetworkQuery", representation("VIRTUAL"))
 setClass("SubnetworkQuery", contains = "NetworkQuery")
 
 setClass("NeighborhoodQuery", contains = "NetworkQuery",
-         representation(restrict_to_entities = "logical"))
+         representation(measured_only = "logical"))
 
 setClass("LiteratureExpandedSubnetworkQuery", contains = "NetworkQuery",
-         representation(restrict_to_entities = "logical"))
+         representation(measured_only = "logical"))
 
-.validate_restrict_to_entities <- function(object) {
-    value <- object@restrict_to_entities
+.validate_measured_only <- function(object) {
+    value <- object@measured_only
     if (length(value) != 1 || is.na(value)) {
-        return("restrict_to_entities must be TRUE or FALSE")
+        return("measured_only must be TRUE or FALSE")
     }
     TRUE
 }
 
-setValidity("NeighborhoodQuery", .validate_restrict_to_entities)
+setValidity("NeighborhoodQuery", .validate_measured_only)
 
 setValidity("LiteratureExpandedSubnetworkQuery",
-            .validate_restrict_to_entities)
+            .validate_measured_only)

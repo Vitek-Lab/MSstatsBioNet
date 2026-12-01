@@ -155,3 +155,51 @@
     )
     sent
 }
+
+# A subnetwork relation in the indra_subnetwork_relations form
+.subnetwork_relation <- function(hash, source, target, source_id, target_id,
+                                 evidence_count = 2L) {
+    list(source_ns = "HGNC", source_id = source_id, source_name = source,
+         target_ns = "HGNC", target_id = target_id, target_name = target,
+         data = list(stmt_type = "Complex", belief = 0.95,
+                     evidence_count = evidence_count,
+                     source_counts = '{"biogrid": 2}',
+                     stmt_json = paste0('{"type": "Complex", "matches_hash": "',
+                                        hash, '"}')))
+}
+
+.mock_literature_expansion <- function(pmids_for_hashes, stmts_for_pmids,
+                                       stmts_meta = list(),
+                                       env = parent.frame()) {
+    calls <- new.env()
+    calls$pmids <- character(0)
+    local_mocked_bindings(
+        .callIndraCogexApi = function(namespaces, ids, force_include_other,
+                                      cogex_url) {
+            list(.subnetwork_relation("100", "RPA1", "RPA2", "10289",
+                                      "10290"))
+        },
+        .call_indra_pmids_for_stmt_hashes = function(statement_ids,
+                                                     cogex_url) {
+            pmids_for_hashes[intersect(statement_ids,
+                                       names(pmids_for_hashes))]
+        },
+        .call_indra_stmts_for_pmids = function(pmids, cogex_url) {
+            calls$pmids <- c(calls$pmids, pmids)
+            response <- stmts_for_pmids[[pmids]]
+            if (identical(response, "fail")) {
+                stop("HTTP status 504")
+            }
+            response
+        },
+        .call_indra_stmts_meta_for_stmt_hashes = function(statement_ids,
+                                                          cogex_url) {
+            Filter(function(record) record$data$stmt_hash %in% statement_ids,
+                   stmts_meta)
+        },
+        .pause_between_requests = function() NULL,
+        .get_current_time = function() .query_type_retrieval_time(),
+        .env = env
+    )
+    calls
+}

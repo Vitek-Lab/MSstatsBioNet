@@ -4,15 +4,15 @@
 \alias{neighborhood_query}
 \title{Which entities are directly linked to each selected entity?}
 \usage{
-neighborhood_query(restrict_to_entities = TRUE)
+neighborhood_query(measured_only = TRUE)
 }
 \arguments{
-\item{restrict_to_entities}{\code{TRUE} (default) keeps only the
-statements whose entities all match a row of \code{entities} (all rows,
-not only the selected ones), by namespace and identifier, so a
-biological process such as cell cycle is dropped. \code{FALSE} keeps
-the others too, as latent nodes (\code{measured = FALSE}). A message
-counts the dropped statements.}
+\item{measured_only}{\code{TRUE} (default) returns only measured nodes:
+it keeps only the statements whose entities all match a row of
+\code{entities} (all rows, not only the selected ones), by namespace and
+identifier, so a biological process such as cell cycle is dropped.
+\code{FALSE} keeps the others too, as latent nodes
+(\code{measured = FALSE}). A message counts the dropped statements.}
 }
 \value{
 a \code{NeighborhoodQuery} object, to pass to
@@ -25,14 +25,10 @@ were measured but missed the cutoffs and are linked to the hits, such as
 a member of a complex whose change was not significant.
 }
 \details{
-Meant for small lists: for now \code{get_network()} stops when more than
-10 rows of \code{entities} have \code{included_in_query = TRUE}
-(\code{passed_cutoffs} and \code{user_added} rows both count), before it
-sends any request. Tighten the cutoffs of
-\code{\link{select_entities}()} to select fewer.
-
 For INDRA, each selected entity is one request to CoGEx
-\code{get_statements}, which asks for all of its statements. The entity
+\code{get_statements}, which asks for all of its statements: a few
+seconds each for a well-studied protein. The number of selected entities
+is not limited. The entity
 is sent by its INDRA name (\code{entity_name} from
 \code{\link{convert_ids}()}), so \code{get_network()} stops when a
 selected row has none. Statements are kept only when one of their
