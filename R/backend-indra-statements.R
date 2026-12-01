@@ -148,9 +148,10 @@ setMethod("get_network",
         base_hashes <- unique(base_edges$statement_id)
 
         pmids <- .fetch_pmids_for_statements(base_hashes, backend@cogex_url)
-        statements <- .fetch_statements_for_pmids(
+        fetched <- .fetch_statements_for_pmids(
             pmids, backend@cogex_url, grounding_lookup,
-            query@measured_only)
+            query@measured_only, query@max_statements_per_pmid)
+        statements <- fetched$statements
         statements <- statements[!.statement_hashes(statements) %in%
                                      base_hashes]
         metadata <- .fetch_statement_metadata(.statement_hashes(statements),
@@ -189,7 +190,11 @@ setMethod("get_network",
                 evidence_sources = evidence_sources,
                 include_entities = include_entities,
                 measured_only = query@measured_only,
-                pmid_count = length(pmids)),
+                max_statements_per_pmid = if (is.finite(
+                    query@max_statements_per_pmid))
+                    query@max_statements_per_pmid else NULL,
+                pmid_count = length(pmids),
+                skipped_pmid_count = length(fetched$too_large)),
             retrieved_at = retrieved_at)
         network <- list(nodes = nodes, edges = edges, provenance = provenance)
         validate_network(network)
@@ -500,19 +505,26 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
 #' A high-throughput paper can hold tens of thousands of statements, so each
 #' paper's statements are filtered to the entity table as they arrive (with
 #' \code{measured_only}), and a paper whose request fails is skipped
-#' with a warning.
+#' with a warning. A paper with more distinct statements than
+#' \code{max_statements_per_pmid} (counted before the entity filter) is
+#' left out, with a message.
 #' @param pmids PubMed IDs
 #' @param cogex_url base URL of INDRA CoGEx
 #' @param grounding_lookup from \code{.build_grounding_lookup()}
 #' @param measured_only the query's setting
-#' @return list of statements, unique by \code{matches_hash}
+#' @param max_statements_per_pmid the query's setting, \code{Inf} for no
+#' limit
+#' @return list of \code{statements} (unique by \code{matches_hash}) and
+#' \code{too_large}, the PubMed IDs left out for their size
 #' @keywords internal
 #' @noRd
 .fetch_statements_for_pmids <- function(pmids, cogex_url, grounding_lookup,
-                                        measured_only) {
+                                        measured_only,
+                                        max_statements_per_pmid = Inf) {
     statements <- list()
     dropped_hashes <- character(0)
     failed <- character(0)
+    too_large <- character(0)
     if (length(pmids) > 0) {
         message("Fetching the statements of ", length(pmids),
                 " PubMed ID(s), one request each.")
@@ -528,6 +540,11 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
             failed <- c(failed, pmids[i])
             next
         }
+        n_statements <- length(unique(.statement_hashes(paper_statements)))
+        if (n_statements > max_statements_per_pmid) {
+            too_large <- c(too_large, pmids[i])
+            next
+        }
         keep <- .statements_in_entities(paper_statements, grounding_lookup,
                                         measured_only)
         dropped_hashes <- c(dropped_hashes,
@@ -539,11 +556,17 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
                 "request failed: ", .list_values_for_message(failed), ".",
                 call. = FALSE)
     }
+    if (length(too_large) > 0) {
+        message("Left out ", length(too_large), " PubMed ID(s) with more ",
+                "than ", max_statements_per_pmid, " statements ",
+                "(max_statements_per_pmid): ",
+                .list_values_for_message(too_large), ".")
+    }
     statements <- statements[!duplicated(.statement_hashes(statements))]
     .message_unmeasured_statements(
         length(unique(dropped_hashes)),
         length(unique(dropped_hashes)) + length(statements))
-    statements
+    list(statements = statements, too_large = too_large)
 }
 
 #' Get the evidence counts and sources of statements from CoGEx

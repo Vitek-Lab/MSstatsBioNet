@@ -5,7 +5,10 @@
 \title{How are my selected entities connected, and what else do the papers
 behind those connections link?}
 \usage{
-literature_expanded_subnetwork_query(measured_only = TRUE)
+literature_expanded_subnetwork_query(
+  measured_only = TRUE,
+  max_statements_per_pmid = NULL
+)
 }
 \arguments{
 \item{measured_only}{\code{TRUE} (default) returns only measured nodes:
@@ -15,6 +18,10 @@ it keeps only the statements whose entities all match a row of
 biological process such as cell cycle is dropped.
 \code{FALSE} keeps the others too, as latent nodes
 (\code{measured = FALSE}). A message counts the dropped statements.}
+
+\item{max_statements_per_pmid}{\code{NULL} (the default) for no limit,
+or the most statements a paper can have for its statements to be added,
+e.g. \code{20}: a paper with 25 statements is left out.}
 }
 \value{
 a \code{LiteratureExpandedSubnetworkQuery} object, to pass to
@@ -44,6 +51,14 @@ paper whose request fails is skipped with a warning), and the evidence
 counts of the added statements from \code{get_stmts_meta_for_stmt_hashes}.
 A message gives the number of papers and of added edges.
 
+\code{max_statements_per_pmid} leaves out papers with many statements,
+such as high-throughput screens, whose statements are seldom about the
+hits in particular. A paper is left out when CoGEx has more statements
+from it than the limit, counted before \code{measured_only} drops
+those outside the input. It is still fetched (the count comes with its
+statements), and a message lists the papers left out. Edges of the
+subnetwork itself are kept, whatever their papers.
+
 Nodes that are rows of \code{entities} but were not selected get
 \code{measured = TRUE}, \code{included_in_query = FALSE}, their own
 statistics, and \code{node_role = "literature_neighbor"}. All edges get
@@ -55,6 +70,7 @@ subnetwork, as in \code{subnetwork_query()}.
 }
 \examples{
 literature_expanded_subnetwork_query()
+literature_expanded_subnetwork_query(max_statements_per_pmid = 20)
 \donttest{
 input <- data.frame(Protein = c("CHEK1", "RPA1", "RPA2", "RPA3"),
                     log2FC = c(2, 1.5, 1.8, 0.4),
@@ -67,6 +83,10 @@ entities <- select_entities(entities, pvalue_cutoff = 0.05)
 network <- get_network(indra, entities,
                        literature_expanded_subnetwork_query())
 table(network$edges$literature_expansion)
+# Leave out papers with more than 20 statements
+network <- get_network(indra, entities,
+                       literature_expanded_subnetwork_query(
+                           max_statements_per_pmid = 20))
 }
 }
 \seealso{

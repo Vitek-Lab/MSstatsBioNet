@@ -12,6 +12,21 @@ test_that("the query constructors make their classes, measured_only by default",
     expect_false(query@measured_only)
 })
 
+test_that("literature_expanded_subnetwork_query() has no paper size limit by default", {
+    expect_equal(literature_expanded_subnetwork_query()@max_statements_per_pmid,
+                 Inf)
+    query <- literature_expanded_subnetwork_query(max_statements_per_pmid = 20)
+    expect_equal(query@max_statements_per_pmid, 20)
+})
+
+test_that("literature_expanded_subnetwork_query() rejects an invalid max_statements_per_pmid", {
+    for (limit in list(0, 2.5, -1, NA_real_, c(10, 20), "20")) {
+        expect_error(
+            literature_expanded_subnetwork_query(max_statements_per_pmid = limit),
+            "max_statements_per_pmid must be NULL or a whole number")
+    }
+})
+
 test_that("the query constructors reject an invalid measured_only", {
     expect_error(neighborhood_query(NA), "measured_only")
     expect_error(neighborhood_query(c(TRUE, FALSE)), "measured_only")
@@ -695,6 +710,63 @@ test_that("a paper whose request fails is skipped with a warning", {
             literature_expanded_subnetwork_query())),
         "Skipped 1 PubMed ID\\(s\\) whose INDRA request failed: 1")
     expect_true("200" %in% network$edges$statement_id)
+})
+
+# A paper's statements: one RPA3-RPA2 Complex plus n - 1 statements with
+# an entity outside the input, which measured_only drops after counting
+.paper_statements <- function(first_hash, n) {
+    cell_cycle <- list(name = "cell cycle", db_refs = list(GO = "GO:0007049"))
+    others <- lapply(seq_len(n - 1), function(i) {
+        .two_agent_statement(paste0(first_hash, "_", i), "Activation",
+                             .rpa_agents$RPA1, cell_cycle)
+    })
+    c(list(.complex_statement(first_hash, list(.rpa_agents$RPA3,
+                                               .rpa_agents$RPA2))),
+      others)
+}
+
+test_that("max_statements_per_pmid leaves out papers with more statements than the limit", {
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("small", "large")),
+        stmts_for_pmids = list(
+            # At the limit: kept
+            "small" = .paper_statements("200", 20),
+            # Over it, though only one statement is among the entities
+            "large" = .paper_statements("300", 25)))
+    messages <- character(0)
+    network <- withCallingHandlers(
+        get_network(indra_backend(), .rpa_entities(),
+                    literature_expanded_subnetwork_query(
+                        max_statements_per_pmid = 20)),
+        message = function(m) {
+            messages <<- c(messages, conditionMessage(m))
+            invokeRestart("muffleMessage")
+        })
+    expect_true(any(grepl(paste("Left out 1 PubMed ID\\(s\\) with more than",
+                                "20 statements \\(max_statements_per_pmid\\):",
+                                "large"), messages)))
+    expect_setequal(network$edges$statement_id, c("100", "200"))
+    # The subnetwork edge stays, whatever its papers
+    expect_equal(network$edges$literature_expansion[
+        network$edges$statement_id == "100"], FALSE)
+    parameters <- jsonlite::fromJSON(network$provenance$parameters)
+    expect_equal(parameters$max_statements_per_pmid, 20)
+    expect_equal(parameters$pmid_count, 2)
+    expect_equal(parameters$skipped_pmid_count, 1)
+    expect_no_error(validate_network(network))
+})
+
+test_that("without max_statements_per_pmid, large papers are added", {
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("large")),
+        stmts_for_pmids = list("large" = .paper_statements("300", 25)))
+    network <- suppressMessages(get_network(
+        indra_backend(), .rpa_entities(),
+        literature_expanded_subnetwork_query()))
+    expect_true("300" %in% network$edges$statement_id)
+    parameters <- jsonlite::fromJSON(network$provenance$parameters)
+    expect_null(parameters$max_statements_per_pmid)
+    expect_equal(parameters$skipped_pmid_count, 0)
 })
 
 test_that("a subnetwork with no papers gives the subnetwork edges only", {

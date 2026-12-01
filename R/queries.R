@@ -188,6 +188,14 @@ neighborhood_query <- function(measured_only = TRUE) {
 #' counts of the added statements from \code{get_stmts_meta_for_stmt_hashes}.
 #' A message gives the number of papers and of added edges.
 #'
+#' \code{max_statements_per_pmid} leaves out papers with many statements,
+#' such as high-throughput screens, whose statements are seldom about the
+#' hits in particular. A paper is left out when CoGEx has more statements
+#' from it than the limit, counted before \code{measured_only} drops
+#' those outside the input. It is still fetched (the count comes with its
+#' statements), and a message lists the papers left out. Edges of the
+#' subnetwork itself are kept, whatever their papers.
+#'
 #' Nodes that are rows of \code{entities} but were not selected get
 #' \code{measured = TRUE}, \code{included_in_query = FALSE}, their own
 #' statistics, and \code{node_role = "literature_neighbor"}. All edges get
@@ -198,6 +206,9 @@ neighborhood_query <- function(measured_only = TRUE) {
 #' subnetwork, as in \code{subnetwork_query()}.
 #'
 #' @inheritParams neighborhood_query
+#' @param max_statements_per_pmid \code{NULL} (the default) for no limit,
+#' or the most statements a paper can have for its statements to be added,
+#' e.g. \code{20}: a paper with 25 statements is left out.
 #' @return a \code{LiteratureExpandedSubnetworkQuery} object, to pass to
 #' \code{\link{get_network}()}
 #' @seealso \code{\link{network_queries}} for the other questions,
@@ -206,6 +217,7 @@ neighborhood_query <- function(measured_only = TRUE) {
 #' @export
 #' @examples
 #' literature_expanded_subnetwork_query()
+#' literature_expanded_subnetwork_query(max_statements_per_pmid = 20)
 #' \donttest{
 #' input <- data.frame(Protein = c("CHEK1", "RPA1", "RPA2", "RPA3"),
 #'                     log2FC = c(2, 1.5, 1.8, 0.4),
@@ -218,8 +230,21 @@ neighborhood_query <- function(measured_only = TRUE) {
 #' network <- get_network(indra, entities,
 #'                        literature_expanded_subnetwork_query())
 #' table(network$edges$literature_expansion)
+#' # Leave out papers with more than 20 statements
+#' network <- get_network(indra, entities,
+#'                        literature_expanded_subnetwork_query(
+#'                            max_statements_per_pmid = 20))
 #' }
-literature_expanded_subnetwork_query <- function(measured_only = TRUE) {
+literature_expanded_subnetwork_query <- function(measured_only = TRUE,
+                                                 max_statements_per_pmid = NULL) {
+    if (is.null(max_statements_per_pmid)) {
+        max_statements_per_pmid <- Inf
+    }
+    if (!is.numeric(max_statements_per_pmid)) {
+        stop("max_statements_per_pmid must be NULL or a whole number of ",
+             "at least 1", call. = FALSE)
+    }
     new("LiteratureExpandedSubnetworkQuery",
-        measured_only = measured_only)
+        measured_only = measured_only,
+        max_statements_per_pmid = as.numeric(max_statements_per_pmid))
 }
