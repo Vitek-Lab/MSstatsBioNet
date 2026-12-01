@@ -75,11 +75,6 @@ importFrom(methods,
   setMethod,
   setValidity
 )
-importFrom(r2r,
-  hashmap,
-  keys,
-  query
-)
 importFrom(rentrez,entrez_fetch)
 importFrom(stats,
   cor,

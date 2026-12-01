@@ -291,6 +291,12 @@ edges it drops, and also drops edges left with no evidence when
 `evidence_count_cutoff` is below 1. The curation lookup reads evidence
 hashes as character, so two hashes can no longer round to one number and
 be counted once.
+* Merging duplicate INDRA statements into edges now takes time linear in the
+number of statements; it was quadratic. A `neighborhood_query()` with
+`measured_only = FALSE` on CHEK1, RPA1, and RPA2 (about 15,000 statements)
+went from about 40 s to under 1 s. Edges now come in the order of the
+response; before, the order was arbitrary. The package no longer imports
+`r2r`.
 
 # MSstatsBioNet 0.99.0
 

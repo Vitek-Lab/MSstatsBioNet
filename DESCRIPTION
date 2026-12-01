@@ -21,7 +21,6 @@ Depends:
 Imports: 
     httr,
     jsonlite,
-    r2r,
     tidyr,
     htmlwidgets,
     grDevices,
