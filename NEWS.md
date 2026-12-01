@@ -113,6 +113,10 @@ The literature-expanded query is meant for small lists for now:
     paper, and adds them. Edges have
     `query_type = "literature_expanded_subnetwork"`, and the new edge column
     `literature_expansion` says which edges were added.
+    `max_statements_per_pmid` (default `NULL`, no limit) leaves out papers
+    with more statements than the limit, such as high-throughput screens;
+    the count is taken before `measured_only` drops statements outside the
+    input, and subnetwork edges are kept whatever their papers.
     * Both keep only statements whose entities are all rows of the entity
     table (`measured_only = TRUE`, the default), matched by namespace
     and identifier; `FALSE` adds the others as latent nodes.

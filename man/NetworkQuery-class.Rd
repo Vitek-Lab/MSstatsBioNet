@@ -14,7 +14,9 @@ constructor such as \code{\link{subnetwork_query}()}. See
 }
 \details{
 \code{NeighborhoodQuery} and \code{LiteratureExpandedSubnetworkQuery}
-have one slot:
+have the slot \code{measured_only};
+\code{LiteratureExpandedSubnetworkQuery} also has
+\code{max_statements_per_pmid}:
 }
 \section{Slots}{
 
@@ -22,6 +24,9 @@ have one slot:
 \item{\code{measured_only}}{\code{TRUE} returns only measured nodes, by keeping
 only the statements whose entities are all rows of the entity table;
 \code{FALSE} adds the others as latent nodes}
+
+\item{\code{max_statements_per_pmid}}{papers with more statements than this are
+left out of the expansion; \code{Inf} for no limit}
 }}
 
 \seealso{
