@@ -158,15 +158,18 @@
         # CHEBI:1234)
         key <- paste(edge$source_ns, edge$source_id, edge$target_ns,
                      edge$target_id, edge$data$stmt_type, sep = "_")
-        json_object <- fromJSON(edge$data$stmt_json)
-        # matches_hash is a JSON string, so it keeps full precision. The
-        # numeric data$stmt_hash does not: hashes exceed 2^53.
-        edge$statement_id <- as.character(json_object$matches_hash)
-        if (!is.null(json_object$residue) && !is.null(json_object$position)) {
-            edge$site = paste0(json_object$residue, json_object$position)
+        # Relations built from Statement JSON (.statements_to_relations())
+        # carry statement_id and site already
+        if (is.null(edge$statement_id)) {
+            json_object <- fromJSON(edge$data$stmt_json)
+            # matches_hash is a JSON string, so it keeps full precision. The
+            # numeric data$stmt_hash does not: hashes exceed 2^53.
+            edge$statement_id <- as.character(json_object$matches_hash)
+            edge$site <- .format_statement_site(json_object$residue,
+                                                json_object$position)
+        }
+        if (!is.na(edge$site)) {
             key <- paste(key, edge$site, sep = "_")
-        } else {
-            edge$site = NA_character_
         }
         if (!key %in% keys(edgeToMetadataMapping) ||
             edge$data$evidence_count > edgeToMetadataMapping[[key]]$data$evidence_count) {
@@ -179,16 +182,31 @@
     return(edgeToMetadataMapping)
 }
 
+#' The site of a modification statement, e.g. "S148"
+#' @param residue,position the statement's residue and position, or
+#' \code{NULL}
+#' @return a single string, \code{NA} unless both are given
+#' @keywords internal
+#' @noRd
+.format_statement_site <- function(residue, position) {
+    if (is.null(residue) || is.null(position)) {
+        return(NA_character_)
+    }
+    paste0(residue, position)
+}
+
 #' Construct edges data.frame from INDRA response
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
+#' @param query_type the \code{query_type} of the edges
 #' @importFrom r2r query keys
 #' @importFrom jsonlite fromJSON
 #' @return edge data.frame
 #' @keywords internal
 #' @noRd
-.constructEdgesDataFrame <- function(res, grounding_lookup) {
+.constructEdgesDataFrame <- function(res, grounding_lookup,
+                                     query_type = "subnetwork") {
     res <- .collapseDuplicateEdgesIntoEdgeToMetadataMapping(res, grounding_lookup)
     statements <- lapply(keys(res), function(x) query(res, x))
     interaction <- vapply(statements, function(x) x$data$stmt_type, "")
@@ -207,7 +225,7 @@
         evidence_url = vapply(statements, function(x) x$evidence_url, ""),
         statement_id = vapply(statements, function(x) x$statement_id, ""),
         backend_database = rep("INDRA", length(statements)),
-        query_type = rep("subnetwork", length(statements)),
+        query_type = rep(query_type, length(statements)),
         evidence_sources = vapply(statements, function(x) {
             x$data$source_counts
         }, ""),
@@ -250,6 +268,12 @@
     edges <- edges[rep(seq_len(nrow(edges)), n_pairs), , drop = FALSE]
     edges$source <- as.character(unlist(lapply(node_pairs, `[[`, "source")))
     edges$target <- as.character(unlist(lapply(node_pairs, `[[`, "target")))
+    # Two groundings of one row (RPA1 and its alias POLR1A) map a statement
+    # between them onto the same node pair twice
+    key_columns <- intersect(c("source", "target", "statement_id", "site"),
+                             colnames(edges))
+    edges <- edges[!duplicated(edges[, key_columns, drop = FALSE]), ,
+                   drop = FALSE]
     rownames(edges) <- NULL
     edges
 }
