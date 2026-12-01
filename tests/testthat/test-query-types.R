@@ -197,11 +197,172 @@ test_that("a selected entity with no INDRA name stops before any request", {
         "by its name \\(entity_name\\), and these rows have none: RPA1")
 })
 
-test_that("neighborhood_query() rejects include_entities", {
-    expect_error(get_network(indra_backend(), .rpa_entities(),
-                             neighborhood_query(),
-                             include_entities = "HGNC:1234"),
-                 "does not take include_entities")
+# --- include_entities: starting points outside the input ---
+
+.atr_agent <- .hgnc_agent("ATR", "882")
+
+# Mocks the CoGEx HGNC name lookup; records the IDs asked for
+.mock_hgnc_names <- function(names_by_id, env = parent.frame()) {
+    asked <- new.env()
+    asked$ids <- character(0)
+    local_mocked_bindings(
+        .callGetHgncNamesFromHgncIdsApi = function(hgnc_ids, cogex_url) {
+            asked$ids <- c(asked$ids, unlist(hgnc_ids))
+            names_by_id[intersect(unlist(hgnc_ids), names(names_by_id))]
+        },
+        .env = env
+    )
+    asked
+}
+
+.deselect_all <- function(entities) {
+    entities$included_in_query <- FALSE
+    entities$user_added <- FALSE
+    entities
+}
+
+.atr_responses <- function() {
+    cell_cycle <- list(name = "cell cycle", db_refs = list(GO = "GO:0007049"))
+    list(ATR = list(
+        statements = list(
+            .modification_statement("10", .atr_agent, .rpa_agents$RPA3,
+                                    "S", "33"),
+            .modification_statement("11", .atr_agent, .rpa_agents$CHEK1,
+                                    "S", "345"),
+            .two_agent_statement("12", "Activation", .atr_agent,
+                                 cell_cycle)),
+        source_counts = list("10" = list(signor = 2L),
+                             "11" = list(psp = 30L),
+                             "12" = list(reach = 4L))))
+}
+
+test_that("include_entities queries a protein that was not measured", {
+    asked <- .mock_hgnc_names(list("882" = "ATR"))
+    sent <- .mock_get_statements(.atr_responses())
+    network <- suppressMessages(get_network(
+        indra_backend(), .deselect_all(.rpa_entities()),
+        neighborhood_query(), include_entities = "HGNC:882"))
+    expect_equal(asked$ids, "882")
+    expect_equal(sent$agents, "ATR")
+    expect_no_error(validate_network(network))
+    atr <- network$nodes[network$nodes$id == "ATR", ]
+    expect_false(atr$measured)
+    expect_true(atr$included_in_query)
+    expect_equal(atr$node_role, "user_added")
+    expect_equal(c(atr$namespace, atr$entity_id), c("HGNC", "882"))
+    expect_true(is.na(atr$logFC))
+    # Its neighbors in the data, with their statistics
+    neighbors <- network$nodes[network$nodes$id != "ATR", ]
+    expect_setequal(neighbors$id, c("RPA3", "CHEK1"))
+    expect_true(all(neighbors$measured))
+    expect_false(any(neighbors$included_in_query))
+    expect_true(all(neighbors$node_role == "neighbor"))
+    expect_equal(neighbors$logFC[neighbors$id == "CHEK1"], 2)
+    # measured_only lets the added protein through, not cell cycle
+    expect_false("cell cycle" %in% network$nodes$id)
+    expect_setequal(network$edges$target, c("RPA3", "CHEK1"))
+    parameters <- jsonlite::fromJSON(network$provenance$parameters)
+    expect_equal(parameters$include_entities, "HGNC:882")
+})
+
+test_that("include_entities adds starting points to the selected rows", {
+    .mock_hgnc_names(list("882" = "ATR"))
+    responses <- .atr_responses()
+    responses$CHEK1 <- list(
+        statements = list(.complex_statement(
+            "20", list(.rpa_agents$CHEK1, .rpa_agents$RPA1))),
+        source_counts = list("20" = list(biogrid = 1L)))
+    sent <- .mock_get_statements(responses)
+    expect_message(
+        network <- get_network(indra_backend(), .rpa_entities(),
+                               neighborhood_query(),
+                               include_entities = "HGNC:882"),
+        "each of 3 selected proteins and 1 added entity\\?")
+    expect_setequal(sent$agents, c("CHEK1", "RPA1", "RPA2", "ATR"))
+    expect_true(all(c("ATR", "RPA3") %in% network$nodes$id))
+    expect_equal(network$nodes$node_role[network$nodes$id == "CHEK1"],
+                 "passed_cutoffs")
+})
+
+test_that("the question names only the added entities when none is selected", {
+    .mock_hgnc_names(list("882" = "ATR"))
+    .mock_get_statements(.atr_responses())
+    expect_message(
+        get_network(indra_backend(), .deselect_all(.rpa_entities()),
+                    neighborhood_query(), include_entities = "HGNC:882"),
+        "directly linked to each of 1 added entity\\?")
+})
+
+test_that("an include_entities grounding in the input selects its row", {
+    asked <- .mock_hgnc_names(list())
+    responses <- list(RPA3 = list(
+        statements = list(.complex_statement(
+            "30", list(.rpa_agents$RPA3, .rpa_agents$RPA2))),
+        source_counts = list("30" = list(biogrid = 3L))))
+    sent <- .mock_get_statements(responses)
+    network <- suppressMessages(get_network(
+        indra_backend(), .deselect_all(.rpa_entities()),
+        neighborhood_query(), include_entities = "HGNC:10291"))
+    expect_length(asked$ids, 0)
+    expect_equal(sent$agents, "RPA3")
+    rpa3 <- network$nodes[network$nodes$id == "RPA3", ]
+    expect_true(rpa3$measured)
+    expect_true(rpa3$included_in_query)
+    expect_equal(rpa3$node_role, "user_added")
+    expect_equal(rpa3$logFC, 0.4)
+    expect_equal(network$nodes$node_role[network$nodes$id == "RPA2"],
+                 "neighbor")
+})
+
+test_that("measured_only = FALSE keeps the added protein's other neighbors", {
+    .mock_hgnc_names(list("882" = "ATR"))
+    .mock_get_statements(.atr_responses())
+    network <- suppressMessages(get_network(
+        indra_backend(), .deselect_all(.rpa_entities()),
+        neighborhood_query(measured_only = FALSE),
+        include_entities = "HGNC:882"))
+    cell_cycle <- network$nodes[network$nodes$id == "cell cycle", ]
+    expect_equal(cell_cycle$node_role, "neighbor")
+    expect_equal(network$nodes$node_role[network$nodes$id == "ATR"],
+                 "user_added")
+})
+
+test_that("include_entities outside HGNC, or malformed, stop before any request", {
+    local_mocked_bindings(
+        .call_indra_get_statements = function(...) stop("request was sent"),
+        .callGetHgncNamesFromHgncIdsApi = function(...) {
+            stop("request was sent")
+        }
+    )
+    entities <- .deselect_all(.rpa_entities())
+    expect_error(get_network(indra_backend(), entities, neighborhood_query(),
+                             include_entities = "CHEBI:15422"),
+                 "in the namespace HGNC for now.*CHEBI:15422")
+    expect_error(get_network(indra_backend(), entities, neighborhood_query(),
+                             include_entities = "HGNC882"),
+                 "Invalid identifier format: HGNC882")
+    expect_error(get_network(indra_backend(), entities, neighborhood_query(),
+                             include_entities = 882),
+                 "must be a character vector")
+})
+
+test_that("an include_entities grounding INDRA can't name stops", {
+    .mock_hgnc_names(list())
+    local_mocked_bindings(
+        .call_indra_get_statements = function(...) stop("request was sent"))
+    expect_error(
+        suppressMessages(get_network(
+            indra_backend(), .deselect_all(.rpa_entities()),
+            neighborhood_query(), include_entities = "HGNC:99999999")),
+        "INDRA has no name for these include_entities.*HGNC:99999999")
+})
+
+test_that("a neighborhood with nothing selected and nothing added stops", {
+    expect_error(
+        suppressMessages(get_network(indra_backend(),
+                                     .deselect_all(.rpa_entities()),
+                                     neighborhood_query())),
+        "at least one protein")
 })
 
 # --- Statement JSON parser ---

@@ -51,27 +51,36 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 # grounding, sent by name with no limit. Statements are kept when an agent
 # carries the selected grounding, deduplicated on matches_hash, filtered to
 # the entity table (measured_only), and built into a network whose
-# unselected rows are "neighbor" nodes.
+# unselected rows are "neighbor" nodes. include_entities are queried too:
+# those that are rows of the entity table are selected (as with
+# select_entities(force_include = )), and the others are latent
+# "user_added" nodes, named through CoGEx, that measured_only lets through.
 #' @rdname get_network
 #' @export
 setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
     function(backend, entities, query, interaction_types = NULL,
              min_evidence = 1, min_confidence = NULL,
              evidence_sources = NULL, include_entities = NULL, ...) {
-        if (length(include_entities) > 0) {
-            stop("neighborhood_query() does not take include_entities. ",
-                 "To query an entity of the input that fails the cutoffs, ",
-                 "use select_entities(force_include = ).", call. = FALSE)
-        }
+        .validate_entities(entities)
+        added <- .parse_neighborhood_include_entities(include_entities)
+        entities <- .select_included_entity_rows(entities, added)
+        outside <- added[!added$id %in% .entity_grounding_keys(entities), ,
+                         drop = FALSE]
         groundings <- .get_groundings_to_query(entities)
         .validateIndraSubnetworkInput(
-            groundings, evidence_sources, NULL,
+            .combine_query_groundings(groundings, outside),
+            evidence_sources, NULL,
             max_nodes = INDRA_MAX_NODES[["neighborhood"]])
         .check_min_confidence(min_confidence)
-        agents <- .get_query_agents(groundings, "neighborhood_query()")
+        outside <- .name_outside_entities(outside, backend@cogex_url)
+        agents <- .get_query_agents(
+            .combine_query_groundings(groundings, outside),
+            "neighborhood_query()")
         message(.describe_neighborhood_question(entities, groundings,
+                                                outside$id,
                                                 query@measured_only))
-        grounding_lookup <- .build_grounding_lookup(entities)
+        grounding_lookup <- .allow_outside_groundings(
+            .build_grounding_lookup(entities), outside$id)
         response <- .fetch_neighborhood_statements(agents, backend@cogex_url)
         retrieved_at <- .get_current_time()
         statements <- .filter_statements_to_entities(
@@ -84,7 +93,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
         network <- .build_statement_network(
             relations, grounding_lookup, "neighborhood", "neighbor",
             interaction_types, min_evidence, min_confidence,
-            evidence_sources)
+            evidence_sources, include_entities = outside$id)
         network$provenance <- .build_provenance(
             backend_database = "INDRA", query_type = "neighborhood",
             backend_url = backend@cogex_url,
@@ -96,6 +105,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
                 min_evidence = min_evidence,
                 min_confidence = min_confidence,
                 evidence_sources = evidence_sources,
+                include_entities = include_entities,
                 measured_only = query@measured_only),
             retrieved_at = retrieved_at)
         validate_network(network)
@@ -239,16 +249,175 @@ setMethod("get_network",
 #' The question a neighborhood query asks, with the entity counts
 #' @param entities entity table
 #' @param groundings groundings of the rows to query
+#' @param include_entities groundings added to the query from outside the
+#' input
 #' @param measured_only the query's setting
 #' @return a single string
 #' @keywords internal
 #' @noRd
 .describe_neighborhood_question <- function(entities, groundings,
+                                            include_entities,
                                             measured_only) {
     paste0("INDRA neighborhood: which entities ",
            if (measured_only) "in the input " else "",
            "are directly linked to each of ",
-           .describe_query_selection(entities, groundings), "?")
+           .describe_query_selection(entities, groundings, include_entities),
+           "?")
+}
+
+#' Namespaces neighborhood_query() takes in include_entities
+#'
+#' CoGEx get_statements matches agents by name, and CoGEx names HGNC IDs
+#' (get_hgnc_names_from_hgnc_ids). Other namespaces need a name lookup.
+#' @keywords internal
+#' @noRd
+NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
+
+#' Parse the include_entities of a neighborhood query
+#' @param include_entities \code{"namespace:identifier"} strings, or
+#' \code{NULL}
+#' @return data.frame of \code{id} (the string), \code{namespace}, and
+#' \code{entity_id}, one row per unique grounding; errors on a malformed
+#' string or a namespace outside \code{NEIGHBORHOOD_INCLUDE_NAMESPACES}
+#' @keywords internal
+#' @noRd
+.parse_neighborhood_include_entities <- function(include_entities) {
+    include_entities <- unique(include_entities)
+    if (length(include_entities) > 0 && !is.character(include_entities)) {
+        stop("include_entities must be a character vector of ",
+             "\"namespace:identifier\" groundings, e.g. \"HGNC:1925\".",
+             call. = FALSE)
+    }
+    parts <- strsplit(as.character(include_entities), ":", fixed = TRUE)
+    malformed <- lengths(parts) != 2 |
+        !vapply(parts, function(p) all(nzchar(p)), logical(1))
+    if (any(malformed)) {
+        stop("Invalid identifier format: ",
+             .list_values_for_message(include_entities[malformed]),
+             ". Expected format is 'namespace:identifier', e.g. ",
+             "'HGNC:1925'.", call. = FALSE)
+    }
+    added <- data.frame(
+        id = as.character(include_entities),
+        namespace = vapply(parts, `[`, "", 1),
+        entity_id = vapply(parts, `[`, "", 2),
+        stringsAsFactors = FALSE)
+    unsupported <- !added$namespace %in% NEIGHBORHOOD_INCLUDE_NAMESPACES
+    if (any(unsupported)) {
+        stop("neighborhood_query() takes include_entities in the namespace ",
+             paste(NEIGHBORHOOD_INCLUDE_NAMESPACES, collapse = ", "),
+             " for now, since INDRA is queried by name. Got: ",
+             .list_values_for_message(added$id[unsupported]), ".",
+             call. = FALSE)
+    }
+    added
+}
+
+#' Select the entity rows named by include_entities
+#'
+#' An added grounding that a row of the entity table has is in the input:
+#' the row is selected and \code{user_added}, as with
+#' \code{select_entities(force_include = )}, so that it gets its
+#' statistics.
+#' @param entities entity table
+#' @param added from \code{.parse_neighborhood_include_entities()}
+#' @return \code{entities}, with those rows selected
+#' @keywords internal
+#' @noRd
+.select_included_entity_rows <- function(entities, added) {
+    if (nrow(added) == 0) {
+        return(entities)
+    }
+    long <- build_grounding_table(entities)
+    rows <- entities$id %in%
+        long$id[paste(long$namespace, long$entity_id, sep = ":") %in%
+                    added$id]
+    newly_selected <- rows & !entities$included_in_query
+    entities$included_in_query[rows] <- TRUE
+    user_added <- .get_column_or_default(entities, "user_added", FALSE)
+    user_added[newly_selected] <- TRUE
+    entities$user_added <- user_added %in% TRUE
+    entities
+}
+
+#' Combine the groundings of the selected rows and the added entities
+#'
+#' Either table may have no rows (\code{build_grounding_table()} of no rows
+#' has no columns), and the added entities have no \code{entity_name}
+#' until \code{.name_outside_entities()}.
+#' @param groundings from \code{.get_groundings_to_query()}
+#' @param outside added groundings that are not in the input
+#' @return data.frame of \code{id}, \code{namespace}, \code{entity_id},
+#' and \code{entity_name}
+#' @keywords internal
+#' @noRd
+.combine_query_groundings <- function(groundings, outside) {
+    columns <- c("id", "namespace", "entity_id", "entity_name")
+    tables <- lapply(list(groundings, outside), function(table) {
+        table <- as.data.frame(table, stringsAsFactors = FALSE)
+        for (column in setdiff(columns, colnames(table))) {
+            table[[column]] <- rep(NA_character_, nrow(table))
+        }
+        table[, columns, drop = FALSE]
+    })
+    do.call(rbind, tables)
+}
+
+#' The "namespace:identifier" groundings of an entity table
+#' @param entities entity table
+#' @return character vector
+#' @keywords internal
+#' @noRd
+.entity_grounding_keys <- function(entities) {
+    long <- build_grounding_table(entities)
+    unique(paste(long$namespace, long$entity_id, sep = ":"))
+}
+
+#' Name the added groundings that are not in the input, through CoGEx
+#' @param outside rows of \code{.parse_neighborhood_include_entities()}
+#' that no entity row has
+#' @param cogex_url base URL of INDRA CoGEx
+#' @return \code{outside} with \code{entity_name}; errors naming the
+#' groundings CoGEx has no name for
+#' @keywords internal
+#' @noRd
+.name_outside_entities <- function(outside, cogex_url) {
+    outside$entity_name <- rep(NA_character_, nrow(outside))
+    if (nrow(outside) == 0) {
+        return(outside)
+    }
+    names_by_id <- .callGetHgncNamesFromHgncIdsApi(as.list(outside$entity_id),
+                                                   cogex_url)
+    outside$entity_name <- vapply(outside$entity_id, function(entity_id) {
+        name <- names_by_id[[entity_id]]
+        if (is.null(name) || !nzchar(name[[1]])) NA_character_ else
+            as.character(name[[1]])
+    }, character(1), USE.NAMES = FALSE)
+    unnamed <- is.na(outside$entity_name)
+    if (any(unnamed)) {
+        stop("INDRA has no name for these include_entities, so ",
+             "neighborhood_query() can't query them: ",
+             .list_values_for_message(outside$id[unnamed]), ".",
+             call. = FALSE)
+    }
+    outside
+}
+
+#' Let the added groundings through measured_only
+#'
+#' Adds them to the lookup with no entity rows, so that an agent carrying
+#' one counts as allowed and gets that grounding, but maps to a latent node.
+#' @param grounding_lookup from \code{.build_grounding_lookup()}
+#' @param outside_keys \code{"namespace:identifier"} of the added groundings
+#' that no entity row has
+#' @return \code{grounding_lookup}
+#' @keywords internal
+#' @noRd
+.allow_outside_groundings <- function(grounding_lookup, outside_keys) {
+    new_keys <- setdiff(outside_keys, names(grounding_lookup$rows_by_grounding))
+    grounding_lookup$rows_by_grounding[new_keys] <-
+        rep(list(integer(0)), length(new_keys))
+    grounding_lookup
 }
 
 #' The question a literature-expanded subnetwork query asks
@@ -714,13 +883,16 @@ setMethod("get_network",
 #' @param neighbor_role the \code{node_role} of unselected rows
 #' @param interaction_types,min_evidence,min_confidence,evidence_sources the
 #' \code{get_network()} filters
+#' @param include_entities groundings added to the query, whose latent
+#' nodes are \code{"user_added"} rather than \code{neighbor_role}
 #' @return list of \code{nodes} and \code{edges}
 #' @keywords internal
 #' @noRd
 .build_statement_network <- function(relations, grounding_lookup, query_type,
                                      neighbor_role, interaction_types,
                                      min_evidence, min_confidence,
-                                     evidence_sources) {
+                                     evidence_sources,
+                                     include_entities = NULL) {
     relations <- .filterIndraResponse(relations, interaction_types,
                                       min_evidence, evidence_sources)
     edges <- .constructEdgesDataFrame(relations, grounding_lookup, query_type)
@@ -729,7 +901,7 @@ setMethod("get_network",
     nodes <- .build_network_nodes(
         grounding_lookup, edges,
         .list_latent_backend_nodes(relations, grounding_lookup),
-        neighbor_role = neighbor_role)
+        neighbor_role = neighbor_role, include_entities = include_entities)
     list(nodes = nodes, edges = edges)
 }
 

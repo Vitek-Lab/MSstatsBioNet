@@ -20,7 +20,8 @@ query, without \code{_query}.
   than \code{include_entities} \tab \code{"subnetwork"} \cr
   \code{\link{neighborhood_query}()} \tab Which entities are directly
   linked to each selected entity? \tab entities of the input that were
-  not selected (\code{node_role = "neighbor"}) \tab
+  not selected (\code{node_role = "neighbor"}), and
+  \code{include_entities} \tab
   \code{"neighborhood"} \cr
   \code{\link{literature_expanded_subnetwork_query}()} \tab How are my
   selected entities connected, and what else do the papers behind those

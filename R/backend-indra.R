@@ -278,12 +278,15 @@ EVIDENCE_EDGE_COLUMNS <- c("source", "target", "interaction", "site",
 .describe_query_selection <- function(entities, groundings,
                                       include_entities = NULL) {
     queried_types <- entities$entity_type[entities$id %in% groundings$id]
+    added <- paste(length(include_entities), "added",
+                   if (length(include_entities) == 1) "entity" else
+                       "entities")
+    if (length(queried_types) == 0 && length(include_entities) > 0) {
+        return(added)
+    }
     selected <- .describe_entity_count(queried_types, "selected")
     if (length(include_entities) > 0) {
-        selected <- paste0(selected, " and ", length(include_entities),
-                           " added ",
-                           if (length(include_entities) == 1) "entity"
-                           else "entities")
+        selected <- paste(selected, "and", added)
     }
     selected
 }

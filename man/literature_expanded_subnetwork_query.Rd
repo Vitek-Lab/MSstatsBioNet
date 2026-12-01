@@ -10,8 +10,9 @@ literature_expanded_subnetwork_query(measured_only = TRUE)
 \arguments{
 \item{measured_only}{\code{TRUE} (default) returns only measured nodes:
 it keeps only the statements whose entities all match a row of
-\code{entities} (all rows, not only the selected ones), by namespace and
-identifier, so a biological process such as cell cycle is dropped.
+\code{entities} (all rows, not only the selected ones) or an
+\code{include_entities} grounding, by namespace and identifier, so a
+biological process such as cell cycle is dropped.
 \code{FALSE} keeps the others too, as latent nodes
 (\code{measured = FALSE}). A message counts the dropped statements.}
 }

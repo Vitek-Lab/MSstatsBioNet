@@ -104,7 +104,10 @@ The literature-expanded query is meant for small lists for now:
     about each selected entity (one request each, by INDRA name, with no
     limit), keeps those in which an entity carries the selected row's
     namespace and identifier, and returns the entities they link to.
-    Edges have `query_type = "neighborhood"`.
+    Edges have `query_type = "neighborhood"`. `include_entities` (HGNC
+    groundings, for now) adds proteins that were not measured as starting
+    points: with every row deselected, the network holds their neighbors
+    in the data.
     * `literature_expanded_subnetwork_query()` gets the subnetwork, then the
     statements of the papers (PubMed IDs) behind its edges, one request per
     paper, and adds them. Edges have

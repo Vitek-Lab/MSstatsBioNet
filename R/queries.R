@@ -15,7 +15,8 @@
 #'   than \code{include_entities} \tab \code{"subnetwork"} \cr
 #'   \code{\link{neighborhood_query}()} \tab Which entities are directly
 #'   linked to each selected entity? \tab entities of the input that were
-#'   not selected (\code{node_role = "neighbor"}) \tab
+#'   not selected (\code{node_role = "neighbor"}), and
+#'   \code{include_entities} \tab
 #'   \code{"neighborhood"} \cr
 #'   \code{\link{literature_expanded_subnetwork_query}()} \tab How are my
 #'   selected entities connected, and what else do the papers behind those
@@ -99,6 +100,17 @@ subnetwork_query <- function() {
 #' were measured but missed the cutoffs and are linked to the hits, such as
 #' a member of a complex whose change was not significant.
 #'
+#' To ask for the neighbors of proteins you did not measure, pass them to
+#' \code{get_network()} as \code{include_entities} (HGNC groundings such as
+#' \code{"HGNC:1925"}, for now). They are queried along with the selected
+#' rows; deselect every row to query them alone. With
+#' \code{measured_only = TRUE}, the network then holds their neighbors in
+#' your data, with their statistics. An added entity that is not in the
+#' input is a latent node (\code{measured = FALSE}) with
+#' \code{node_role = "user_added"}, named by INDRA; one that is a row of
+#' \code{entities} is selected, as with
+#' \code{\link{select_entities}(force_include = )}.
+#'
 #' For INDRA, each selected entity is one request to CoGEx
 #' \code{get_statements}, which asks for all of its statements: a few
 #' seconds each for a well-studied protein. The number of selected entities
@@ -113,13 +125,13 @@ subnetwork_query <- function() {
 #' Nodes that are rows of \code{entities} but were not selected get
 #' \code{measured = TRUE}, \code{included_in_query = FALSE}, their own
 #' statistics, and \code{node_role = "neighbor"}. Edges get
-#' \code{query_type = "neighborhood"}. \code{include_entities} is not
-#' supported.
+#' \code{query_type = "neighborhood"}.
 #'
 #' @param measured_only \code{TRUE} (default) returns only measured nodes:
 #' it keeps only the statements whose entities all match a row of
-#' \code{entities} (all rows, not only the selected ones), by namespace and
-#' identifier, so a biological process such as cell cycle is dropped.
+#' \code{entities} (all rows, not only the selected ones) or an
+#' \code{include_entities} grounding, by namespace and identifier, so a
+#' biological process such as cell cycle is dropped.
 #' \code{FALSE} keeps the others too, as latent nodes
 #' (\code{measured = FALSE}). A message counts the dropped statements.
 #' @return a \code{NeighborhoodQuery} object, to pass to
@@ -141,6 +153,11 @@ subnetwork_query <- function() {
 #' entities <- select_entities(entities, pvalue_cutoff = 0.05)
 #' network <- get_network(indra, entities, neighborhood_query())
 #' network$nodes[, c("id", "included_in_query", "node_role")]
+#' # The neighbors in the data of ATR, which was not measured
+#' entities$included_in_query <- FALSE
+#' atr <- get_network(indra, entities, neighborhood_query(),
+#'                    include_entities = "HGNC:882")
+#' atr$nodes[, c("id", "measured", "node_role")]
 #' }
 neighborhood_query <- function(measured_only = TRUE) {
     new("NeighborhoodQuery", measured_only = measured_only)
