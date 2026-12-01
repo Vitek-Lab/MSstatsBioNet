@@ -19,9 +19,9 @@ have one slot:
 \section{Slots}{
 
 \describe{
-\item{\code{restrict_to_entities}}{\code{TRUE} keeps only the statements whose
-entities are all rows of the entity table; \code{FALSE} adds the
-others as latent nodes}
+\item{\code{measured_only}}{\code{TRUE} returns only measured nodes, by keeping
+only the statements whose entities are all rows of the entity table;
+\code{FALSE} adds the others as latent nodes}
 }}
 
 \seealso{

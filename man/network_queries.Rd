@@ -30,12 +30,13 @@ query, without \code{_query}.
 }
 
 \code{neighborhood_query()} and
-\code{literature_expanded_subnetwork_query()} are meant for small lists:
-for now they stop when more than 10 rows of the entity table are
-selected. Both recover entities that were measured but missed the
-cutoffs, such as a complex member whose change was not significant. By
-default they add no entity outside the input
-(\code{restrict_to_entities = TRUE}).
+\code{literature_expanded_subnetwork_query()} both recover entities that
+were measured but missed the cutoffs, such as a complex member whose
+change was not significant. By default they add no entity outside the
+input (\code{measured_only = TRUE}).
+\code{literature_expanded_subnetwork_query()} is meant for small lists:
+for now it stops when more than 10 rows of the entity table are
+selected.
 
 More queries (shared regulators, regulator enrichment, paths, and
 others) are planned. \code{backend_capabilities(backend)$query_types} lists the

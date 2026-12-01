@@ -29,7 +29,7 @@ INDRA_HASHES_PER_REQUEST <- 100L
 INDRA_AGENT_PAIR_ROLES <- list(c("subj", "obj"), c("enz", "sub"),
                                c("gef", "ras"), c("gap", "ras"))
 
-#' Statement roles that hold agents, for the restrict_to_entities check
+#' Statement roles that hold agents, for the measured_only check
 #' @keywords internal
 #' @noRd
 INDRA_AGENT_ROLES <- c("subj", "obj", "enz", "sub", "gef", "gap", "ras",
@@ -50,7 +50,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 # INDRA neighborhood query. One CoGEx get_statements request per selected
 # grounding, sent by name with no limit. Statements are kept when an agent
 # carries the selected grounding, deduplicated on matches_hash, filtered to
-# the entity table (restrict_to_entities), and built into a network whose
+# the entity table (measured_only), and built into a network whose
 # unselected rows are "neighbor" nodes.
 #' @rdname get_network
 #' @export
@@ -58,23 +58,24 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
     function(backend, entities, query, interaction_types = NULL,
              min_evidence = 1, min_confidence = NULL,
              evidence_sources = NULL, include_entities = NULL, ...) {
-        .check_small_query_size(entities, "neighborhood_query()")
         if (length(include_entities) > 0) {
             stop("neighborhood_query() does not take include_entities. ",
                  "To query an entity of the input that fails the cutoffs, ",
                  "use select_entities(force_include = ).", call. = FALSE)
         }
         groundings <- .get_groundings_to_query(entities)
-        .validateIndraSubnetworkInput(groundings, evidence_sources, NULL)
+        .validateIndraSubnetworkInput(
+            groundings, evidence_sources, NULL,
+            max_nodes = INDRA_MAX_NODES[["neighborhood"]])
         .check_min_confidence(min_confidence)
         agents <- .get_query_agents(groundings, "neighborhood_query()")
         message(.describe_neighborhood_question(entities, groundings,
-                                                query@restrict_to_entities))
+                                                query@measured_only))
         grounding_lookup <- .build_grounding_lookup(entities)
         response <- .fetch_neighborhood_statements(agents, backend@cogex_url)
         retrieved_at <- .get_current_time()
         statements <- .filter_statements_to_entities(
-            response$statements, grounding_lookup, query@restrict_to_entities)
+            response$statements, grounding_lookup, query@measured_only)
         relations <- .statements_to_relations(
             statements, grounding_lookup,
             .metadata_from_source_counts(response$source_counts[intersect(
@@ -95,7 +96,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
                 min_evidence = min_evidence,
                 min_confidence = min_confidence,
                 evidence_sources = evidence_sources,
-                restrict_to_entities = query@restrict_to_entities),
+                measured_only = query@measured_only),
             retrieved_at = retrieved_at)
         validate_network(network)
         network
@@ -104,7 +105,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
 # INDRA literature-expanded subnetwork query. The subnetwork of the
 # selected groundings, as for SubnetworkQuery; the PubMed IDs of its edges;
 # the statements of those papers, filtered to the entity table
-# (restrict_to_entities); and the union, with unselected rows as
+# (measured_only); and the union, with unselected rows as
 # "literature_neighbor" nodes. One round: the added edges' papers are not
 # fetched.
 #' @rdname get_network
@@ -123,7 +124,7 @@ setMethod("get_network",
         .check_min_confidence(min_confidence)
         message(.describe_literature_question(entities, groundings,
                                               include_entities,
-                                              query@restrict_to_entities))
+                                              query@measured_only))
         grounding_lookup <- .build_grounding_lookup(entities)
 
         base_relations <- .filterIndraResponse(
@@ -139,7 +140,7 @@ setMethod("get_network",
         pmids <- .fetch_pmids_for_statements(base_hashes, backend@cogex_url)
         statements <- .fetch_statements_for_pmids(
             pmids, backend@cogex_url, grounding_lookup,
-            query@restrict_to_entities)
+            query@measured_only)
         statements <- statements[!.statement_hashes(statements) %in%
                                      base_hashes]
         metadata <- .fetch_statement_metadata(.statement_hashes(statements),
@@ -177,7 +178,7 @@ setMethod("get_network",
                 min_confidence = min_confidence,
                 evidence_sources = evidence_sources,
                 include_entities = include_entities,
-                restrict_to_entities = query@restrict_to_entities,
+                measured_only = query@measured_only,
                 pmid_count = length(pmids)),
             retrieved_at = retrieved_at)
         network <- list(nodes = nodes, edges = edges, provenance = provenance)
@@ -187,7 +188,8 @@ setMethod("get_network",
 
 #' Stop when a small-list query has too many selected rows
 #'
-#' Runs before any request is sent.
+#' Used by the literature-expanded subnetwork query, whose requests grow
+#' with the papers behind the selection. Runs before any request is sent.
 #' @param entities entity table
 #' @param query_name the constructor, for the message
 #' @return \code{NULL}, invisibly; errors otherwise
@@ -237,14 +239,14 @@ setMethod("get_network",
 #' The question a neighborhood query asks, with the entity counts
 #' @param entities entity table
 #' @param groundings groundings of the rows to query
-#' @param restrict_to_entities the query's setting
+#' @param measured_only the query's setting
 #' @return a single string
 #' @keywords internal
 #' @noRd
 .describe_neighborhood_question <- function(entities, groundings,
-                                            restrict_to_entities) {
+                                            measured_only) {
     paste0("INDRA neighborhood: which entities ",
-           if (restrict_to_entities) "in the input " else "",
+           if (measured_only) "in the input " else "",
            "are directly linked to each of ",
            .describe_query_selection(entities, groundings), "?")
 }
@@ -253,17 +255,17 @@ setMethod("get_network",
 #' @param entities entity table
 #' @param groundings groundings of the rows to query
 #' @param include_entities groundings added to the query
-#' @param restrict_to_entities the query's setting
+#' @param measured_only the query's setting
 #' @return a single string
 #' @keywords internal
 #' @noRd
 .describe_literature_question <- function(entities, groundings,
                                           include_entities,
-                                          restrict_to_entities) {
+                                          measured_only) {
     paste0("INDRA literature-expanded subnetwork: how are ",
            .describe_query_selection(entities, groundings, include_entities),
            " connected to each other, and what else ",
-           if (restrict_to_entities) "in the input " else "",
+           if (measured_only) "in the input " else "",
            "do the papers behind those connections link?")
 }
 
@@ -328,17 +330,17 @@ setMethod("get_network",
 #'
 #' A high-throughput paper can hold tens of thousands of statements, so each
 #' paper's statements are filtered to the entity table as they arrive (with
-#' \code{restrict_to_entities}), and a paper whose request fails is skipped
+#' \code{measured_only}), and a paper whose request fails is skipped
 #' with a warning.
 #' @param pmids PubMed IDs
 #' @param cogex_url base URL of INDRA CoGEx
 #' @param grounding_lookup from \code{.build_grounding_lookup()}
-#' @param restrict_to_entities the query's setting
+#' @param measured_only the query's setting
 #' @return list of statements, unique by \code{matches_hash}
 #' @keywords internal
 #' @noRd
 .fetch_statements_for_pmids <- function(pmids, cogex_url, grounding_lookup,
-                                        restrict_to_entities) {
+                                        measured_only) {
     statements <- list()
     dropped_hashes <- character(0)
     failed <- character(0)
@@ -358,7 +360,7 @@ setMethod("get_network",
             next
         }
         keep <- .statements_in_entities(paper_statements, grounding_lookup,
-                                        restrict_to_entities)
+                                        measured_only)
         dropped_hashes <- c(dropped_hashes,
                             .statement_hashes(paper_statements[!keep]))
         statements <- c(statements, paper_statements[keep])
@@ -369,7 +371,7 @@ setMethod("get_network",
                 call. = FALSE)
     }
     statements <- statements[!duplicated(.statement_hashes(statements))]
-    .message_restricted_statements(
+    .message_unmeasured_statements(
         length(unique(dropped_hashes)),
         length(unique(dropped_hashes)) + length(statements))
     statements
@@ -585,13 +587,13 @@ setMethod("get_network",
 #' Whether every agent of each statement is a row of the entity table
 #' @param statements list of INDRA statements
 #' @param grounding_lookup from \code{.build_grounding_lookup()}
-#' @param restrict_to_entities \code{FALSE} keeps every statement
+#' @param measured_only \code{FALSE} keeps every statement
 #' @return logical vector, one per statement
 #' @keywords internal
 #' @noRd
 .statements_in_entities <- function(statements, grounding_lookup,
-                                    restrict_to_entities) {
-    if (!restrict_to_entities) {
+                                    measured_only) {
+    if (!measured_only) {
         return(rep(TRUE, length(statements)))
     }
     vapply(statements, function(statement) {
@@ -608,26 +610,26 @@ setMethod("get_network",
 #' entity table, not only the selected ones.
 #' @param statements list of INDRA statements
 #' @param grounding_lookup from \code{.build_grounding_lookup()}
-#' @param restrict_to_entities \code{FALSE} keeps every statement
+#' @param measured_only \code{FALSE} keeps every statement
 #' @return the kept statements; a message counts the dropped ones
 #' @keywords internal
 #' @noRd
 .filter_statements_to_entities <- function(statements, grounding_lookup,
-                                           restrict_to_entities) {
+                                           measured_only) {
     keep <- .statements_in_entities(statements, grounding_lookup,
-                                    restrict_to_entities)
-    .message_restricted_statements(sum(!keep), length(statements))
+                                    measured_only)
+    .message_unmeasured_statements(sum(!keep), length(statements))
     statements[keep]
 }
 
-#' Message the number of statements restrict_to_entities dropped
+#' Message the number of statements measured_only dropped
 #' @keywords internal
 #' @noRd
-.message_restricted_statements <- function(n_dropped, n_total) {
+.message_unmeasured_statements <- function(n_dropped, n_total) {
     if (n_dropped > 0) {
         message("Dropped ", n_dropped, " of ", n_total, " statement(s) ",
                 "with an entity that is not in the input ",
-                "(restrict_to_entities = TRUE).")
+                "(measured_only = TRUE).")
     }
     invisible(NULL)
 }

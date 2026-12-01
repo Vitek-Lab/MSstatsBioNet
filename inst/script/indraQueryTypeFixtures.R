@@ -14,7 +14,7 @@
 # high-throughput paper tens of thousands), so each response is trimmed to
 # the statements whose agents all have the name of a test entity, plus a
 # few others (statements with an agent outside the input, which the
-# restrict_to_entities filter must drop, and statements whose agent has a
+# measured_only filter must drop, and statements whose agent has a
 # test entity's name but not its HGNC ID), and each statement keeps one
 # evidence without annotations. Source counts and metadata are kept for the
 # kept statements only.

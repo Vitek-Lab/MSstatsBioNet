@@ -2,27 +2,27 @@
 
 # --- constructors and capabilities ---
 
-test_that("the query constructors make their classes, restricted by default", {
+test_that("the query constructors make their classes, measured_only by default", {
     query <- neighborhood_query()
     expect_s4_class(query, "NeighborhoodQuery")
     expect_s4_class(query, "NetworkQuery")
-    expect_true(query@restrict_to_entities)
-    query <- literature_expanded_subnetwork_query(restrict_to_entities = FALSE)
+    expect_true(query@measured_only)
+    query <- literature_expanded_subnetwork_query(measured_only = FALSE)
     expect_s4_class(query, "LiteratureExpandedSubnetworkQuery")
-    expect_false(query@restrict_to_entities)
+    expect_false(query@measured_only)
 })
 
-test_that("the query constructors reject an invalid restrict_to_entities", {
-    expect_error(neighborhood_query(NA), "restrict_to_entities")
-    expect_error(neighborhood_query(c(TRUE, FALSE)), "restrict_to_entities")
+test_that("the query constructors reject an invalid measured_only", {
+    expect_error(neighborhood_query(NA), "measured_only")
+    expect_error(neighborhood_query(c(TRUE, FALSE)), "measured_only")
     expect_error(literature_expanded_subnetwork_query("yes"))
 })
 
-test_that("backend_capabilities() lists both query types, limited to 10", {
+test_that("backend_capabilities() lists both query types; only the literature query is limited", {
     capabilities <- backend_capabilities(indra_backend())
     expect_true(all(c("neighborhood", "literature_expanded_subnetwork") %in%
                     capabilities$query_types))
-    expect_equal(unname(capabilities$max_nodes[["neighborhood"]]), 10)
+    expect_equal(unname(capabilities$max_nodes[["neighborhood"]]), Inf)
     expect_equal(unname(
         capabilities$max_nodes[["literature_expanded_subnetwork"]]), 10)
 })
@@ -48,32 +48,43 @@ test_that("the new node roles are in the contract vocabulary", {
                                                 user_added))
 }
 
-test_that("both queries stop before any request when 11 entities are selected", {
+test_that("the literature query stops before any request when 11 entities are selected", {
     local_mocked_bindings(
-        .call_indra_get_statements = function(...) stop("request was sent"),
         .callIndraCogexApi = function(...) stop("request was sent"),
         .post_indra_json = function(...) stop("request was sent")
     )
     entities <- .select_n_entities(11)
-    expect_error(get_network(indra_backend(), entities, neighborhood_query()),
-                 "at most 10 selected entities, and 11 rows")
     expect_error(get_network(indra_backend(), entities,
                              literature_expanded_subnetwork_query()),
-                 "select_entities")
+                 "at most 10 selected entities, and 11 rows.*select_entities")
 })
 
 test_that("user_added rows count toward the size limit", {
     local_mocked_bindings(
-        .call_indra_get_statements = function(...) stop("request was sent")
+        .callIndraCogexApi = function(...) stop("request was sent")
     )
     entities <- .select_n_entities(9, user_added = 2)
     expect_equal(sum(entities$included_in_query), 11)
-    expect_error(get_network(indra_backend(), entities, neighborhood_query()),
+    expect_error(get_network(indra_backend(), entities,
+                             literature_expanded_subnetwork_query()),
                  "11 rows of entities have included_in_query = TRUE")
 })
 
-test_that("10 selected entities are queried, one request each", {
-    entities <- .select_n_entities(10)
+test_that("10 selected entities run the literature query", {
+    .mock_literature_expansion(pmids_for_hashes = list(),
+                               stmts_for_pmids = list())
+    local_mocked_bindings(
+        .callIndraCogexApi = function(...) {
+            list(.subnetwork_relation("100", "GENE1", "GENE2", "1", "2"))
+        })
+    network <- suppressMessages(get_network(
+        indra_backend(), .select_n_entities(10),
+        literature_expanded_subnetwork_query()))
+    expect_no_error(validate_network(network))
+})
+
+test_that("the neighborhood query has no size limit, one request per entity", {
+    entities <- .select_n_entities(450)
     statement <- .complex_statement(
         "11", list(.hgnc_agent("GENE1", "1"), .hgnc_agent("GENE11", "11")))
     sent <- .mock_get_statements(list(
@@ -81,7 +92,8 @@ test_that("10 selected entities are queried, one request each", {
                      source_counts = list("11" = list(biogrid = 2L)))))
     network <- suppressMessages(
         get_network(indra_backend(), entities, neighborhood_query()))
-    expect_equal(sent$agents, paste0("GENE", seq_len(10)))
+    # More than the subnetwork query's 399 groundings
+    expect_equal(sent$agents, paste0("GENE", seq_len(450)))
     expect_no_error(validate_network(network))
 })
 
@@ -277,7 +289,7 @@ test_that("an Autophosphorylation gives a self-loop", {
     expect_equal(edges$site, "S296")
 })
 
-# --- restrict_to_entities ---
+# --- measured_only ---
 
 .rpa_with_cell_cycle <- function() {
     cell_cycle <- list(name = "cell cycle",
@@ -292,7 +304,7 @@ test_that("an Autophosphorylation gives a self-loop", {
                              "2" = list(reach = 1L))))
 }
 
-test_that("restrict_to_entities drops statements with an agent outside the input", {
+test_that("measured_only drops statements with an agent outside the input", {
     .mock_get_statements(.rpa_with_cell_cycle())
     suppressMessages(expect_message(
             network <- get_network(indra_backend(), .rpa_entities(),
@@ -302,11 +314,11 @@ test_that("restrict_to_entities drops statements with an agent outside the input
     expect_true(all(network$nodes$measured))
 })
 
-test_that("restrict_to_entities = FALSE keeps them as latent neighbor nodes", {
+test_that("measured_only = FALSE keeps them as latent neighbor nodes", {
     .mock_get_statements(.rpa_with_cell_cycle())
     network <- suppressMessages(get_network(
         indra_backend(), .rpa_entities(),
-        neighborhood_query(restrict_to_entities = FALSE)))
+        neighborhood_query(measured_only = FALSE)))
     latent <- network$nodes[network$nodes$id == "cell cycle", ]
     expect_equal(nrow(latent), 1)
     expect_false(latent$measured)
@@ -317,7 +329,7 @@ test_that("restrict_to_entities = FALSE keeps them as latent neighbor nodes", {
     expect_no_error(validate_network(network))
 })
 
-test_that("restrict matching uses namespace and identifier, not the name", {
+test_that("measured_only matching uses namespace and identifier, not the name", {
     lookup <- .build_grounding_lookup(.rpa_entities())
     same_id_other_name <- .hgnc_agent("RPA70", "10289")
     other_namespace <- list(name = "RPA1",
@@ -376,7 +388,7 @@ test_that("the neighborhood filters apply to the parsed statements", {
     .mock_get_statements(.rpa_with_cell_cycle())
     network <- suppressMessages(get_network(
         indra_backend(), .rpa_entities(),
-        neighborhood_query(restrict_to_entities = FALSE),
+        neighborhood_query(measured_only = FALSE),
         interaction_types = "Phosphorylation", min_evidence = 2,
         evidence_sources = "signor", min_confidence = 0.5))
     expect_equal(network$edges$interaction, "Phosphorylation")
@@ -400,7 +412,7 @@ test_that("the neighborhood network records its provenance", {
     expect_equal(network$provenance$retrieved_at,
                  .query_type_retrieval_time())
     parameters <- jsonlite::fromJSON(network$provenance$parameters)
-    expect_true(parameters$restrict_to_entities)
+    expect_true(parameters$measured_only)
 })
 
 test_that("a neighborhood network merges with a subnetwork network", {
@@ -428,54 +440,6 @@ test_that("a neighborhood network merges with a subnetwork network", {
 })
 
 # --- literature-expanded subnetwork ---
-
-# A subnetwork relation in the indra_subnetwork_relations form
-.subnetwork_relation <- function(hash, source, target, source_id, target_id,
-                                 evidence_count = 2L) {
-    list(source_ns = "HGNC", source_id = source_id, source_name = source,
-         target_ns = "HGNC", target_id = target_id, target_name = target,
-         data = list(stmt_type = "Complex", belief = 0.95,
-                     evidence_count = evidence_count,
-                     source_counts = '{"biogrid": 2}',
-                     stmt_json = paste0('{"type": "Complex", "matches_hash": "',
-                                        hash, '"}')))
-}
-
-.mock_literature_expansion <- function(pmids_for_hashes, stmts_for_pmids,
-                                       stmts_meta = list(),
-                                       env = parent.frame()) {
-    calls <- new.env()
-    calls$pmids <- character(0)
-    local_mocked_bindings(
-        .callIndraCogexApi = function(namespaces, ids, force_include_other,
-                                      cogex_url) {
-            list(.subnetwork_relation("100", "RPA1", "RPA2", "10289",
-                                      "10290"))
-        },
-        .call_indra_pmids_for_stmt_hashes = function(statement_ids,
-                                                     cogex_url) {
-            pmids_for_hashes[intersect(statement_ids,
-                                       names(pmids_for_hashes))]
-        },
-        .call_indra_stmts_for_pmids = function(pmids, cogex_url) {
-            calls$pmids <- c(calls$pmids, pmids)
-            response <- stmts_for_pmids[[pmids]]
-            if (identical(response, "fail")) {
-                stop("HTTP status 504")
-            }
-            response
-        },
-        .call_indra_stmts_meta_for_stmt_hashes = function(statement_ids,
-                                                          cogex_url) {
-            Filter(function(record) record$data$stmt_hash %in% statement_ids,
-                   stmts_meta)
-        },
-        .pause_between_requests = function() NULL,
-        .get_current_time = function() .query_type_retrieval_time(),
-        .env = env
-    )
-    calls
-}
 
 .meta_record <- function(hash, evidence_count, source_counts,
                          belief = 0.85) {
@@ -519,7 +483,7 @@ test_that("the literature expansion adds the papers' statements to the subnetwor
     expect_no_error(validate_network(network))
     parameters <- jsonlite::fromJSON(network$provenance$parameters)
     expect_equal(parameters$pmid_count, 2)
-    expect_true(parameters$restrict_to_entities)
+    expect_true(parameters$measured_only)
     expect_equal(network$provenance$query_type,
                  "literature_expanded_subnetwork")
 })
@@ -539,7 +503,7 @@ test_that("the literature expansion drops statements outside the input", {
     expect_false(any(network$edges$literature_expansion))
 })
 
-test_that("without restriction, added latent nodes are literature neighbors", {
+test_that("with measured_only = FALSE, added latent nodes are literature neighbors", {
     cell_cycle <- list(name = "cell cycle", db_refs = list(GO = "GO:0007049"))
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("1")),
@@ -548,7 +512,7 @@ test_that("without restriction, added latent nodes are literature neighbors", {
                                  cell_cycle))))
     network <- suppressMessages(get_network(
         indra_backend(), .rpa_entities(),
-        literature_expanded_subnetwork_query(restrict_to_entities = FALSE)))
+        literature_expanded_subnetwork_query(measured_only = FALSE)))
     latent <- network$nodes[network$nodes$id == "cell cycle", ]
     expect_false(latent$measured)
     expect_equal(latent$node_role, "literature_neighbor")
@@ -608,14 +572,39 @@ test_that("get_network() prints the literature-expanded question", {
 
 # --- widget ---
 
-test_that("the widget shows neighbor nodes with their own status", {
+test_that("the widget draws neighbors like other measured, non-significant nodes", {
     nodes <- data.frame(
         id = c("RPA1", "RPA3", "X"), logFC = c(1, 0.2, 0.1),
         measured = TRUE, included_in_query = c(TRUE, FALSE, FALSE),
         node_role = c("passed_cutoffs", "literature_neighbor", "user_added"))
     expect_equal(.node_display_status(nodes),
-                 c("measured", "neighbor", "not_queried"))
+                 c("measured", "measured", "not_queried"))
     expect_equal(.node_passed_cutoffs(nodes), c(TRUE, FALSE, FALSE))
+})
+
+test_that("a neighbor's widget node is filled, dashed, and has no status of its own", {
+    nodes <- data.frame(
+        id = c("RPA1", "RPA3", "RPA4", "GO1"),
+        logFC = c(1.5, 0.4, -0.3, NA),
+        measured = c(TRUE, TRUE, TRUE, FALSE),
+        included_in_query = c(TRUE, FALSE, TRUE, FALSE),
+        node_role = c("passed_cutoffs", "neighbor", "user_added", "neighbor"))
+    edges <- data.frame(source = c("RPA1", "RPA1", "RPA1"),
+                        target = c("RPA3", "RPA4", "GO1"),
+                        interaction = "Binding", directed = FALSE)
+    elements <- .buildElements(nodes, edges)
+    node_data <- lapply(Filter(function(element) {
+        identical(element$data$node_type, "protein")
+    }, elements), `[[`, "data")
+    names(node_data) <- vapply(node_data, `[[`, "", "id")
+    # Drawn exactly like the user_added node: logFC fill, dashed border
+    expect_equal(node_data$RPA3$status, "measured")
+    expect_equal(node_data$RPA3$status, node_data$RPA4$status)
+    expect_false(node_data$RPA3$passed_cutoffs)
+    expect_equal(node_data$RPA3$color, .mapLogFCToColor(nodes$logFC)[2])
+    expect_true(node_data$RPA1$passed_cutoffs)
+    # A neighbor not in the input stays white ("Not in input data")
+    expect_equal(node_data$GO1$status, "latent")
 })
 
 # --- recorded test cases ---
@@ -641,7 +630,7 @@ test_that("test case 1 (RPA): both queries recover RPA3", {
         neighbors <- c(network$edges$source[rpa3_edges],
                        network$edges$target[rpa3_edges])
         expect_true(any(c("CHEK1", "RPA1", "RPA2") %in% neighbors))
-        # restrict_to_entities: no node outside the four entities
+        # measured_only: no node outside the four entities
         expect_true(all(network$nodes$id %in% entities$id))
         expect_true(all(network$nodes$measured))
     }

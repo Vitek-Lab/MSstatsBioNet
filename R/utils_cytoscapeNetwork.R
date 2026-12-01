@@ -67,13 +67,16 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
 #' \describe{
 #'   \item{latent}{\code{measured = FALSE}: not in the input data}
 #'   \item{no_logfc}{in the input, but \code{logFC} is \code{NA}}
-#'   \item{neighbor}{in the input, \code{included_in_query = FALSE}, and a
-#'     \code{node_role} of \code{"neighbor"} or \code{"literature_neighbor"}:
-#'     not selected, but found linked to the selected entities. Drawn like
-#'     \code{not_queried}, with its own legend entry.}
-#'   \item{not_queried}{in the input, but \code{included_in_query = FALSE}}
+#'   \item{not_queried}{in the input, but \code{included_in_query = FALSE},
+#'     unless its \code{node_role} is \code{"neighbor"} or
+#'     \code{"literature_neighbor"}}
 #'   \item{measured}{everything else}
 #' }
+#' A neighbor is not selected, but the query found it linked to the
+#' selected entities, so it is drawn like any other measured node that
+#' failed the cutoffs (\code{"user_added"}, \code{"one_condition_missing"}):
+#' filled by its \code{logFC}, with the dashed border of
+#' \code{.node_passed_cutoffs()}.
 #' A missing \code{measured} or \code{included_in_query} column counts as
 #' \code{TRUE}, and a missing \code{logFC} column gives no
 #' \code{"no_logfc"} rows, so nodes built by hand render as before.
@@ -96,8 +99,7 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
     neighbor <- .node_has_role(nodes, NEIGHBOR_NODE_ROLES)
     ifelse(!measured, "latent",
            ifelse(no_logfc, "no_logfc",
-                  ifelse(!in_query & neighbor, "neighbor",
-                         ifelse(!in_query, "not_queried", "measured"))))
+                  ifelse(!in_query & !neighbor, "not_queried", "measured")))
 }
 
 #' Node roles of entities that a query found linked to the selected ones

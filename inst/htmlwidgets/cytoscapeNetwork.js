@@ -107,7 +107,7 @@ HTMLWidgets.widget({
         },
         {
           /* in the input, but not part of the query: faded */
-          selector: "node[status = 'not_queried'], node[status = 'neighbor']",
+          selector: "node[status = 'not_queried']",
           style: {
             "background-opacity": 0.4,
             "border-opacity":     0.5
@@ -305,8 +305,6 @@ HTMLWidgets.widget({
         { status: "no_logfc",    label: "In input, no logFC shown",
           box: "border:2px solid #333;background:#fff;" },
         { status: "not_queried", label: "In input, not in query",
-          box: "border:2px solid rgba(51,51,51,.5);background:#FFDBD3;" },
-        { status: "neighbor",    label: "In input, not selected: linked to a selected entity",
           box: "border:2px solid rgba(51,51,51,.5);background:#FFDBD3;" }
       ];
       var statuses = {};
