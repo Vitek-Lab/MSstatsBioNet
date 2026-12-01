@@ -36,7 +36,7 @@ were measured but missed the cutoffs, such as a complex member whose
 change was not significant. By default they add no entity outside the
 input (\code{measured_only = TRUE}).
 \code{literature_expanded_subnetwork_query()} is meant for small lists:
-for now it stops when more than 10 rows of the entity table are
+for now it stops when more than 15 rows of the entity table are
 selected.
 
 More queries (shared regulators, regulator enrichment, paths, and
