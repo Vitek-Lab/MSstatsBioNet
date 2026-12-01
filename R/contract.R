@@ -66,6 +66,7 @@ ENTITY_TYPES <- c("protein", "gene", "transcript", "ptm_site", "metabolite",
 #' @keywords internal
 #' @noRd
 NODE_ROLES <- c("passed_cutoffs", "one_condition_missing", "user_added",
+               "neighbor", "literature_neighbor",
                "mediator",
                "upstream_regulator", "downstream_target",
                "path_start", "path_end", "path_intermediate")
@@ -140,9 +141,12 @@ OPTIONAL_NODE_COLUMNS <- c(
 #' \code{included_in_query} (logical: the node was part of the query), and
 #' \code{node_role} (how the row's values compare to the cutoffs of
 #' \code{\link{select_entities}()}: \code{"passed_cutoffs"},
-#' \code{"one_condition_missing"}, or \code{"user_added"} (put there by
+#' \code{"one_condition_missing"}, \code{"user_added"} (put there by
 #' the user: forced into the query, or with values copied by
-#' \code{\link{add_entity_values}()} that did not pass), or
+#' \code{\link{add_entity_values}()} that did not pass),
+#' \code{"neighbor"} or \code{"literature_neighbor"} (not selected, but
+#' found linked to the selected entities by \code{\link{neighborhood_query}()}
+#' or \code{\link{literature_expanded_subnetwork_query}()}), or
 #' several joined by
 #' \code{";"} after \code{\link{merge_networks}()}). An \code{id} can repeat,
 #' once per PTM site row of the same protein. When present, \code{site},

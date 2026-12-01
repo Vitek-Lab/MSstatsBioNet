@@ -97,19 +97,33 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
         network
     })
 
+#' Most rows with included_in_query = TRUE that the neighborhood and
+#' literature-expanded queries take
+#'
+#' Their requests grow with the number of selected rows (one per row, or
+#' one per paper behind the subnetwork), so they are meant for small lists
+#' for now. Raise it here when the queries scale.
+#' @keywords internal
+#' @noRd
+SMALL_QUERY_MAX_SELECTED <- 10L
+
 #' Largest number of groundings one INDRA query takes, by query type
 #'
 #' CoGEx \code{indra_subnetwork_relations} takes fewer than 400, so at most
-#' 399.
+#' 399. The neighborhood and literature-expanded queries make requests that
+#' grow with the selection, so they take at most
+#' \code{SMALL_QUERY_MAX_SELECTED} selected rows for now.
 #' @keywords internal
 #' @noRd
-INDRA_MAX_NODES <- c(subnetwork = 399)
+INDRA_MAX_NODES <- c(subnetwork = 399,
+                     neighborhood = SMALL_QUERY_MAX_SELECTED,
+                     literature_expanded_subnetwork = SMALL_QUERY_MAX_SELECTED)
 
 #' @rdname backend_capabilities
 #' @export
 setMethod("backend_capabilities", "IndraBackend",
     function(backend) {
-        list(query_types       = "subnetwork",
+        list(query_types       = names(INDRA_MAX_NODES),
              id_conversions    = INDRA_ID_CONVERSIONS,
              entity_properties = names(INDRA_ENTITY_PROPERTIES),
              interaction_types = INTERACTION_TYPES,
@@ -250,6 +264,19 @@ EVIDENCE_EDGE_COLUMNS <- c("source", "target", "interaction", "site",
 #' @noRd
 .describe_subnetwork_question <- function(entities, groundings,
                                           include_entities) {
+    paste0("INDRA subnetwork: how are ",
+           .describe_query_selection(entities, groundings, include_entities),
+           " connected to each other, with no other nodes added?")
+}
+
+#' The entities a query sends, in words, e.g. "42 selected proteins and 2
+#' added entities"
+#' @inheritParams .describe_subnetwork_question
+#' @return a single string
+#' @keywords internal
+#' @noRd
+.describe_query_selection <- function(entities, groundings,
+                                      include_entities = NULL) {
     queried_types <- entities$entity_type[entities$id %in% groundings$id]
     selected <- .describe_entity_count(queried_types, "selected")
     if (length(include_entities) > 0) {
@@ -258,8 +285,7 @@ EVIDENCE_EDGE_COLUMNS <- c("source", "target", "interaction", "site",
                            if (length(include_entities) == 1) "entity"
                            else "entities")
     }
-    paste0("INDRA subnetwork: how are ", selected, " connected to each ",
-           "other, with no other nodes added?")
+    selected
 }
 
 #' Names of entity types in messages, singular and plural
@@ -498,13 +524,26 @@ NODE_COLUMN_ORDER <- c("id", "entity_type", "entity_name", "namespace",
 #' \code{include_entities}, all of its rows. These are \code{measured}, with
 #' their statistics. The remaining sources and targets are latent nodes,
 #' built by \code{.build_latent_nodes()}.
+#'
+#' A subnetwork query (\code{neighbor_role = NULL}) reaches an unselected
+#' row only through \code{include_entities}, so it is part of the query and
+#' \code{"user_added"}. A query that adds the neighbors of the selection
+#' (\code{neighbor_role} given) reaches unselected rows on its own: they
+#' get \code{included_in_query = FALSE} and \code{neighbor_role}, as do its
+#' latent nodes, except those named in \code{include_entities}.
 #' @param grounding_lookup from \code{.build_grounding_lookup()}
 #' @param edges edges data.frame
 #' @param backend_nodes from \code{.list_latent_backend_nodes()}
+#' @param neighbor_role \code{NULL}, or the \code{node_role} of the
+#' unselected rows and latent nodes the query adds, e.g. \code{"neighbor"}
+#' @param include_entities the \code{"namespace:identifier"} groundings
+#' added to the query
 #' @return nodes data.frame with the columns in \code{NODE_COLUMN_ORDER}
 #' @keywords internal
 #' @noRd
-.build_network_nodes <- function(grounding_lookup, edges, backend_nodes) {
+.build_network_nodes <- function(grounding_lookup, edges, backend_nodes,
+                                 neighbor_role = NULL,
+                                 include_entities = NULL) {
     entities <- grounding_lookup$entities
     node_ids <- grounding_lookup$node_ids
     node_ids_in_edges <- unique(c(edges$source, edges$target))
@@ -514,6 +553,12 @@ NODE_COLUMN_ORDER <- c("id", "entity_type", "entity_name", "namespace",
     entity_rows <- entities[keep_row, , drop = FALSE]
     user_added <- .get_column_or_default(entity_rows, "user_added",
                                          FALSE) %in% TRUE
+    node_roles <- .entity_node_roles(entity_rows, user_added)
+    in_query <- rep(TRUE, nrow(entity_rows))
+    if (!is.null(neighbor_role)) {
+        in_query <- entity_rows$included_in_query
+        node_roles[!in_query] <- neighbor_role
+    }
     nodes_in_input <- data.frame(
         id                = node_ids[keep_row],
         entity_type       = entity_rows$entity_type,
@@ -521,8 +566,8 @@ NODE_COLUMN_ORDER <- c("id", "entity_type", "entity_name", "namespace",
         namespace         = entity_rows$namespace,
         entity_id         = entity_rows$entity_id,
         measured          = rep(TRUE, nrow(entity_rows)),
-        included_in_query = rep(TRUE, nrow(entity_rows)),
-        node_role         = .entity_node_roles(entity_rows, user_added),
+        included_in_query = in_query,
+        node_role         = node_roles,
         site              = .get_column_or_default(entity_rows, "site",
                                                    NA_character_),
         logFC             = .get_column_or_default(entity_rows, "logFC",
@@ -533,8 +578,15 @@ NODE_COLUMN_ORDER <- c("id", "entity_type", "entity_name", "namespace",
     )
     unmatched <- backend_nodes$id %in% setdiff(node_ids_in_edges, node_ids)
     unmatched_backend_nodes <- backend_nodes[unmatched, , drop = FALSE]
-    nodes <- rbind(nodes_in_input,
-                   .build_latent_nodes(unmatched_backend_nodes))
+    latent_nodes <- .build_latent_nodes(unmatched_backend_nodes)
+    if (!is.null(neighbor_role)) {
+        found_by_query <- !paste(latent_nodes$namespace,
+                                 latent_nodes$entity_id, sep = ":") %in%
+            include_entities
+        latent_nodes$included_in_query[found_by_query] <- FALSE
+        latent_nodes$node_role[found_by_query] <- neighbor_role
+    }
+    nodes <- rbind(nodes_in_input, latent_nodes)
     nodes$has_measured_sites <- nodes$id %in%
         node_ids[entities$entity_type == "ptm_site"]
     nodes$entity_name <- ifelse(is.na(nodes$entity_name), nodes$id,

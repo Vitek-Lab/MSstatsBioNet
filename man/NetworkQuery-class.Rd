@@ -3,6 +3,8 @@
 \name{NetworkQuery-class}
 \alias{NetworkQuery-class}
 \alias{SubnetworkQuery-class}
+\alias{NeighborhoodQuery-class}
+\alias{LiteratureExpandedSubnetworkQuery-class}
 \title{Network query classes}
 \description{
 A query says which question \code{\link{get_network}()} asks of the
@@ -10,6 +12,18 @@ backend. \code{NetworkQuery} is virtual: create a query with a
 constructor such as \code{\link{subnetwork_query}()}. See
 \code{\link{network_queries}} for the questions each query answers.
 }
+\details{
+\code{NeighborhoodQuery} and \code{LiteratureExpandedSubnetworkQuery}
+have one slot:
+}
+\section{Slots}{
+
+\describe{
+\item{\code{restrict_to_entities}}{\code{TRUE} keeps only the statements whose
+entities are all rows of the entity table; \code{FALSE} adds the
+others as latent nodes}
+}}
+
 \seealso{
 \code{\link{network_queries}}
 }

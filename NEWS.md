@@ -95,6 +95,27 @@ metabolites:
     have values stop the call unless `overwrite = TRUE`.
     * The S4 classes `NetworkBackend`, `IndraBackend`, `NetworkQuery`, and
     `SubnetworkQuery` are exported, so other packages can add backends.
+* Two new INDRA queries recover entities that were measured but missed the
+cutoffs and are linked to the hits, such as RPA3 next to RPA1 and RPA2.
+Both are meant for small lists for now: `get_network()` stops, before any
+request, when more than 10 rows have `included_in_query = TRUE`.
+    * `neighborhood_query()` asks CoGEx `get_statements` for every statement
+    about each selected entity (one request each, by INDRA name, with no
+    limit), keeps those in which an entity carries the selected row's
+    namespace and identifier, and returns the entities they link to.
+    Edges have `query_type = "neighborhood"`.
+    * `literature_expanded_subnetwork_query()` gets the subnetwork, then the
+    statements of the papers (PubMed IDs) behind its edges, one request per
+    paper, and adds them. Edges have
+    `query_type = "literature_expanded_subnetwork"`, and the new edge column
+    `literature_expansion` says which edges were added.
+    * Both keep only statements whose entities are all rows of the entity
+    table (`restrict_to_entities = TRUE`, the default), matched by namespace
+    and identifier; `FALSE` adds the others as latent nodes.
+    * A recovered row gets `measured = TRUE`, `included_in_query = FALSE`,
+    its own statistics, and the new `node_role` `"neighbor"` or
+    `"literature_neighbor"`. `cytoscapeNetwork()` fades it like other
+    unselected nodes, with its own legend entry.
 * New function `validate_network()` checks a `list(nodes, edges)` network
 against the edge and node contract (v1.0): required columns and types, the
 statement-type and entity-type vocabularies, value ranges, `NA` statistics
@@ -212,6 +233,10 @@ and `node_role`.
 
 ## Bug fixes
 
+* A statement between two groundings of one row (e.g. RPA1 and POLR1A,
+which Gilda returns for the symbol `"RPA1"`) gave the row's node the same
+self-loop twice, so `merge_networks(network, network)` did not return
+`network`. It now gives one edge.
 * `annotateProteinInfoFromIndra()` grounds PTM sites whose `GlobalProtein`
 is `"missing"`, MSstatsPTM's value in `ADJUSTED.Model` for sites whose
 protein has no global profiling result. They were left ungrounded, and so

@@ -47,12 +47,40 @@ setValidity("IndraBackend", function(object) {
 #' constructor such as \code{\link{subnetwork_query}()}. See
 #' \code{\link{network_queries}} for the questions each query answers.
 #'
+#' \code{NeighborhoodQuery} and \code{LiteratureExpandedSubnetworkQuery}
+#' have one slot:
+#'
+#' @slot restrict_to_entities \code{TRUE} keeps only the statements whose
+#'   entities are all rows of the entity table; \code{FALSE} adds the
+#'   others as latent nodes
+#'
 #' @seealso \code{\link{network_queries}}
 #' @name NetworkQuery-class
 #' @aliases NetworkQuery-class SubnetworkQuery-class
+#' @aliases NeighborhoodQuery-class LiteratureExpandedSubnetworkQuery-class
 #' @exportClass NetworkQuery SubnetworkQuery
+#' @exportClass NeighborhoodQuery LiteratureExpandedSubnetworkQuery
 NULL
 
 setClass("NetworkQuery", representation("VIRTUAL"))
 
 setClass("SubnetworkQuery", contains = "NetworkQuery")
+
+setClass("NeighborhoodQuery", contains = "NetworkQuery",
+         representation(restrict_to_entities = "logical"))
+
+setClass("LiteratureExpandedSubnetworkQuery", contains = "NetworkQuery",
+         representation(restrict_to_entities = "logical"))
+
+.validate_restrict_to_entities <- function(object) {
+    value <- object@restrict_to_entities
+    if (length(value) != 1 || is.na(value)) {
+        return("restrict_to_entities must be TRUE or FALSE")
+    }
+    TRUE
+}
+
+setValidity("NeighborhoodQuery", .validate_restrict_to_entities)
+
+setValidity("LiteratureExpandedSubnetworkQuery",
+            .validate_restrict_to_entities)
