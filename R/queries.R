@@ -31,7 +31,7 @@
 #' change was not significant. By default they add no entity outside the
 #' input (\code{measured_only = TRUE}).
 #' \code{literature_expanded_subnetwork_query()} is meant for small lists:
-#' for now it stops when more than 10 rows of the entity table are
+#' for now it stops when more than 15 rows of the entity table are
 #' selected.
 #'
 #' More queries (shared regulators, regulator enrichment, paths, and
@@ -173,7 +173,7 @@ neighborhood_query <- function(measured_only = TRUE) {
 #' the hits, such as the other members of a complex.
 #'
 #' Meant for small lists: for now \code{get_network()} stops when more than
-#' 10 rows of \code{entities} have \code{included_in_query = TRUE}
+#' 15 rows of \code{entities} have \code{included_in_query = TRUE}
 #' (\code{passed_cutoffs} and \code{user_added} rows both count), before it
 #' sends any request. Tighten the cutoffs of
 #' \code{\link{select_entities}()} to select fewer. The number of papers is

@@ -98,7 +98,7 @@ metabolites:
 * Two new INDRA queries recover entities that were measured but missed the
 cutoffs and are linked to the hits, such as RPA3 next to RPA1 and RPA2.
 The literature-expanded query is meant for small lists for now:
-`get_network()` stops, before any request, when more than 10 rows have
+`get_network()` stops, before any request, when more than 15 rows have
 `included_in_query = TRUE`.
     * `neighborhood_query()` asks CoGEx `get_statements` for every statement
     about each selected entity (one request each, by INDRA name, with no

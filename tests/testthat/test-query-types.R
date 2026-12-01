@@ -24,7 +24,7 @@ test_that("backend_capabilities() lists both query types; only the literature qu
                     capabilities$query_types))
     expect_equal(unname(capabilities$max_nodes[["neighborhood"]]), Inf)
     expect_equal(unname(
-        capabilities$max_nodes[["literature_expanded_subnetwork"]]), 10)
+        capabilities$max_nodes[["literature_expanded_subnetwork"]]), 15)
 })
 
 test_that("the new node roles are in the contract vocabulary", {
@@ -48,29 +48,29 @@ test_that("the new node roles are in the contract vocabulary", {
                                                 user_added))
 }
 
-test_that("the literature query stops before any request when 11 entities are selected", {
+test_that("the literature query stops before any request when 16 entities are selected", {
     local_mocked_bindings(
         .callIndraCogexApi = function(...) stop("request was sent"),
         .post_indra_json = function(...) stop("request was sent")
     )
-    entities <- .select_n_entities(11)
+    entities <- .select_n_entities(16)
     expect_error(get_network(indra_backend(), entities,
                              literature_expanded_subnetwork_query()),
-                 "at most 10 selected entities, and 11 rows.*select_entities")
+                 "at most 15 selected entities, and 16 rows.*select_entities")
 })
 
 test_that("user_added rows count toward the size limit", {
     local_mocked_bindings(
         .callIndraCogexApi = function(...) stop("request was sent")
     )
-    entities <- .select_n_entities(9, user_added = 2)
-    expect_equal(sum(entities$included_in_query), 11)
+    entities <- .select_n_entities(14, user_added = 2)
+    expect_equal(sum(entities$included_in_query), 16)
     expect_error(get_network(indra_backend(), entities,
                              literature_expanded_subnetwork_query()),
-                 "11 rows of entities have included_in_query = TRUE")
+                 "16 rows of entities have included_in_query = TRUE")
 })
 
-test_that("10 selected entities run the literature query", {
+test_that("15 selected entities run the literature query", {
     .mock_literature_expansion(pmids_for_hashes = list(),
                                stmts_for_pmids = list())
     local_mocked_bindings(
@@ -78,7 +78,7 @@ test_that("10 selected entities run the literature query", {
             list(.subnetwork_relation("100", "GENE1", "GENE2", "1", "2"))
         })
     network <- suppressMessages(get_network(
-        indra_backend(), .select_n_entities(10),
+        indra_backend(), .select_n_entities(15),
         literature_expanded_subnetwork_query()))
     expect_no_error(validate_network(network))
 })

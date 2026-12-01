@@ -105,7 +105,7 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
 #' for now. Raise it here when the query scales.
 #' @keywords internal
 #' @noRd
-SMALL_QUERY_MAX_SELECTED <- 10L
+SMALL_QUERY_MAX_SELECTED <- 15L
 
 #' Largest number of groundings one INDRA query takes, by query type
 #'
