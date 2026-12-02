@@ -52,6 +52,13 @@ Nodes that are rows of \code{entities} but were not selected get
 \code{measured = TRUE}, \code{included_in_query = FALSE}, their own
 statistics, and \code{node_role = "neighbor"}. Edges get
 \code{query_type = "neighborhood"}.
+
+Every statement keeps its own edge (a Complex gives one per member pair):
+unlike the other queries, statements with the same entities, type, and
+site are not merged into one edge, so statements that differ only in
+entity state (e.g. a mutated enzyme) each show. A statement with only a
+residue or only a position has that as its \code{site} (e.g. \code{"S"}
+or \code{"345"}).
 }
 \examples{
 neighborhood_query()

@@ -23,7 +23,8 @@ Required edge columns: \code{source}, \code{target} (both matching
 \code{nodes$id}), \code{interaction} (an INDRA statement type such as
 \code{"Activation"} or \code{"Complex"}), \code{directed} (logical),
 \code{site} (PTM site on the target such as \code{"S148"}, \code{;}-joined
-when there are several, or \code{NA}), \code{confidence} (in [0, 1], or
+when there are several, or \code{NA}; a site whose source gives only the
+residue or only the position is \code{"S"} or \code{"148"}), \code{confidence} (in [0, 1], or
 \code{NA} when the source provides no score), \code{evidence_count}
 (whole number, at least 1, not \code{NA}), \code{evidence_url},
 \code{statement_id} (character), \code{backend_database}, and

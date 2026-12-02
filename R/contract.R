@@ -32,6 +32,12 @@ INTERACTION_TYPES <- c(
     "Complex", "Association", "Conversion", "Translocation"
 )
 
+#' Format of edges$site: one or more ';'-joined sites, each a residue and
+#' position ("S148"), or only one of them ("S", "148")
+#' @keywords internal
+#' @noRd
+EDGE_SITE_PATTERN <- "^([A-Z][0-9]*|[0-9]+)(;([A-Z][0-9]*|[0-9]+))*$"
+
 #' Statement types whose edges are symmetric (directed = FALSE)
 #' @keywords internal
 #' @noRd
@@ -103,7 +109,8 @@ OPTIONAL_NODE_COLUMNS <- c(
 #' \code{nodes$id}), \code{interaction} (an INDRA statement type such as
 #' \code{"Activation"} or \code{"Complex"}), \code{directed} (logical),
 #' \code{site} (PTM site on the target such as \code{"S148"}, \code{;}-joined
-#' when there are several, or \code{NA}), \code{confidence} (in [0, 1], or
+#' when there are several, or \code{NA}; a site whose source gives only the
+#' residue or only the position is \code{"S"} or \code{"148"}), \code{confidence} (in [0, 1], or
 #' \code{NA} when the source provides no score), \code{evidence_count}
 #' (whole number, at least 1, not \code{NA}), \code{evidence_url},
 #' \code{statement_id} (character), \code{backend_database}, and
@@ -305,10 +312,12 @@ validate_network <- function(network) {
     if ("site" %in% colnames(edges) && is.character(edges$site)) {
         sites <- edges$site[!is.na(edges$site)]
         badly_formatted_sites <-
-            sites[!grepl("^[A-Z][0-9]+(;[A-Z][0-9]+)*$", sites)]
+            sites[!grepl(EDGE_SITE_PATTERN, sites)]
         if (length(badly_formatted_sites) > 0) {
             problems <- c(problems, paste0(
-                "edges$site must look like 'S148' (';'-joined if several): ",
+                "edges$site must look like 'S148', or 'S' or '148' when ",
+                "only the residue or position is known (';'-joined if ",
+                "several): ",
                 paste(unique(badly_formatted_sites), collapse = ", ")))
         }
     }

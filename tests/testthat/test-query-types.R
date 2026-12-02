@@ -465,6 +465,73 @@ test_that("an Autophosphorylation gives a self-loop", {
     expect_equal(edges$site, "S296")
 })
 
+# --- Neighborhood: one edge per statement, partial sites ---
+
+# CHEK1 -> RPA2 phosphorylations: two with no site that differ only in the
+# enzyme's state (a mutation), one with a residue only, one with a position
+# only, and one with both
+.chek1_rpa2_phosphorylations <- function() {
+    mutated_chek1 <- .rpa_agents$CHEK1
+    mutated_chek1$mutations <- list(list(position = "45",
+                                         residue_from = "D",
+                                         residue_to = "A"))
+    list(CHEK1 = list(
+        statements = list(
+            .modification_statement("1", .rpa_agents$CHEK1,
+                                    .rpa_agents$RPA2),
+            .modification_statement("2", mutated_chek1, .rpa_agents$RPA2),
+            .modification_statement("3", .rpa_agents$CHEK1,
+                                    .rpa_agents$RPA2, residue = "S"),
+            .modification_statement("4", .rpa_agents$CHEK1,
+                                    .rpa_agents$RPA2, position = "33"),
+            .modification_statement("5", .rpa_agents$CHEK1,
+                                    .rpa_agents$RPA2, residue = "S",
+                                    position = "33")),
+        source_counts = list("1" = list(signor = 3L),
+                             "2" = list(reach = 1L),
+                             "3" = list(reach = 1L),
+                             "4" = list(reach = 1L),
+                             "5" = list(reach = 1L))))
+}
+
+test_that("a neighborhood keeps one edge per statement, with partial sites", {
+    .mock_get_statements(.chek1_rpa2_phosphorylations())
+    network <- suppressMessages(get_network(indra_backend(), .rpa_entities(),
+                                            neighborhood_query()))
+    edges <- network$edges[order(as.integer(network$edges$statement_id)), ]
+    expect_equal(edges$statement_id, as.character(1:5))
+    expect_true(all(edges$source == "CHEK1" & edges$target == "RPA2"))
+    expect_equal(edges$site, c(NA, NA, "S", "33", "S33"))
+    expect_equal(edges$evidence_count, c(3L, 1L, 1L, 1L, 1L))
+    expect_no_error(validate_network(network))
+})
+
+test_that("other queries still merge statements and need a full site", {
+    lookup <- .build_grounding_lookup(.rpa_entities())
+    response <- .chek1_rpa2_phosphorylations()$CHEK1
+    relations <- .statements_to_relations(
+        response$statements, lookup,
+        .metadata_from_source_counts(response$source_counts))
+    expect_equal(vapply(relations, `[[`, "", "site"),
+                 c(NA, NA, NA, NA, "S33"))
+    edges <- .constructEdgesDataFrame(relations, lookup, "subnetwork")
+    # Statements 1-4 share the key (CHEK1, RPA2, Phosphorylation, no site);
+    # the one with the most evidence is kept
+    expect_equal(edges$statement_id, c("1", "5"))
+})
+
+test_that("a statement with a partial site gets the residue or position", {
+    expect_equal(.format_statement_site("S", NULL, allow_partial = TRUE), "S")
+    expect_equal(.format_statement_site(NULL, "33", allow_partial = TRUE),
+                 "33")
+    expect_equal(.format_statement_site("S", "33", allow_partial = TRUE),
+                 "S33")
+    expect_true(is.na(.format_statement_site(NULL, NULL,
+                                             allow_partial = TRUE)))
+    expect_true(is.na(.format_statement_site("S", NULL)))
+    expect_true(is.na(.format_statement_site(NULL, "33")))
+})
+
 # --- measured_only ---
 
 .rpa_with_cell_cycle <- function() {

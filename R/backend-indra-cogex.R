@@ -151,12 +151,16 @@
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
+#' @param collapse \code{FALSE} adds the statement ID to the key, so every
+#' statement keeps its own edge (statements that differ only in agent state,
+#' such as mods or mutations, are not merged)
 #' @return list of the kept statements, in the order their keys first
 #' appear, with \code{statement_id}, \code{site}, the node IDs from
 #' \code{.addAdditionalMetadataToIndraEdge()}, and \code{data$paper_count}
 #' @keywords internal
 #' @noRd
-.collapseDuplicateEdgesIntoEdgeToMetadataMapping <- function(res, grounding_lookup) {
+.collapseDuplicateEdgesIntoEdgeToMetadataMapping <- function(res, grounding_lookup,
+                                                             collapse = TRUE) {
     if (length(res) == 0) {
         return(list())
     }
@@ -166,7 +170,10 @@
     edge_keys <- vapply(res, function(edge) {
         key <- paste(edge$source_ns, edge$source_id, edge$target_ns,
                      edge$target_id, edge$data$stmt_type, sep = "_")
-        if (is.na(edge$site)) key else paste(key, edge$site, sep = "_")
+        if (!is.na(edge$site)) {
+            key <- paste(key, edge$site, sep = "_")
+        }
+        if (collapse) key else paste(key, edge$statement_id, sep = "_")
     }, character(1))
     evidence_counts <- vapply(res, function(edge) {
         as.numeric(edge$data$evidence_count)
@@ -206,10 +213,16 @@
 #' The site of a modification statement, e.g. "S148"
 #' @param residue,position the statement's residue and position, or
 #' \code{NULL}
-#' @return a single string, \code{NA} unless both are given
+#' @param allow_partial \code{TRUE} gives the residue or the position alone
+#' (e.g. "S" or "148") when only one is given
+#' @return a single string; \code{NA} when neither is given, or, unless
+#' \code{allow_partial}, when either is missing
 #' @keywords internal
 #' @noRd
-.format_statement_site <- function(residue, position) {
+.format_statement_site <- function(residue, position, allow_partial = FALSE) {
+    if (allow_partial && (!is.null(residue) || !is.null(position))) {
+        return(paste0(residue, position))
+    }
     if (is.null(residue) || is.null(position)) {
         return(NA_character_)
     }
@@ -221,13 +234,16 @@
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
 #' @param query_type the \code{query_type} of the edges
+#' @param collapse \code{FALSE} keeps one edge per statement, see
+#' \code{.collapseDuplicateEdgesIntoEdgeToMetadataMapping()}
 #' @return edge data.frame
 #' @keywords internal
 #' @noRd
 .constructEdgesDataFrame <- function(res, grounding_lookup,
-                                     query_type = "subnetwork") {
+                                     query_type = "subnetwork",
+                                     collapse = TRUE) {
     statements <- .collapseDuplicateEdgesIntoEdgeToMetadataMapping(
-        res, grounding_lookup)
+        res, grounding_lookup, collapse = collapse)
     interaction <- vapply(statements, function(x) x$data$stmt_type, "")
     edges <- data.frame(
         source = character(length(statements)),
