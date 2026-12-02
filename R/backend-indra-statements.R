@@ -89,11 +89,13 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
             statements, grounding_lookup,
             .metadata_from_source_counts(response$source_counts[intersect(
                 .statement_hashes(statements),
-                names(response$source_counts))]))
+                names(response$source_counts))]),
+            partial_site = TRUE)
         network <- .build_statement_network(
             relations, grounding_lookup, "neighborhood", "neighbor",
             interaction_types, min_evidence, min_confidence,
-            evidence_sources, include_entities = outside$id)
+            evidence_sources, include_entities = outside$id,
+            collapse = FALSE)
         network$provenance <- .build_provenance(
             backend_database = "INDRA", query_type = "neighborhood",
             backend_url = backend@cogex_url,
@@ -840,18 +842,21 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
 #' @param metadata named list: hash -> \code{evidence_count},
 #' \code{source_counts}, and optionally \code{belief}. A statement without
 #' an entry counts its inline evidence.
+#' @param partial_site \code{TRUE} gives a statement with only a residue or
+#' only a position that one as its site (see \code{.format_statement_site()})
 #' @return list of records
 #' @keywords internal
 #' @noRd
 .statements_to_relations <- function(statements, grounding_lookup,
-                                     metadata) {
+                                     metadata, partial_site = FALSE) {
     relations <- lapply(statements, function(statement) {
         if (!.from_indra_type(statement$type) %in% INTERACTION_TYPES) {
             return(list())
         }
         hash <- as.character(statement$matches_hash)
         data <- .statement_relation_data(statement, metadata[[hash]])
-        site <- .format_statement_site(statement$residue, statement$position)
+        site <- .format_statement_site(statement$residue, statement$position,
+                                       allow_partial = partial_site)
         lapply(.statement_agent_pairs(statement), function(pair) {
             source <- .choose_agent_grounding(pair$source, grounding_lookup)
             target <- .choose_agent_grounding(pair$target, grounding_lookup)
@@ -908,6 +913,8 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
 #' \code{get_network()} filters
 #' @param include_entities groundings added to the query, whose latent
 #' nodes are \code{"user_added"} rather than \code{neighbor_role}
+#' @param collapse \code{FALSE} keeps one edge per statement, see
+#' \code{.collapseDuplicateEdgesIntoEdgeToMetadataMapping()}
 #' @return list of \code{nodes} and \code{edges}
 #' @keywords internal
 #' @noRd
@@ -915,10 +922,12 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
                                      neighbor_role, interaction_types,
                                      min_evidence, min_confidence,
                                      evidence_sources,
-                                     include_entities = NULL) {
+                                     include_entities = NULL,
+                                     collapse = TRUE) {
     relations <- .filterIndraResponse(relations, interaction_types,
                                       min_evidence, evidence_sources)
-    edges <- .constructEdgesDataFrame(relations, grounding_lookup, query_type)
+    edges <- .constructEdgesDataFrame(relations, grounding_lookup, query_type,
+                                      collapse = collapse)
     edges <- .filterEdgesDataFrame(
         .filter_by_min_confidence(edges, min_confidence))
     nodes <- .build_network_nodes(

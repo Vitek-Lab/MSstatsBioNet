@@ -127,6 +127,13 @@ subnetwork_query <- function() {
 #' statistics, and \code{node_role = "neighbor"}. Edges get
 #' \code{query_type = "neighborhood"}.
 #'
+#' Every statement keeps its own edge (a Complex gives one per member pair):
+#' unlike the other queries, statements with the same entities, type, and
+#' site are not merged into one edge, so statements that differ only in
+#' entity state (e.g. a mutated enzyme) each show. A statement with only a
+#' residue or only a position has that as its \code{site} (e.g. \code{"S"}
+#' or \code{"345"}).
+#'
 #' @param measured_only \code{TRUE} (default) returns only measured nodes:
 #' it keeps only the statements whose entities all match a row of
 #' \code{entities} (all rows, not only the selected ones) or an

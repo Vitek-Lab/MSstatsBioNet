@@ -104,7 +104,10 @@ The literature-expanded query is meant for small lists for now:
     about each selected entity (one request each, by INDRA name, with no
     limit), keeps those in which an entity carries the selected row's
     namespace and identifier, and returns the entities they link to.
-    Edges have `query_type = "neighborhood"`. `include_entities` (HGNC
+    Edges have `query_type = "neighborhood"`. Each statement keeps its own
+    edge (statements with the same entities, type, and site are not merged,
+    as they are in the other queries), and a statement with only a residue
+    or only a position has that as its `site`. `include_entities` (HGNC
     groundings, for now) adds proteins that were not measured as starting
     points: with every row deselected, the network holds their neighbors
     in the data.
