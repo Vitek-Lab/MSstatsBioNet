@@ -467,7 +467,9 @@ test_that("backend_capabilities() describes the INDRA backend", {
     expect_named(capabilities, c("query_types", "id_conversions",
                                  "entity_properties", "interaction_types",
                                  "evidence_sources", "max_nodes"))
-    expect_equal(capabilities$query_types, "subnetwork")
+    expect_equal(capabilities$query_types,
+                 c("subnetwork", "neighborhood",
+                   "literature_expanded_subnetwork"))
     expect_equal(capabilities$id_conversions$protein,
                  c("uniprot", "uniprot_mnemonic", "hgnc_symbol"))
     expect_setequal(capabilities$entity_properties,
@@ -562,8 +564,12 @@ test_that(".describe_entity_count() names the entity types", {
 })
 
 test_that("the INDRA backend meets the shared backend contract", {
-    .mock_indra_response()
-    expect_backend_contract(indra_backend(), .selected_input())
+    # The recorded RPA test case answers every query type; see
+    # helper-indra-query-types.R
+    fixture <- .read_query_type_fixture("rpa")
+    .mock_query_type_fixture(fixture)
+    expect_backend_contract(indra_backend(),
+                            .query_type_case_entities("rpa", fixture))
 })
 
 test_that("INDRA's database and text-mined source lists don't overlap", {

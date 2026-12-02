@@ -24,16 +24,21 @@ export(get_entity_properties)
 export(get_evidence)
 export(get_network)
 export(indra_backend)
+export(literature_expanded_subnetwork_query)
 export(load_network)
 export(merge_networks)
+export(neighborhood_query)
 export(prepare_entities)
 export(previewNetworkInBrowser)
+export(random_subnetwork_baseline)
 export(renderCytoscapeNetwork)
 export(save_network)
 export(select_entities)
 export(subnetwork_query)
 export(validate_network)
 exportClasses(IndraBackend)
+exportClasses(LiteratureExpandedSubnetworkQuery)
+exportClasses(NeighborhoodQuery)
 exportClasses(NetworkBackend)
 exportClasses(NetworkQuery)
 exportClasses(SubnetworkQuery)
@@ -70,11 +75,6 @@ importFrom(methods,
   setGeneric,
   setMethod,
   setValidity
-)
-importFrom(r2r,
-  hashmap,
-  keys,
-  query
 )
 importFrom(rentrez,entrez_fetch)
 importFrom(stats,

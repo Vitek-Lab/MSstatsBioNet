@@ -67,9 +67,16 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
 #' \describe{
 #'   \item{latent}{\code{measured = FALSE}: not in the input data}
 #'   \item{no_logfc}{in the input, but \code{logFC} is \code{NA}}
-#'   \item{not_queried}{in the input, but \code{included_in_query = FALSE}}
+#'   \item{not_queried}{in the input, but \code{included_in_query = FALSE},
+#'     unless its \code{node_role} is \code{"neighbor"} or
+#'     \code{"literature_neighbor"}}
 #'   \item{measured}{everything else}
 #' }
+#' A neighbor is not selected, but the query found it linked to the
+#' selected entities, so it is drawn like any other measured node that
+#' failed the cutoffs (\code{"user_added"}, \code{"one_condition_missing"}):
+#' filled by its \code{logFC}, with the dashed border of
+#' \code{.node_passed_cutoffs()}.
 #' A missing \code{measured} or \code{included_in_query} column counts as
 #' \code{TRUE}, and a missing \code{logFC} column gives no
 #' \code{"no_logfc"} rows, so nodes built by hand render as before.
@@ -89,9 +96,29 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
     } else {
         rep(FALSE, nrow(nodes))
     }
+    neighbor <- .node_has_role(nodes, NEIGHBOR_NODE_ROLES)
     ifelse(!measured, "latent",
            ifelse(no_logfc, "no_logfc",
-                  ifelse(!in_query, "not_queried", "measured")))
+                  ifelse(!in_query & !neighbor, "not_queried", "measured")))
+}
+
+#' Node roles of entities that a query found linked to the selected ones
+#' @keywords internal
+#' @noRd
+NEIGHBOR_NODE_ROLES <- c("neighbor", "literature_neighbor")
+
+#' Whether each node has one of some roles among its ;-joined node_role
+#' @param nodes nodes data.frame
+#' @param roles roles to look for
+#' @return logical vector, one per row; \code{FALSE} without a
+#' \code{node_role} column
+#' @keywords internal
+#' @noRd
+.node_has_role <- function(nodes, roles) {
+    node_roles <- .get_column_or_default(nodes, "node_role", NA_character_)
+    vapply(strsplit(as.character(node_roles), ";", fixed = TRUE), function(r) {
+        any(trimws(r) %in% roles)
+    }, logical(1))
 }
 
 #' Whether each node passed the cutoffs, from nodes$node_role
