@@ -161,9 +161,9 @@ HTMLWidgets.widget({
             "text-background-padding": "2px"
           }
         },
-        /* ── undirected (binding) edges ──────────────────────────────── */
+        /* ── undirected (complex) edges ──────────────────────────────── */
         {
-          selector: "edge[category = 'binding']",
+          selector: "edge[category = 'complex']",
           style: {
             "line-style":         "solid",
             "target-arrow-shape": "none",
@@ -349,10 +349,8 @@ HTMLWidgets.widget({
       });
       var shapes = Object.keys(shapeTypes);
       var shapeItems = shapes.length < 2 ? "" : shapes.map(function (shape) {
-        var types = Object.keys(shapeTypes[shape]).sort().map(function (t) {
-          return t.charAt(0).toUpperCase() + t.slice(1);
-        });
-        return legendRow(shapeIcon(shape), types.length ? types.join(", ") : "Other");
+        var types = Object.keys(shapeTypes[shape]).sort();
+        return legendRow(shapeIcon(shape), types.length ? types.join(", ") : "other");
       }).join("");
 
       var hasPtm = cyInstance.nodes('[node_type = "ptm"]').length > 0;
