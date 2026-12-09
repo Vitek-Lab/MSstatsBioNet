@@ -141,56 +141,109 @@
 }
 
 
-#' Collapse duplicate INDRA statements into a mapping of edge to metadata
+#' Collapse duplicate INDRA statements to one edge per key
+#'
+#' The key is the source and target groundings, the statement type, and the
+#' site. Per key, the first statement with the highest
+#' \code{evidence_count} is kept. Keys are computed up front and the winners
+#' picked with one \code{order()}, so the cost is linear in the number of
+#' statements (a neighborhood query can return tens of thousands).
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
-#' @importFrom jsonlite fromJSON
-#' @importFrom r2r hashmap keys
-#' @return processed edge to metadata mapping
+#' @param collapse \code{FALSE} adds the statement ID to the key, so every
+#' statement keeps its own edge (statements that differ only in agent state,
+#' such as mods or mutations, are not merged)
+#' @return list of the kept statements, in the order their keys first
+#' appear, with \code{statement_id}, \code{site}, the node IDs from
+#' \code{.addAdditionalMetadataToIndraEdge()}, and \code{data$paper_count}
 #' @keywords internal
 #' @noRd
-.collapseDuplicateEdgesIntoEdgeToMetadataMapping <- function(res, grounding_lookup) {
-    edgeToMetadataMapping <- hashmap()
-
-    for (edge in res) {
-        # Identifiers are only unique within a namespace (HGNC:1234 is not
-        # CHEBI:1234)
+.collapseDuplicateEdgesIntoEdgeToMetadataMapping <- function(res, grounding_lookup,
+                                                             collapse = TRUE) {
+    if (length(res) == 0) {
+        return(list())
+    }
+    res <- lapply(res, .add_statement_id_and_site)
+    # Identifiers are only unique within a namespace (HGNC:1234 is not
+    # CHEBI:1234)
+    edge_keys <- vapply(res, function(edge) {
         key <- paste(edge$source_ns, edge$source_id, edge$target_ns,
                      edge$target_id, edge$data$stmt_type, sep = "_")
+        if (!is.na(edge$site)) {
+            key <- paste(key, edge$site, sep = "_")
+        }
+        if (collapse) key else paste(key, edge$statement_id, sep = "_")
+    }, character(1))
+    evidence_counts <- vapply(res, function(edge) {
+        as.numeric(edge$data$evidence_count)
+    }, numeric(1))
+    by_key <- order(match(edge_keys, unique(edge_keys)), -evidence_counts,
+                    seq_along(res))
+    kept <- by_key[!duplicated(edge_keys[by_key])]
+    lapply(res[kept], function(edge) {
+        edge <- .addAdditionalMetadataToIndraEdge(edge, grounding_lookup)
+        edge$data$paper_count <- 1 # TODO: fix paper count
+        edge
+    })
+}
+
+#' Give a Relation record its statement_id and site
+#'
+#' Relations built from Statement JSON (\code{.statements_to_relations()})
+#' carry them already; Relations from indra_subnetwork_relations have them
+#' in \code{data$stmt_json}.
+#' @param edge one Relation record
+#' @return the record with \code{statement_id} and \code{site}
+#' @importFrom jsonlite fromJSON
+#' @keywords internal
+#' @noRd
+.add_statement_id_and_site <- function(edge) {
+    if (is.null(edge$statement_id)) {
         json_object <- fromJSON(edge$data$stmt_json)
         # matches_hash is a JSON string, so it keeps full precision. The
         # numeric data$stmt_hash does not: hashes exceed 2^53.
         edge$statement_id <- as.character(json_object$matches_hash)
-        if (!is.null(json_object$residue) && !is.null(json_object$position)) {
-            edge$site = paste0(json_object$residue, json_object$position)
-            key <- paste(key, edge$site, sep = "_")
-        } else {
-            edge$site = NA_character_
-        }
-        if (!key %in% keys(edgeToMetadataMapping) ||
-            edge$data$evidence_count > edgeToMetadataMapping[[key]]$data$evidence_count) {
-            edge <- .addAdditionalMetadataToIndraEdge(edge, grounding_lookup)
-            edge$data$paper_count <- 1 # TODO: fix paper count
-            edgeToMetadataMapping[[key]] <- edge
-        }
+        edge$site <- .format_statement_site(json_object$residue,
+                                            json_object$position)
     }
+    edge
+}
 
-    return(edgeToMetadataMapping)
+#' The site of a modification statement, e.g. "S148"
+#' @param residue,position the statement's residue and position, or
+#' \code{NULL}
+#' @param allow_partial \code{TRUE} gives the residue or the position alone
+#' (e.g. "S" or "148") when only one is given
+#' @return a single string; \code{NA} when neither is given, or, unless
+#' \code{allow_partial}, when either is missing
+#' @keywords internal
+#' @noRd
+.format_statement_site <- function(residue, position, allow_partial = FALSE) {
+    if (allow_partial && (!is.null(residue) || !is.null(position))) {
+        return(paste0(residue, position))
+    }
+    if (is.null(residue) || is.null(position)) {
+        return(NA_character_)
+    }
+    paste0(residue, position)
 }
 
 #' Construct edges data.frame from INDRA response
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
-#' @importFrom r2r query keys
-#' @importFrom jsonlite fromJSON
+#' @param query_type the \code{query_type} of the edges
+#' @param collapse \code{FALSE} keeps one edge per statement, see
+#' \code{.collapseDuplicateEdgesIntoEdgeToMetadataMapping()}
 #' @return edge data.frame
 #' @keywords internal
 #' @noRd
-.constructEdgesDataFrame <- function(res, grounding_lookup) {
-    res <- .collapseDuplicateEdgesIntoEdgeToMetadataMapping(res, grounding_lookup)
-    statements <- lapply(keys(res), function(x) query(res, x))
+.constructEdgesDataFrame <- function(res, grounding_lookup,
+                                     query_type = "subnetwork",
+                                     collapse = TRUE) {
+    statements <- .collapseDuplicateEdgesIntoEdgeToMetadataMapping(
+        res, grounding_lookup, collapse = collapse)
     interaction <- vapply(statements, function(x) x$data$stmt_type, "")
     edges <- data.frame(
         source = character(length(statements)),
@@ -207,7 +260,7 @@
         evidence_url = vapply(statements, function(x) x$evidence_url, ""),
         statement_id = vapply(statements, function(x) x$statement_id, ""),
         backend_database = rep("INDRA", length(statements)),
-        query_type = rep("subnetwork", length(statements)),
+        query_type = rep(query_type, length(statements)),
         evidence_sources = vapply(statements, function(x) {
             x$data$source_counts
         }, ""),
@@ -250,6 +303,12 @@
     edges <- edges[rep(seq_len(nrow(edges)), n_pairs), , drop = FALSE]
     edges$source <- as.character(unlist(lapply(node_pairs, `[[`, "source")))
     edges$target <- as.character(unlist(lapply(node_pairs, `[[`, "target")))
+    # Two groundings of one row (RPA1 and its alias POLR1A) map a statement
+    # between them onto the same node pair twice
+    key_columns <- intersect(c("source", "target", "statement_id", "site"),
+                             colnames(edges))
+    edges <- edges[!duplicated(edges[, key_columns, drop = FALSE]), ,
+                   drop = FALSE]
     rownames(edges) <- NULL
     edges
 }

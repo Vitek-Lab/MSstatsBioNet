@@ -47,12 +47,56 @@ setValidity("IndraBackend", function(object) {
 #' constructor such as \code{\link{subnetwork_query}()}. See
 #' \code{\link{network_queries}} for the questions each query answers.
 #'
+#' \code{NeighborhoodQuery} and \code{LiteratureExpandedSubnetworkQuery}
+#' have the slot \code{measured_only};
+#' \code{LiteratureExpandedSubnetworkQuery} also has
+#' \code{max_statements_per_pmid}:
+#'
+#' @slot measured_only \code{TRUE} returns only measured nodes, by keeping
+#'   only the statements whose entities are all rows of the entity table;
+#'   \code{FALSE} adds the others as latent nodes
+#' @slot max_statements_per_pmid papers with more statements than this are
+#'   left out of the expansion; \code{Inf} for no limit
+#'
 #' @seealso \code{\link{network_queries}}
 #' @name NetworkQuery-class
 #' @aliases NetworkQuery-class SubnetworkQuery-class
+#' @aliases NeighborhoodQuery-class LiteratureExpandedSubnetworkQuery-class
 #' @exportClass NetworkQuery SubnetworkQuery
+#' @exportClass NeighborhoodQuery LiteratureExpandedSubnetworkQuery
 NULL
 
 setClass("NetworkQuery", representation("VIRTUAL"))
 
 setClass("SubnetworkQuery", contains = "NetworkQuery")
+
+setClass("NeighborhoodQuery", contains = "NetworkQuery",
+         representation(measured_only = "logical"))
+
+setClass("LiteratureExpandedSubnetworkQuery", contains = "NetworkQuery",
+         representation(measured_only = "logical",
+                        max_statements_per_pmid = "numeric"),
+         prototype(max_statements_per_pmid = Inf))
+
+.validate_measured_only <- function(object) {
+    value <- object@measured_only
+    if (length(value) != 1 || is.na(value)) {
+        return("measured_only must be TRUE or FALSE")
+    }
+    TRUE
+}
+
+setValidity("NeighborhoodQuery", .validate_measured_only)
+
+setValidity("LiteratureExpandedSubnetworkQuery", function(object) {
+    valid <- .validate_measured_only(object)
+    if (!isTRUE(valid)) {
+        return(valid)
+    }
+    limit <- object@max_statements_per_pmid
+    if (length(limit) != 1 || is.na(limit) || limit < 1 ||
+        (is.finite(limit) && limit != round(limit))) {
+        return("max_statements_per_pmid must be NULL or a whole number of at least 1")
+    }
+    TRUE
+})

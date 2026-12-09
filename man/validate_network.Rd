@@ -23,7 +23,8 @@ Required edge columns: \code{source}, \code{target} (both matching
 \code{nodes$id}), \code{interaction} (an INDRA statement type such as
 \code{"Activation"} or \code{"Complex"}), \code{directed} (logical),
 \code{site} (PTM site on the target such as \code{"S148"}, \code{;}-joined
-when there are several, or \code{NA}), \code{confidence} (in [0, 1], or
+when there are several, or \code{NA}; a site whose source gives only the
+residue or only the position is \code{"S"} or \code{"148"}), \code{confidence} (in [0, 1], or
 \code{NA} when the source provides no score), \code{evidence_count}
 (whole number, at least 1, not \code{NA}), \code{evidence_url},
 \code{statement_id} (character), \code{backend_database}, and
@@ -42,9 +43,12 @@ Required node columns: \code{id}, \code{entity_type} (e.g.
 \code{included_in_query} (logical: the node was part of the query), and
 \code{node_role} (how the row's values compare to the cutoffs of
 \code{\link{select_entities}()}: \code{"passed_cutoffs"},
-\code{"one_condition_missing"}, or \code{"user_added"} (put there by
+\code{"one_condition_missing"}, \code{"user_added"} (put there by
 the user: forced into the query, or with values copied by
-\code{\link{add_entity_values}()} that did not pass), or
+\code{\link{add_entity_values}()} that did not pass),
+\code{"neighbor"} or \code{"literature_neighbor"} (not selected, but
+found linked to the selected entities by \code{\link{neighborhood_query}()}
+or \code{\link{literature_expanded_subnetwork_query}()}), or
 several joined by
 \code{";"} after \code{\link{merge_networks}()}). An \code{id} can repeat,
 once per PTM site row of the same protein. When present, \code{site},

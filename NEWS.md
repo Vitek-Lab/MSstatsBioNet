@@ -95,6 +95,50 @@ metabolites:
     have values stop the call unless `overwrite = TRUE`.
     * The S4 classes `NetworkBackend`, `IndraBackend`, `NetworkQuery`, and
     `SubnetworkQuery` are exported, so other packages can add backends.
+* Two new INDRA queries recover entities that were measured but missed the
+cutoffs and are linked to the hits, such as RPA3 next to RPA1 and RPA2.
+The literature-expanded query is meant for small lists for now:
+`get_network()` stops, before any request, when more than 15 rows have
+`included_in_query = TRUE`.
+    * `neighborhood_query()` asks CoGEx `get_statements` for every statement
+    about each selected entity (one request each, by INDRA name, with no
+    limit), keeps those in which an entity carries the selected row's
+    namespace and identifier, and returns the entities they link to.
+    Edges have `query_type = "neighborhood"`. Each statement keeps its own
+    edge (statements with the same entities, type, and site are not merged,
+    as they are in the other queries), and a statement with only a residue
+    or only a position has that as its `site`. `include_entities` (HGNC
+    groundings, for now) adds proteins that were not measured as starting
+    points: with every row deselected, the network holds their neighbors
+    in the data.
+    * `literature_expanded_subnetwork_query()` gets the subnetwork, then the
+    statements of the papers (PubMed IDs) behind its edges, one request per
+    paper, and adds them. Edges have
+    `query_type = "literature_expanded_subnetwork"`, and the new edge column
+    `literature_expansion` says which edges were added.
+    `max_statements_per_pmid` (default `NULL`, no limit) leaves out papers
+    with more statements than the limit, such as high-throughput screens;
+    the count is taken before `measured_only` drops statements outside the
+    input, and subnetwork edges are kept whatever their papers.
+    * Both keep only statements whose entities are all rows of the entity
+    table (`measured_only = TRUE`, the default), matched by namespace
+    and identifier; `FALSE` adds the others as latent nodes.
+    * A recovered row gets `measured = TRUE`, `included_in_query = FALSE`,
+    its own statistics, and the new `node_role` `"neighbor"` or
+    `"literature_neighbor"`. `cytoscapeNetwork()` draws it like other
+    measured nodes that failed the cutoffs (e.g. `"user_added"`): filled by
+    its `logFC`, with a dashed border.
+* New function `random_subnetwork_baseline(backend, entities, network,
+n_samples = 100)` compares a subnetwork with random sets of the same size
+(N, the number of selected rows, from 2 to 15). It draws N rows uniformly
+from every grounded row of `entities`, gets each set's subnetwork with the
+filters `network` was retrieved with, and returns per-set metrics, the
+observed values, and a summary (mean, SD, z-score, empirical p-value).
+The metrics are the number of edge rows, the total `evidence_count`, and
+a normalized evidence: the sum of `e_uv / sqrt(s_u * s_v)` over edges,
+where `s_u` is entity u's total evidence to the rows of `entities` (from
+its neighborhood), so that well-studied entities such as TP53 don't
+dominate.
 * New function `validate_network()` checks a `list(nodes, edges)` network
 against the edge and node contract (v1.0): required columns and types, the
 statement-type and entity-type vocabularies, value ranges, `NA` statistics
@@ -208,6 +252,10 @@ and `node_role`.
 
 ## Bug fixes
 
+* A statement between two groundings of one row (e.g. RPA1 and POLR1A,
+which Gilda returns for the symbol `"RPA1"`) gave the row's node the same
+self-loop twice, so `merge_networks(network, network)` did not return
+`network`. It now gives one edge.
 * `annotateProteinInfoFromIndra()` grounds PTM sites whose `GlobalProtein`
 is `"missing"`, MSstatsPTM's value in `ADJUSTED.Model` for sites whose
 protein has no global profiling result. They were left ungrounded, and so
@@ -257,6 +305,12 @@ edges it drops, and also drops edges left with no evidence when
 `evidence_count_cutoff` is below 1. The curation lookup reads evidence
 hashes as character, so two hashes can no longer round to one number and
 be counted once.
+* Merging duplicate INDRA statements into edges now takes time linear in the
+number of statements; it was quadratic. A `neighborhood_query()` with
+`measured_only = FALSE` on CHEK1, RPA1, and RPA2 (about 15,000 statements)
+went from about 40 s to under 1 s. Edges now come in the order of the
+response; before, the order was arbitrary. The package no longer imports
+`r2r`.
 
 # MSstatsBioNet 0.99.0
 

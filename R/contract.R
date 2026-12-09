@@ -32,6 +32,12 @@ INTERACTION_TYPES <- c(
     "Complex", "Association", "Conversion", "Translocation"
 )
 
+#' Format of edges$site: one or more ';'-joined sites, each a residue and
+#' position ("S148"), or only one of them ("S", "148")
+#' @keywords internal
+#' @noRd
+EDGE_SITE_PATTERN <- "^([A-Z][0-9]*|[0-9]+)(;([A-Z][0-9]*|[0-9]+))*$"
+
 #' Statement types whose edges are symmetric (directed = FALSE)
 #' @keywords internal
 #' @noRd
@@ -47,6 +53,7 @@ ENTITY_TYPES <- c("protein", "gene", "transcript", "ptm_site", "metabolite",
 #' @keywords internal
 #' @noRd
 NODE_ROLES <- c("passed_cutoffs", "one_condition_missing", "user_added",
+               "neighbor", "literature_neighbor",
                "mediator",
                "upstream_regulator", "downstream_target",
                "path_start", "path_end", "path_intermediate")
@@ -102,7 +109,8 @@ OPTIONAL_NODE_COLUMNS <- c(
 #' \code{nodes$id}), \code{interaction} (an INDRA statement type such as
 #' \code{"Activation"} or \code{"Complex"}), \code{directed} (logical),
 #' \code{site} (PTM site on the target such as \code{"S148"}, \code{;}-joined
-#' when there are several, or \code{NA}), \code{confidence} (in [0, 1], or
+#' when there are several, or \code{NA}; a site whose source gives only the
+#' residue or only the position is \code{"S"} or \code{"148"}), \code{confidence} (in [0, 1], or
 #' \code{NA} when the source provides no score), \code{evidence_count}
 #' (whole number, at least 1, not \code{NA}), \code{evidence_url},
 #' \code{statement_id} (character), \code{backend_database}, and
@@ -121,9 +129,12 @@ OPTIONAL_NODE_COLUMNS <- c(
 #' \code{included_in_query} (logical: the node was part of the query), and
 #' \code{node_role} (how the row's values compare to the cutoffs of
 #' \code{\link{select_entities}()}: \code{"passed_cutoffs"},
-#' \code{"one_condition_missing"}, or \code{"user_added"} (put there by
+#' \code{"one_condition_missing"}, \code{"user_added"} (put there by
 #' the user: forced into the query, or with values copied by
-#' \code{\link{add_entity_values}()} that did not pass), or
+#' \code{\link{add_entity_values}()} that did not pass),
+#' \code{"neighbor"} or \code{"literature_neighbor"} (not selected, but
+#' found linked to the selected entities by \code{\link{neighborhood_query}()}
+#' or \code{\link{literature_expanded_subnetwork_query}()}), or
 #' several joined by
 #' \code{";"} after \code{\link{merge_networks}()}). An \code{id} can repeat,
 #' once per PTM site row of the same protein. When present, \code{site},
@@ -301,10 +312,12 @@ validate_network <- function(network) {
     if ("site" %in% colnames(edges) && is.character(edges$site)) {
         sites <- edges$site[!is.na(edges$site)]
         badly_formatted_sites <-
-            sites[!grepl("^[A-Z][0-9]+(;[A-Z][0-9]+)*$", sites)]
+            sites[!grepl(EDGE_SITE_PATTERN, sites)]
         if (length(badly_formatted_sites) > 0) {
             problems <- c(problems, paste0(
-                "edges$site must look like 'S148' (';'-joined if several): ",
+                "edges$site must look like 'S148', or 'S' or '148' when ",
+                "only the residue or position is known (';'-joined if ",
+                "several): ",
                 paste(unique(badly_formatted_sites), collapse = ", ")))
         }
     }
