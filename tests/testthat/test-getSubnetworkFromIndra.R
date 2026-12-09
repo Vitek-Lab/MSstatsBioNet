@@ -211,7 +211,6 @@ test_that("filter_by_curation() output of a real network meets the contract", {
 
 # Later phases must reproduce this output exactly. Regenerate the fixture
 # with _fixtures/make_golden_subnetwork.R only when a change is intended
-# (last: edges in response order, not r2r hash order).
 test_that("getSubnetworkFromIndra reproduces the pinned golden output", {
     suppressWarnings(subnetwork <- .run_mocked_subnetwork(statement_types = NULL))
     golden <- readRDS(test_path("_fixtures", "golden_subnetwork.rds"))
