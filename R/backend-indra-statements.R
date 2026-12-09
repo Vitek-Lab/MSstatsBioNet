@@ -850,7 +850,7 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
 .statements_to_relations <- function(statements, grounding_lookup,
                                      metadata, partial_site = FALSE) {
     relations <- lapply(statements, function(statement) {
-        if (!.from_indra_type(statement$type) %in% INTERACTION_TYPES) {
+        if (!statement$type %in% INTERACTION_TYPES) {
             return(list())
         }
         hash <- as.character(statement$matches_hash)

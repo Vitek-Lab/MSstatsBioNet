@@ -16,7 +16,7 @@
 #' \describe{
 #'   \item{\code{n_edges}}{the number of edge rows. Two entities linked by
 #'     statements of several types or sites count once per edge row. An
-#'     undirected statement (e.g. Binding), which the subnetwork returns
+#'     undirected statement (e.g. Complex), which the subnetwork returns
 #'     once per direction with the same \code{statement_id}, counts once,
 #'     here and in the other metrics and strengths.}
 #'   \item{\code{total_evidence}}{the sum of \code{evidence_count}.}
@@ -282,7 +282,7 @@ BASELINE_METRICS <- c("n_edges", "total_evidence", "normalized_evidence")
 
 #' Drop the reverse copy of each undirected statement
 #'
-#' The subnetwork query returns an undirected statement (e.g. Binding) as
+#' The subnetwork query returns an undirected statement (e.g. Complex) as
 #' two rows, one per direction, with the same \code{statement_id}. Counting
 #' both would count one statement twice, so one row is kept per statement
 #' and unordered pair of endpoints. Directed rows, and undirected rows of

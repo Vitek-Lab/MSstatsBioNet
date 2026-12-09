@@ -398,7 +398,7 @@ test_that("a Complex gives one undirected edge per member pair", {
     expect_equal(nrow(edges), 3)
     expect_setequal(paste(edges$source, edges$target),
                     c("RPA1 RPA2", "RPA1 RPA3", "RPA2 RPA3"))
-    expect_true(all(edges$interaction == "Binding"))
+    expect_true(all(edges$interaction == "Complex"))
     expect_false(any(edges$directed))
     expect_identical(edges$statement_id, rep("-27854856016676857", 3))
     expect_equal(edges$evidence_count, rep(5L, 3))
@@ -891,7 +891,7 @@ test_that("a neighbor's widget node is filled, dashed, and has no status of its 
         node_role = c("passed_cutoffs", "neighbor", "user_added", "neighbor"))
     edges <- data.frame(source = c("RPA1", "RPA1", "RPA1"),
                         target = c("RPA3", "RPA4", "GO1"),
-                        interaction = "Binding", directed = FALSE)
+                        interaction = "Complex", directed = FALSE)
     elements <- .buildElements(nodes, edges)
     node_data <- lapply(Filter(function(element) {
         identical(element$data$node_type, "protein")

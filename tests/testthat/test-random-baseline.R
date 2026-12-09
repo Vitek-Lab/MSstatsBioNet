@@ -73,10 +73,10 @@ test_that("the reverse copy of an undirected statement is dropped", {
     edges <- data.frame(
         source = c("A", "B", "A", "B", "A", "B"),
         target = c("B", "A", "B", "A", "B", "A"),
-        interaction = c("Binding", "Binding", "Binding", "Binding",
+        interaction = c("Complex", "Complex", "Complex", "Complex",
                         "Phosphorylation", "Phosphorylation"),
         directed = c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE),
-        # 1: one Binding seen both ways; 2 and 3: two Binding statements;
+        # 1: one Complex seen both ways; 2 and 3: two Complex statements;
         # 4: a directed statement both ways (kept)
         statement_id = c("1", "1", "2", "3", "4", "4"),
         evidence_count = c(145L, 145L, 2L, 3L, 5L, 5L),

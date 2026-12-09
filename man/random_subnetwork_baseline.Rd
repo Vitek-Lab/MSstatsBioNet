@@ -54,7 +54,7 @@ The metrics, for the edges of the subnetwork:
 \describe{
   \item{\code{n_edges}}{the number of edge rows. Two entities linked by
     statements of several types or sites count once per edge row. An
-    undirected statement (e.g. Binding), which the subnetwork returns
+    undirected statement (e.g. Complex), which the subnetwork returns
     once per direction with the same \code{statement_id}, counts once,
     here and in the other metrics and strengths.}
   \item{\code{total_evidence}}{the sum of \code{evidence_count}.}
