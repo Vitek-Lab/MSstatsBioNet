@@ -211,7 +211,7 @@ test_that("filter_by_curation() output of a real network meets the contract", {
 
 # Later phases must reproduce this output exactly. Regenerate the fixture
 # with _fixtures/make_golden_subnetwork.R only when a change is intended
-# (last: Phase 3c, node status columns).
+# (last: edges in response order, not r2r hash order).
 test_that("getSubnetworkFromIndra reproduces the pinned golden output", {
     suppressWarnings(subnetwork <- .run_mocked_subnetwork(statement_types = NULL))
     golden <- readRDS(test_path("_fixtures", "golden_subnetwork.rds"))
@@ -466,6 +466,46 @@ test_that("statements between identifiers shared by two namespaces stay separate
     expect_setequal(subnetwork$edges$target, c("B", "glucose"))
     expect_equal(subnetwork$nodes$entity_type[subnetwork$nodes$id == "glucose"],
                  "metabolite")
+})
+
+test_that("duplicate statements keep the first with the most evidence, in response order", {
+    input <- .make_annotated_input(c("A", "B", "C"), "HGNC", c("1", "2", "3"))
+    a <- c("HGNC", "1", "GENEA")
+    b <- c("HGNC", "2", "GENEB")
+    c <- c("HGNC", "3", "GENEC")
+    statements <- list(
+        .make_statement(a, b, hash = "1", evidence_count = 2L),
+        .make_statement(b, c, hash = "2", evidence_count = 1L),
+        .make_statement(a, b, hash = "3", evidence_count = 5L),
+        .make_statement(a, b, hash = "4", evidence_count = 5L),
+        .make_statement(b, c, hash = "5", evidence_count = 1L))
+    subnetwork <- .run_with_statements(input, statements)
+    expect_equal(subnetwork$edges$source, c("A", "B"))
+    expect_equal(subnetwork$edges$target, c("B", "C"))
+    expect_equal(subnetwork$edges$statement_id, c("3", "2"))
+    expect_equal(subnetwork$edges$evidence_count, c(5L, 1L))
+})
+
+test_that("statements at different sites stay separate edges", {
+    statement <- function(hash, site_json) {
+        s <- .make_statement(c("HGNC", "1", "GENEA"), c("HGNC", "2", "GENEB"),
+                             stmt_type = "Phosphorylation", hash = hash)
+        s$data$stmt_json <- paste0('{"matches_hash": "', hash, '"',
+                                   site_json, '}')
+        s
+    }
+    statements <- list(
+        statement("1", ', "residue": "S", "position": "15"'),
+        statement("2", ', "residue": "S", "position": "20"'),
+        statement("3", ', "residue": "S", "position": "15"'),
+        statement("4", ', "residue": "S"'))
+    edges <- .constructEdgesDataFrame(
+        statements,
+        .build_grounding_lookup(.build_entities_from_annotated_input(
+            .make_annotated_input(c("A", "B"), "HGNC", c("1", "2")))))
+    expect_equal(edges$statement_id, c("1", "2", "4"))
+    expect_equal(edges$site, c("S15", "S20", NA))
+    expect_equal(nrow(.constructEdgesDataFrame(list(), NULL)), 0)
 })
 
 test_that("PTM site rows become rows of the protein's node, with has_measured_sites", {
