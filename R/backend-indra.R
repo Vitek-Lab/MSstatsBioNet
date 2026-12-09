@@ -463,16 +463,25 @@ INDRA_NAMESPACE_ENTITY_TYPES <- c(
 #' @keywords internal
 #' @noRd
 .list_latent_backend_nodes <- function(statements, grounding_lookup) {
-    backend_nodes <- lapply(statements, function(statement) {
-        data.frame(
-            namespace   = c(statement$source_ns, statement$target_ns),
-            entity_id   = as.character(c(statement$source_id,
-                                         statement$target_id)),
-            entity_name = c(statement$source_name, statement$target_name),
-            stringsAsFactors = FALSE)
-    })
-    backend_nodes <- do.call(rbind, c(list(.build_empty_groundings(0)),
-                                      backend_nodes))
+    if (length(statements) == 0) {
+        backend_nodes <- .build_empty_groundings(0)
+        backend_nodes$id <- character(0)
+        return(backend_nodes)
+    }
+    # Sources and targets interleaved, as one row per statement end
+    statement_ends <- function(source_field, target_field) {
+        as.character(rbind(
+            vapply(statements, function(s) as.character(s[[source_field]]),
+                   character(1)),
+            vapply(statements, function(s) as.character(s[[target_field]]),
+                   character(1))))
+    }
+    backend_nodes <- data.frame(
+        namespace   = statement_ends("source_ns", "target_ns"),
+        entity_id   = statement_ends("source_id", "target_id"),
+        entity_name = statement_ends("source_name", "target_name"),
+        stringsAsFactors = FALSE)
+    backend_nodes <- backend_nodes[!duplicated(backend_nodes), , drop = FALSE]
     matches_no_row <- vapply(seq_len(nrow(backend_nodes)), function(i) {
         length(.find_entity_rows_for_grounding(grounding_lookup,
                                                backend_nodes$namespace[i],
