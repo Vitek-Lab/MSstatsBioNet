@@ -145,9 +145,7 @@
 #'
 #' The key is the source and target groundings, the statement type, and the
 #' site. Per key, the first statement with the highest
-#' \code{evidence_count} is kept. Keys are computed up front and the winners
-#' picked with one \code{order()}, so the cost is linear in the number of
-#' statements.
+#' \code{evidence_count} is kept.
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
@@ -174,9 +172,15 @@
     evidence_counts <- vapply(res, function(edge) {
         as.numeric(edge$data$evidence_count)
     }, numeric(1))
-    by_key <- order(match(edge_keys, unique(edge_keys)), -evidence_counts,
-                    seq_along(res))
-    kept <- by_key[!duplicated(edge_keys[by_key])]
+    # Sort the statements so that each key's statements sit together (keys in
+    # the order they first appear), highest evidence count first, ties in
+    # response order. The first statement of each key is the one to keep.
+    key_first_seen_rank <- match(edge_keys, unique(edge_keys))
+    response_position <- seq_along(res)
+    sorted_positions <- order(key_first_seen_rank, -evidence_counts,
+                              response_position)
+    is_first_of_its_key <- !duplicated(edge_keys[sorted_positions])
+    kept <- sorted_positions[is_first_of_its_key]
     lapply(res[kept], function(edge) {
         edge <- .addAdditionalMetadataToIndraEdge(edge, grounding_lookup)
         edge$data$paper_count <- 1 # TODO: fix paper count

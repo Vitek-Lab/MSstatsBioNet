@@ -468,8 +468,9 @@ INDRA_NAMESPACE_ENTITY_TYPES <- c(
         backend_nodes$id <- character(0)
         return(backend_nodes)
     }
-    # Sources and targets interleaved, as one row per statement end
-    statement_ends <- function(source_field, target_field) {
+    # One value per statement end: each statement's source value, then its
+    # target value
+    interleave_source_and_target <- function(source_field, target_field) {
         as.character(rbind(
             vapply(statements, function(s) as.character(s[[source_field]]),
                    character(1)),
@@ -477,9 +478,10 @@ INDRA_NAMESPACE_ENTITY_TYPES <- c(
                    character(1))))
     }
     backend_nodes <- data.frame(
-        namespace   = statement_ends("source_ns", "target_ns"),
-        entity_id   = statement_ends("source_id", "target_id"),
-        entity_name = statement_ends("source_name", "target_name"),
+        namespace   = interleave_source_and_target("source_ns", "target_ns"),
+        entity_id   = interleave_source_and_target("source_id", "target_id"),
+        entity_name = interleave_source_and_target("source_name",
+                                                   "target_name"),
         stringsAsFactors = FALSE)
     backend_nodes <- backend_nodes[!duplicated(backend_nodes), , drop = FALSE]
     matches_no_row <- vapply(seq_len(nrow(backend_nodes)), function(i) {
