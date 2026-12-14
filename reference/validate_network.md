@@ -26,8 +26,9 @@ validate_network(network)
 Required edge columns: `source`, `target` (both matching `nodes$id`),
 `interaction` (an INDRA statement type such as `"Activation"` or
 `"Complex"`), `directed` (logical), `site` (PTM site on the target such
-as `"S148"`, `;`-joined when there are several, or `NA`), `confidence`
-(in \[0, 1\], or `NA` when the source provides no score),
+as `"S148"`, `;`-joined when there are several, or `NA`; a site whose
+source gives only the residue or only the position is `"S"` or `"148"`),
+`confidence` (in \[0, 1\], or `NA` when the source provides no score),
 `evidence_count` (whole number, at least 1, not `NA`), `evidence_url`,
 `statement_id` (character), `backend_database`, and `query_type`. Edges
 of the symmetric statement types `"Complex"` and `"Association"` must
