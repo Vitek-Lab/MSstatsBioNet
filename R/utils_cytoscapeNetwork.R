@@ -67,10 +67,9 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
 #' \describe{
 #'   \item{latent}{\code{measured = FALSE}: not in the input data}
 #'   \item{no_logfc}{in the input, but \code{logFC} is \code{NA}}
-#'   \item{not_queried}{in the input, but \code{included_in_query = FALSE}}
 #'   \item{measured}{everything else}
 #' }
-#' A missing \code{measured} or \code{included_in_query} column counts as
+#' A missing \code{measured} column counts as
 #' \code{TRUE}, and a missing \code{logFC} column gives no
 #' \code{"no_logfc"} rows, so nodes built by hand render as before.
 #' \code{.buildElements()} adds \code{"sites_only"} for a PTM protein that
@@ -82,16 +81,13 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
 .node_display_status <- function(nodes) {
     measured <- .get_column_or_default(nodes, "measured", TRUE) %in%
         c(TRUE, NA)
-    in_query <- .get_column_or_default(nodes, "included_in_query", TRUE) %in%
-        c(TRUE, NA)
     no_logfc <- if ("logFC" %in% names(nodes)) {
         is.na(nodes$logFC)
     } else {
         rep(FALSE, nrow(nodes))
     }
     ifelse(!measured, "latent",
-           ifelse(no_logfc, "no_logfc",
-                  ifelse(!in_query, "not_queried", "measured")))
+           ifelse(no_logfc, "no_logfc", "measured"))
 }
 
 #' Whether each node passed the cutoffs, from nodes$node_role

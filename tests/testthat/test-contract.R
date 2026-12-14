@@ -225,6 +225,10 @@ test_that("validate_network checks node vocabularies", {
     expect_silent(validate_network(network))
     network$nodes$node_role[2] <- "one_condition_missing"
     expect_silent(validate_network(network))
+    network$nodes$node_role[2] <- "neighbor"
+    expect_silent(validate_network(network))
+    network$nodes$node_role[2] <- "literature_neighbor;user_added"
+    expect_silent(validate_network(network))
 
     network$nodes$node_role[3] <- "regulator"
     expect_error(validate_network(network),

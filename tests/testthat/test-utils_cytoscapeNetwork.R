@@ -370,9 +370,9 @@ test_that(".buildElements uses grey when logFC column is absent", {
     )
 }
 
-test_that(".node_display_status distinguishes measured, not queried, and latent", {
+test_that(".node_display_status distinguishes measured and latent, whatever the query", {
     status <- MSstatsBioNet:::.node_display_status(.node_status_fixture())
-    expect_equal(status, c("measured", "not_queried", "latent"))
+    expect_equal(status, c("measured", "measured", "latent"))
 })
 
 test_that(".node_display_status treats missing status columns as measured", {
@@ -384,11 +384,11 @@ test_that(".node_display_status treats missing status columns as measured", {
     expect_true(all(MSstatsBioNet:::.node_display_status(nodes) == "measured"))
 })
 
-test_that(".buildElements styles the node-status fixture three ways", {
+test_that(".buildElements styles the node-status fixture by measured and logFC", {
     nodes <- .main_node_data(MSstatsBioNet:::.buildElements(
         .node_status_fixture(), data.frame()))
     expect_equal(nodes$SIG$status, "measured")
-    expect_equal(nodes$FLAT$status, "not_queried")
+    expect_equal(nodes$FLAT$status, "measured")
     expect_equal(nodes$LATENT$status, "latent")
     expect_equal(nodes$LATENT$color, MSstatsBioNet:::NO_DATA_NODE_COLOR)
     expect_false(nodes$FLAT$color == nodes$LATENT$color)
@@ -414,6 +414,39 @@ test_that(".node_passed_cutoffs treats a missing node_role column as passed", {
                      logical(0))
 })
 
+test_that("the widget draws measured neighbors like other measured, non-significant nodes", {
+    nodes <- data.frame(
+        id = c("RPA1", "RPA3", "X"), logFC = c(1, 0.2, 0.1),
+        measured = TRUE, included_in_query = c(TRUE, FALSE, FALSE),
+        node_role = c("passed_cutoffs", "literature_neighbor", "user_added"))
+    expect_equal(MSstatsBioNet:::.node_display_status(nodes),
+                 c("measured", "measured", "measured"))
+    expect_equal(MSstatsBioNet:::.node_passed_cutoffs(nodes),
+                 c(TRUE, FALSE, FALSE))
+})
+
+test_that("a measured neighbor's widget node is filled, dashed, and has no status of its own", {
+    nodes <- data.frame(
+        id = c("RPA1", "RPA3", "RPA4", "GO1"),
+        logFC = c(1.5, 0.4, -0.3, NA),
+        measured = c(TRUE, TRUE, TRUE, FALSE),
+        included_in_query = c(TRUE, FALSE, TRUE, FALSE),
+        node_role = c("passed_cutoffs", "neighbor", "user_added", "neighbor"))
+    edges <- data.frame(source = c("RPA1", "RPA1", "RPA1"),
+                        target = c("RPA3", "RPA4", "GO1"),
+                        interaction = "Complex", directed = FALSE)
+    node_data <- .main_node_data(MSstatsBioNet:::.buildElements(nodes, edges))
+    # Drawn exactly like the user_added node: logFC fill, dashed border
+    expect_equal(node_data$RPA3$status, "measured")
+    expect_equal(node_data$RPA3$status, node_data$RPA4$status)
+    expect_false(node_data$RPA3$passed_cutoffs)
+    expect_equal(node_data$RPA3$color,
+                 MSstatsBioNet:::.mapLogFCToColor(nodes$logFC)[2])
+    expect_true(node_data$RPA1$passed_cutoffs)
+    # A neighbor not in the input stays white ("Not in input data")
+    expect_equal(node_data$GO1$status, "latent")
+})
+
 test_that(".buildElements sets passed_cutoffs from node_role", {
     fixture <- .node_status_fixture()
     fixture$node_role <- c("passed_cutoffs", "user_added", "user_added")
@@ -422,7 +455,7 @@ test_that(".buildElements sets passed_cutoffs from node_role", {
     expect_true(nodes$SIG$passed_cutoffs)
     # measured but force-included: keeps its fill, dashed border
     expect_false(nodes$FLAT$passed_cutoffs)
-    expect_equal(nodes$FLAT$status, "not_queried")
+    expect_equal(nodes$FLAT$status, "measured")
     # latent and user_added: no fill and dashed border
     expect_false(nodes$LATENT$passed_cutoffs)
     expect_equal(nodes$LATENT$status, "latent")
