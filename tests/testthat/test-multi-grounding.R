@@ -247,3 +247,30 @@ test_that("annotateProteinInfoFromIndra(Metabolite) -> getSubnetworkFromIndra E2
     expect_true(all(is.na(annotated$UniprotId)))
     expect_true(all(is.na(annotated$IsTranscriptionFactor)))
 })
+
+test_that("a statement between two groundings of one row is one self-loop", {
+    # RPA1 grounds to RPA1 (HGNC:10289) and its alias POLR1A (HGNC:17264);
+    # CoGEx lists the Complex between them in both directions
+    entities <- prepare_entities(data.frame(Protein = c("RPA1", "RPA2")),
+                                 entity_type = "protein",
+                                 id_type = "hgnc_symbol")
+    entities$namespace <- c("HGNC;HGNC", "HGNC")
+    entities$entity_id <- c("10289;17264", "10290")
+    entities$entity_name <- c("RPA1;POLR1A", "RPA2")
+    entities$included_in_query <- TRUE
+    relation <- function(source_id, source_name, target_id, target_name) {
+        list(source_ns = "HGNC", source_id = source_id,
+             source_name = source_name, target_ns = "HGNC",
+             target_id = target_id, target_name = target_name,
+             data = list(stmt_type = "Complex", belief = 0.9,
+                         evidence_count = 3L,
+                         source_counts = '{"biogrid": 3}',
+                         stmt_json = '{"matches_hash": "34522569938103851"}'))
+    }
+    relations <- list(relation("10289", "RPA1", "17264", "POLR1A"),
+                      relation("17264", "POLR1A", "10289", "RPA1"))
+    lookup <- MSstatsBioNet:::.build_grounding_lookup(entities)
+    edges <- MSstatsBioNet:::.constructEdgesDataFrame(relations, lookup)
+    expect_equal(nrow(edges), 1)
+    expect_equal(c(edges$source, edges$target), c("RPA1", "RPA1"))
+})

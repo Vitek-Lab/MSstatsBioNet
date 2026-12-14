@@ -258,7 +258,11 @@
 #' the statement's columns, including \code{statement_id} and
 #' \code{evidence_count}. A statement from a grounding to itself (e.g. a
 #' homodimer) gives each matching node a self-loop, and no edges between
-#' those nodes, which the statement doesn't name.
+#' those nodes, which the statement doesn't name. A statement between two
+#' groundings of one row (e.g. RPA1 and its alias POLR1A, both from the
+#' symbol \code{"RPA1"}) maps onto that row's self-loop once per direction,
+#' so pairs repeated with the same \code{statement_id} and \code{site} are
+#' dropped.
 #' @param edges edges data.frame, one row per statement, \code{source} and
 #' \code{target} not yet filled in
 #' @param statements the statements, with \code{source_node_ids} and
@@ -284,6 +288,10 @@
     edges <- edges[rep(seq_len(nrow(edges)), n_pairs), , drop = FALSE]
     edges$source <- as.character(unlist(lapply(node_pairs, `[[`, "source")))
     edges$target <- as.character(unlist(lapply(node_pairs, `[[`, "target")))
+    key_columns <- intersect(c("source", "target", "statement_id", "site"),
+                             colnames(edges))
+    edges <- edges[!duplicated(edges[, key_columns, drop = FALSE]), ,
+                   drop = FALSE]
     rownames(edges) <- NULL
     edges
 }

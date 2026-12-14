@@ -208,6 +208,10 @@ and `node_role`.
 
 ## Bug fixes
 
+* A statement between two groundings of one row (e.g. RPA1 and POLR1A,
+which Gilda returns for the symbol `"RPA1"`) gave the row's node the same
+self-loop twice, so `merge_networks(network, network)` did not return
+`network`. It now gives one edge.
 * `annotateProteinInfoFromIndra()` grounds PTM sites whose `GlobalProtein`
 is `"missing"`, MSstatsPTM's value in `ADJUSTED.Model` for sites whose
 protein has no global profiling result. They were left ungrounded, and so
