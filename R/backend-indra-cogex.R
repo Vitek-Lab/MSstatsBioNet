@@ -172,12 +172,9 @@
     evidence_counts <- vapply(res, function(edge) {
         as.numeric(edge$data$evidence_count)
     }, numeric(1))
-    # Sort the statements so that each key's statements sit together (keys in
-    # the order they first appear), highest evidence count first, ties in
-    # response order. The first statement of each key is the one to keep.
-    key_first_seen_rank <- match(edge_keys, unique(edge_keys))
+    key_index_among_unique_keys <- match(edge_keys, unique(edge_keys))
     response_position <- seq_along(res)
-    sorted_positions <- order(key_first_seen_rank, -evidence_counts,
+    sorted_positions <- order(key_index_among_unique_keys, -evidence_counts,
                               response_position)
     is_first_of_its_key <- !duplicated(edge_keys[sorted_positions])
     kept <- sorted_positions[is_first_of_its_key]

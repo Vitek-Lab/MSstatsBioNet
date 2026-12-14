@@ -507,6 +507,20 @@ test_that("statements at different sites stay separate edges", {
     expect_equal(nrow(.constructEdgesDataFrame(list(), NULL)), 0)
 })
 
+test_that("source and target groundings come as two rows per statement, in order", {
+    statements <- list(
+        .make_statement(c("HGNC", "1100", "BRCA1"), c("HGNC", "11998", "TP53")),
+        .make_statement(c("HGNC", "11998", "TP53"),
+                        c("CHEBI", "CHEBI:15422", "ATP")))
+    groundings <- .list_source_and_target_groundings(statements)
+    expect_equal(groundings, data.frame(
+        namespace = c("HGNC", "HGNC", "HGNC", "CHEBI"),
+        entity_id = c("1100", "11998", "11998", "CHEBI:15422"),
+        entity_name = c("BRCA1", "TP53", "TP53", "ATP"),
+        stringsAsFactors = FALSE))
+    expect_equal(nrow(.list_source_and_target_groundings(list())), 0)
+})
+
 test_that("PTM site rows become rows of the protein's node, with has_measured_sites", {
     input <- .make_annotated_input(c("P1_S10", "P1_S20", "P2"), "HGNC",
                                    c("1", "1", "2"), log2FC = c(1, 2, 3),
