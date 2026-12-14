@@ -1,0 +1,101 @@
+# Fixtures and hand-built INDRA Statement JSON for the statement parser and
+# the INDRA queries built on it. The fixtures are live CoGEx responses
+# recorded by inst/script/indraQueryTypeFixtures.R.
+
+# The input of a test case: selected proteins pass select_entities(
+# pvalue_cutoff = 0.05), the others fail
+.query_type_cases <- list(
+    rpa = list(selected = c("CHEK1", "RPA1", "RPA2"),
+               not_selected = "RPA3"),
+    utp = list(selected = c("HEATR1", "UTP4", "WDR43", "UTP15", "WDR75",
+                            "NOL11"),
+               not_selected = c("WDR36", "UTP6", "UTP18", "PWP2", "WDR3",
+                                "TBL3"))
+)
+
+.read_query_type_fixture <- function(case_name) {
+    path <- test_path("_fixtures", "indra",
+                      paste0("query_types_", case_name, ".json.gz"))
+    connection <- gzfile(path, "r")
+    on.exit(close(connection))
+    jsonlite::parse_json(paste(readLines(connection, warn = FALSE),
+                               collapse = "\n"),
+                         bigint_as_char = TRUE)
+}
+
+# The entity table of a test case, with the groundings recorded in the
+# fixture, so that no grounding request is sent
+.query_type_case_entities <- function(case_name, fixture) {
+    case <- .query_type_cases[[case_name]]
+    proteins <- c(case$selected, case$not_selected)
+    selected <- proteins %in% case$selected
+    input <- data.frame(Protein = proteins,
+                        log2FC = ifelse(selected, 2, 0.2),
+                        adj.pvalue = ifelse(selected, 0.001, 0.6))
+    entities <- prepare_entities(input, entity_type = "protein",
+                                 id_type = "hgnc_symbol")
+    groundings <- do.call(rbind, lapply(fixture$entities, function(row) {
+        data.frame(id = row$id, namespace = row$namespace,
+                   entity_id = row$entity_id, entity_name = row$entity_name,
+                   stringsAsFactors = FALSE)
+    }))
+    rows <- match(entities$id, groundings$id)
+    entities$namespace <- groundings$namespace[rows]
+    entities$entity_id <- groundings$entity_id[rows]
+    entities$entity_name <- groundings$entity_name[rows]
+    select_entities(entities, pvalue_cutoff = 0.05)
+}
+
+# Hand-built INDRA Statement JSON, as parse_json() reads it
+
+.hgnc_agent <- function(name, hgnc_id = NULL) {
+    db_refs <- list(TEXT = name)
+    if (!is.null(hgnc_id)) {
+        db_refs$HGNC <- hgnc_id
+    }
+    list(name = name, db_refs = db_refs)
+}
+
+.complex_statement <- function(hash, agents, belief = 0.9) {
+    list(type = "Complex", members = agents, belief = belief,
+         matches_hash = hash,
+         evidence = list(list(source_api = "biogrid", pmid = "1")))
+}
+
+.two_agent_statement <- function(hash, type, subj, obj, belief = 0.8) {
+    list(type = type, subj = subj, obj = obj, belief = belief,
+         matches_hash = hash,
+         evidence = list(list(source_api = "reach", pmid = "2")))
+}
+
+.modification_statement <- function(hash, enz, sub, residue = NULL,
+                                    position = NULL,
+                                    type = "Phosphorylation") {
+    statement <- list(type = type, enz = enz, sub = sub, belief = 0.7,
+                      matches_hash = hash,
+                      evidence = list(list(source_api = "signor",
+                                           pmid = "3")))
+    statement$residue <- residue
+    statement$position <- position
+    statement
+}
+
+# CHEK1, RPA1, and RPA2 selected; RPA3 measured, not selected
+.rpa_entities <- function() {
+    input <- data.frame(Protein = c("CHEK1", "RPA1", "RPA2", "RPA3"),
+                        log2FC = c(2, 1.5, 1.8, 0.4),
+                        adj.pvalue = c(0.001, 0.01, 0.02, 0.6))
+    entities <- prepare_entities(input, entity_type = "protein",
+                                 id_type = "hgnc_symbol")
+    entities$namespace <- "HGNC"
+    entities$entity_id <- c("1925", "10289", "10290", "10291")
+    entities$entity_name <- entities$id
+    select_entities(entities, pvalue_cutoff = 0.05)
+}
+
+.rpa_agents <- list(
+    CHEK1 = .hgnc_agent("CHEK1", "1925"),
+    RPA1  = .hgnc_agent("RPA1", "10289"),
+    RPA2  = .hgnc_agent("RPA2", "10290"),
+    RPA3  = .hgnc_agent("RPA3", "10291")
+)

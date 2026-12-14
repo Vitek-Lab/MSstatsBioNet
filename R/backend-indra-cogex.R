@@ -192,20 +192,25 @@
     })
 }
 
-#' Give a Relation record its statement_id and site, from
-#' \code{data$stmt_json}
-#' @param edge one Relation record from indra_subnetwork_relations
+#' Give a Relation record its statement_id and site
+#'
+#' Relations built from Statement JSON (\code{.statements_to_relations()})
+#' carry them already; Relations from indra_subnetwork_relations have them
+#' in \code{data$stmt_json}.
+#' @param edge one Relation record
 #' @return the record with \code{statement_id} and \code{site}
 #' @importFrom jsonlite fromJSON
 #' @keywords internal
 #' @noRd
 .add_statement_id_and_site <- function(edge) {
-    json_object <- fromJSON(edge$data$stmt_json)
-    # matches_hash is a JSON string, so it keeps full precision. The
-    # numeric data$stmt_hash does not: hashes exceed 2^53.
-    edge$statement_id <- as.character(json_object$matches_hash)
-    edge$site <- .format_statement_site(json_object$residue,
-                                        json_object$position)
+    if (is.null(edge$statement_id)) {
+        json_object <- fromJSON(edge$data$stmt_json)
+        # matches_hash is a JSON string, so it keeps full precision. The
+        # numeric data$stmt_hash does not: hashes exceed 2^53.
+        edge$statement_id <- as.character(json_object$matches_hash)
+        edge$site <- .format_statement_site(json_object$residue,
+                                            json_object$position)
+    }
     edge
 }
 
