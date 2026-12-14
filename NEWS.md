@@ -112,6 +112,13 @@ nodes from `force_include_other` or `include_entities`. A missing or `NA`
 diamond for drugs, octagon for complexes, barrel for families. The legend
 shows only the node styles, shapes, and edge types present, and covers
 every statement type of the contract.
+* The node contract has two new `node_role` values, `"neighbor"` and
+`"literature_neighbor"`, for rows that were not selected but that a query
+found linked to the selected entities. They are for the neighborhood and
+literature-expanded INDRA queries to come. `cytoscapeNetwork()` draws such
+a node like other measured nodes that failed the cutoffs (e.g.
+`"user_added"`): filled by its `logFC`, with a dashed border, and not faded
+although it has `included_in_query = FALSE`.
 * `filterSubnetworkByContext()`, `decomposeSubnetworkByTopic()`,
 `decomposeSubnetworkIntoHierarchicalTopics()`, `compareTopicModels()`, and
 `bootstrapTopicModels()` take a `backend` argument. By default each edge's
