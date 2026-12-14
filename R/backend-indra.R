@@ -463,16 +463,13 @@ INDRA_NAMESPACE_ENTITY_TYPES <- c(
 #' @keywords internal
 #' @noRd
 .list_latent_backend_nodes <- function(statements, grounding_lookup) {
-    backend_nodes <- lapply(statements, function(statement) {
-        data.frame(
-            namespace   = c(statement$source_ns, statement$target_ns),
-            entity_id   = as.character(c(statement$source_id,
-                                         statement$target_id)),
-            entity_name = c(statement$source_name, statement$target_name),
-            stringsAsFactors = FALSE)
-    })
-    backend_nodes <- do.call(rbind, c(list(.build_empty_groundings(0)),
-                                      backend_nodes))
+    if (length(statements) == 0) {
+        backend_nodes <- .build_empty_groundings(0)
+        backend_nodes$id <- character(0)
+        return(backend_nodes)
+    }
+    backend_nodes <- .list_source_and_target_groundings(statements)
+    backend_nodes <- backend_nodes[!duplicated(backend_nodes), , drop = FALSE]
     matches_no_row <- vapply(seq_len(nrow(backend_nodes)), function(i) {
         length(.find_entity_rows_for_grounding(grounding_lookup,
                                                backend_nodes$namespace[i],
@@ -481,6 +478,52 @@ INDRA_NAMESPACE_ENTITY_TYPES <- c(
     backend_nodes <- backend_nodes[matches_no_row, , drop = FALSE]
     backend_nodes$id <- backend_nodes$entity_name
     backend_nodes[!duplicated(backend_nodes$id), , drop = FALSE]
+}
+
+#' List the source and target groundings of INDRA statements
+#'
+#' Each statement gives two rows: its source, then its target. Statements
+#' keep their order, so the rows of statement \code{i} are rows
+#' \code{2i - 1} and \code{2i}. Duplicates are kept.
+#' @param statements list of INDRA statements, each with \code{source_ns},
+#' \code{source_id}, \code{source_name}, \code{target_ns},
+#' \code{target_id}, and \code{target_name}
+#' @return data.frame with \code{2 * length(statements)} rows and columns
+#' \code{namespace}, \code{entity_id}, and \code{entity_name}
+#' @examples
+#' statements <- list(
+#'     list(source_ns = "HGNC", source_id = "1100", source_name = "BRCA1",
+#'          target_ns = "HGNC", target_id = "11998", target_name = "TP53"),
+#'     list(source_ns = "HGNC", source_id = "11998", source_name = "TP53",
+#'          target_ns = "CHEBI", target_id = "CHEBI:15422",
+#'          target_name = "ATP"))
+#' .list_source_and_target_groundings(statements)
+#' #   namespace   entity_id entity_name
+#' # 1      HGNC        1100       BRCA1
+#' # 2      HGNC       11998        TP53
+#' # 3      HGNC       11998        TP53
+#' # 4     CHEBI CHEBI:15422         ATP
+#' @keywords internal
+#' @noRd
+.list_source_and_target_groundings <- function(statements) {
+    field_values <- function(field) {
+        vapply(statements, function(statement) {
+            as.character(statement[[field]])
+        }, character(1))
+    }
+    sources <- data.frame(namespace = field_values("source_ns"),
+                          entity_id = field_values("source_id"),
+                          entity_name = field_values("source_name"),
+                          stringsAsFactors = FALSE)
+    targets <- data.frame(namespace = field_values("target_ns"),
+                          entity_id = field_values("target_id"),
+                          entity_name = field_values("target_name"),
+                          stringsAsFactors = FALSE)
+    groundings <- rbind(sources, targets)
+    statement_index <- rep(seq_along(statements), times = 2)
+    groundings <- groundings[order(statement_index), , drop = FALSE]
+    rownames(groundings) <- NULL
+    groundings
 }
 
 #' Column order of the nodes that get_network() returns
