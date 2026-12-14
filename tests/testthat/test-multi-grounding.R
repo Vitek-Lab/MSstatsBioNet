@@ -248,7 +248,7 @@ test_that("annotateProteinInfoFromIndra(Metabolite) -> getSubnetworkFromIndra E2
     expect_true(all(is.na(annotated$IsTranscriptionFactor)))
 })
 
-test_that("a statement between two groundings of one row is one self-loop", {
+test_that("a statement between two groundings of one protein gives one edge", {
     # RPA1 grounds to RPA1 (HGNC:10289) and its alias POLR1A (HGNC:17264);
     # CoGEx lists the Complex between them in both directions
     entities <- prepare_entities(data.frame(Protein = c("RPA1", "RPA2")),
