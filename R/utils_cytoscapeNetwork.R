@@ -238,9 +238,9 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
 
 #' Aggregate PTM overlap between edge targets and node site columns
 #'
-#' Edge and node sites match as exact strings, so a partial edge site
-#' (\code{"S"} or \code{"148"}, see \code{\link{validate_network}()}) never
-#' matches a node site such as \code{"S148"}.
+#' Edge sites and node sites must match exactly. A partial edge site, such
+#' as \code{"S"} or \code{"148"}, therefore never matches a node site such
+#' as \code{"S148"}.
 #' @keywords internal
 #' @importFrom stats setNames
 #' @noRd
