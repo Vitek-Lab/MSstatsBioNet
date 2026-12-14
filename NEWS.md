@@ -100,6 +100,11 @@ against the edge and node contract (v1.0): required columns and types, the
 statement-type and entity-type vocabularies, value ranges, `NA` statistics
 on nodes that are not in the input data, and that every edge's source and
 target are nodes. It stops with an error listing every problem found.
+* The edge contract accepts a `site` with only the residue (`"S"`) or only
+the position (`"148"`), for statements whose source gives only one of
+them; `validate_network()` used to reject both. Such a site never matches
+a node's PTM site in `cytoscapeNetwork()`, which compares sites exactly.
+The INDRA subnetwork query still gives `NA` for these statements.
 
 * `cytoscapeNetwork()` draws the node status columns. Nodes not in the
 input data (`measured = FALSE`) have no fill and a grey border, and
