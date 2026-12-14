@@ -69,8 +69,6 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
 #'   \item{no_logfc}{in the input, but \code{logFC} is \code{NA}}
 #'   \item{measured}{everything else}
 #' }
-#' \code{included_in_query} does not change the status: whether a node
-#' passed the cutoffs is drawn by its border (\code{.node_passed_cutoffs()}).
 #' A missing \code{measured} column counts as
 #' \code{TRUE}, and a missing \code{logFC} column gives no
 #' \code{"no_logfc"} rows, so nodes built by hand render as before.

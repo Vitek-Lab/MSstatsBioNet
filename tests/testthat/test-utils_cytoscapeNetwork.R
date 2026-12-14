@@ -414,7 +414,7 @@ test_that(".node_passed_cutoffs treats a missing node_role column as passed", {
                      logical(0))
 })
 
-test_that("the widget draws neighbors like other measured, non-significant nodes", {
+test_that("the widget draws measured neighbors like other measured, non-significant nodes", {
     nodes <- data.frame(
         id = c("RPA1", "RPA3", "X"), logFC = c(1, 0.2, 0.1),
         measured = TRUE, included_in_query = c(TRUE, FALSE, FALSE),
@@ -425,7 +425,7 @@ test_that("the widget draws neighbors like other measured, non-significant nodes
                  c(TRUE, FALSE, FALSE))
 })
 
-test_that("a neighbor's widget node is filled, dashed, and has no status of its own", {
+test_that("a measured neighbor's widget node is filled, dashed, and has no status of its own", {
     nodes <- data.frame(
         id = c("RPA1", "RPA3", "RPA4", "GO1"),
         logFC = c(1.5, 0.4, -0.3, NA),

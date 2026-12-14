@@ -23,8 +23,7 @@ the node status columns of \code{\link{validate_network}()}:
 \code{entity_type} sets the node shape (e.g. a hexagon
 for \code{"metabolite"}); \code{measured = FALSE} draws a
 node with no fill and a grey border ("not in input
-data"); \code{included_in_query} does not change
-how a node is drawn. A node
+data"). A node
 with an \code{NA} \code{logFC} has no fill. A protein
 with \code{site} rows takes its colour from its row
 with no \code{site}; without one, only its sites are
