@@ -189,7 +189,13 @@ test_that("validate_network checks the site format", {
     network$edges$site[1] <- "S76;T80"
     expect_silent(validate_network(network))
 
+    network$edges$site[1] <- "S;76"
+    expect_silent(validate_network(network))
+
     network$edges$site[1] <- "Ser76"
+    expect_error(validate_network(network), "edges\\$site must look like 'S148'")
+
+    network$edges$site[1] <- "76S"
     expect_error(validate_network(network), "edges\\$site must look like 'S148'")
 })
 

@@ -507,6 +507,62 @@ test_that("statements at different sites stay separate edges", {
     expect_equal(nrow(.constructEdgesDataFrame(list(), NULL)), 0)
 })
 
+# A -> B phosphorylations: two with no site, one with a residue only, one
+# with a position only, and one with both
+.partial_site_statements <- function() {
+    statement <- function(hash, evidence_count, site_json = "") {
+        s <- .make_statement(c("HGNC", "1", "GENEA"), c("HGNC", "2", "GENEB"),
+                             stmt_type = "Phosphorylation", hash = hash,
+                             evidence_count = evidence_count)
+        s$data$stmt_json <- paste0('{"matches_hash": "', hash, '"',
+                                   site_json, '}')
+        s
+    }
+    list(statement("1", 3L),
+         statement("2", 1L),
+         statement("3", 1L, ', "residue": "S"'),
+         statement("4", 1L, ', "position": "33"'),
+         statement("5", 1L, ', "residue": "S", "position": "33"'))
+}
+
+.partial_site_lookup <- function() {
+    .build_grounding_lookup(.build_entities_from_annotated_input(
+        .make_annotated_input(c("A", "B"), "HGNC", c("1", "2"))))
+}
+
+test_that("collapse = FALSE keeps one edge per statement", {
+    edges <- .constructEdgesDataFrame(.partial_site_statements(),
+                                      .partial_site_lookup(),
+                                      query_type = "neighborhood",
+                                      collapse = FALSE)
+    expect_equal(edges$statement_id, as.character(1:5))
+    expect_true(all(edges$source == "A" & edges$target == "B"))
+    expect_equal(edges$evidence_count, c(3L, 1L, 1L, 1L, 1L))
+    expect_equal(unique(edges$query_type), "neighborhood")
+})
+
+test_that("by default, statements with the same key merge and need a full site", {
+    edges <- .constructEdgesDataFrame(.partial_site_statements(),
+                                      .partial_site_lookup())
+    # Statements 1-4 share the key (A, B, Phosphorylation, no site); the one
+    # with the most evidence is kept
+    expect_equal(edges$statement_id, c("1", "5"))
+    expect_equal(edges$site, c(NA, "S33"))
+    expect_equal(unique(edges$query_type), "subnetwork")
+})
+
+test_that("a statement with a partial site gets the residue or position", {
+    expect_equal(.format_statement_site("S", NULL, allow_partial = TRUE), "S")
+    expect_equal(.format_statement_site(NULL, "33", allow_partial = TRUE),
+                 "33")
+    expect_equal(.format_statement_site("S", "33", allow_partial = TRUE),
+                 "S33")
+    expect_true(is.na(.format_statement_site(NULL, NULL,
+                                             allow_partial = TRUE)))
+    expect_true(is.na(.format_statement_site("S", NULL)))
+    expect_true(is.na(.format_statement_site(NULL, "33")))
+})
+
 test_that("source and target groundings come as two rows per statement, in order", {
     statements <- list(
         .make_statement(c("HGNC", "1100", "BRCA1"), c("HGNC", "11998", "TP53")),
