@@ -105,14 +105,6 @@ HTMLWidgets.widget({
             "background-opacity": 0
           }
         },
-        {
-          /* in the input, but not part of the query: faded */
-          selector: "node[status = 'not_queried']",
-          style: {
-            "background-opacity": 0.4,
-            "border-opacity":     0.5
-          }
-        },
         /* ── node role (see .node_passed_cutoffs in R): sets the border ── */
         {
           /* in the network for a reason other than passing the cutoffs.
@@ -303,9 +295,7 @@ HTMLWidgets.widget({
         { status: "sites_only",  label: "No protein-level measurement",
           box: "border:2px solid #333;background:#fff;" },
         { status: "no_logfc",    label: "In input, no logFC shown",
-          box: "border:2px solid #333;background:#fff;" },
-        { status: "not_queried", label: "In input, not in query",
-          box: "border:2px solid rgba(51,51,51,.5);background:#FFDBD3;" }
+          box: "border:2px solid #333;background:#fff;" }
       ];
       var statuses = {};
       cyInstance.nodes().forEach(function (n) {
