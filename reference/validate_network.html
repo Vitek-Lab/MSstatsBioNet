@@ -92,9 +92,12 @@ grounding (see <code><a href="get_network.html">get_network()</a></code>).</p>
 <code>included_in_query</code> (logical: the node was part of the query), and
 <code>node_role</code> (how the row's values compare to the cutoffs of
 <code><a href="select_entities.html">select_entities()</a></code>: <code>"passed_cutoffs"</code>,
-<code>"one_condition_missing"</code>, or <code>"user_added"</code> (put there by
+<code>"one_condition_missing"</code>, <code>"user_added"</code> (put there by
 the user: forced into the query, or with values copied by
-<code><a href="add_entity_values.html">add_entity_values()</a></code> that did not pass), or
+<code><a href="add_entity_values.html">add_entity_values()</a></code> that did not pass),
+<code>"neighbor"</code> or <code>"literature_neighbor"</code> (not selected, but
+found linked to the selected entities by a query that looks beyond them,
+through their neighborhood or through the papers behind their edges), or
 several joined by
 <code>";"</code> after <code><a href="merge_networks.html">merge_networks()</a></code>). An <code>id</code> can repeat,
 once per PTM site row of the same protein. When present, <code>site</code>,
