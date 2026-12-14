@@ -12,7 +12,7 @@ test_that("get_statements is sent the name with no limit (2147483647)", {
         status_code = function(x) 200L,
         content = function(x, ...) '[[], {}]'
     )
-    response <- .call_indra_get_statements("CHEK1", "https://cogex.example.org")
+    response <- .call_indra_cogex_get_statements("CHEK1", "https://cogex.example.org")
     expect_equal(sent_url, "https://cogex.example.org/api/get_statements")
     body <- jsonlite::fromJSON(as.character(sent_body))
     expect_equal(body$agent, "CHEK1")
@@ -34,7 +34,7 @@ test_that("get_statements splits the statements from their source counts", {
                    '{"1": {"biogrid": 2}}]')
         }
     )
-    response <- .call_indra_get_statements("RPA1", INDRA_API_URL)
+    response <- .call_indra_cogex_get_statements("RPA1", INDRA_API_URL)
     expect_equal(response$statements[[1]]$type, "Complex")
     expect_equal(response$source_counts, list("1" = list(biogrid = 2L)))
 })
@@ -44,8 +44,32 @@ test_that("a failed CoGEx request stops with its status", {
         POST = function(url, body, ...) structure(list(), class = "response"),
         status_code = function(x) 500L
     )
-    expect_error(.call_indra_get_statements("CHEK1", INDRA_API_URL),
+    expect_error(.call_indra_cogex_get_statements("CHEK1", INDRA_API_URL),
                  "HTTP status 500")
+})
+
+test_that("a failed subnetwork request stops with its status", {
+    local_mocked_bindings(
+        POST = function(url, body, ...) structure(list(), class = "response"),
+        status_code = function(x) 503L
+    )
+    expect_error(.callIndraCogexApi("HGNC", "1925", NULL),
+                 "indra_subnetwork_relations failed with HTTP status 503")
+})
+
+test_that("the subnetwork request sends each grounding as a pair", {
+    sent_body <- NULL
+    local_mocked_bindings(
+        POST = function(url, body, ...) {
+            sent_body <<- body
+            structure(list(), class = "response")
+        },
+        status_code = function(x) 200L,
+        content = function(x, ...) "[]"
+    )
+    .callIndraCogexApi(c("HGNC", "CHEBI"), c("10289", "CHEBI:4911"), NULL)
+    expect_equal(as.character(sent_body),
+                 '{"nodes":[["HGNC","10289"],["CHEBI","CHEBI:4911"]]}')
 })
 
 test_that("statement hashes keep full precision when parsed", {

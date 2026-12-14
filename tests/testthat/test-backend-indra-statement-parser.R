@@ -199,6 +199,23 @@ test_that("an agent outside the input keeps its own grounding and name", {
     expect_equal(latent$id, "cell cycle")
 })
 
+test_that("two different agents with no grounding stay two endpoints", {
+    foo <- list(name = "foo", db_refs = list(TEXT = "foo"))
+    bar <- list(name = "bar", db_refs = list(TEXT = "bar"))
+    statements <- list(
+        .two_agent_statement("1", "Activation", foo, bar),
+        .two_agent_statement("2", "Activation", .rpa_agents$CHEK1, foo),
+        .two_agent_statement("3", "Activation", .rpa_agents$CHEK1, bar))
+    lookup <- .build_grounding_lookup(.rpa_entities())
+    relations <- .statements_to_relations(statements, lookup, list())
+    edges <- .constructEdgesDataFrame(relations, lookup)
+    expect_equal(paste(edges$source, edges$target),
+                 c("foo bar", "CHEK1 foo", "CHEK1 bar"))
+    nodes <- .build_network_nodes(
+        lookup, edges, .list_latent_backend_nodes(relations, lookup))
+    expect_no_error(validate_network(list(nodes = nodes, edges = edges)))
+})
+
 test_that("a network built from parsed statements meets the contract", {
     lookup <- .build_grounding_lookup(.rpa_entities())
     statements <- list(

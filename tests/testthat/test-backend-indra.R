@@ -97,7 +97,8 @@ test_that(".callIndraCogexApi() posts to the subnetwork endpoint under cogex_url
             posted_url <<- url
             structure(list(), class = "response")
         },
-        content = function(x, ...) list()
+        status_code = function(x) 200L,
+        content = function(x, ...) "[]"
     )
     .callIndraCogexApi("HGNC", "1925", NULL, "https://cogex.example.org")
     expect_equal(posted_url,

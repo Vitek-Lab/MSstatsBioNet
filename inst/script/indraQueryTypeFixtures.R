@@ -65,6 +65,9 @@ STATEMENT_FIELDS <- c("type", "matches_hash", "belief", "residue",
 
 # An agent with only the fields the parser reads
 trim_agent <- function(agent) {
+    if (is.null(agent)) {
+        return(NULL)
+    }
     refs <- agent$db_refs
     list(name = agent$name,
          db_refs = refs[!names(refs) %in% INDRA_NON_GROUNDING_REFS])
@@ -125,7 +128,7 @@ record_case <- function(case_name) {
     # Neighborhood: one get_statements response per selected protein
     get_statements <- list()
     for (i in seq_len(nrow(selected))) {
-        response <- .call_indra_get_statements(selected$entity_name[i],
+        response <- .call_indra_cogex_get_statements(selected$entity_name[i],
                                                cogex_url)
         kept <- trim_statements(response$statements, entities)
         get_statements[[selected$entity_name[i]]] <- list(
