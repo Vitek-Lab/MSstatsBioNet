@@ -233,26 +233,26 @@ backends. For INDRA, <code>confidence</code> is the INDRA belief score.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 passed_cutoffs &lt;NA&gt;              FALSE 0.5683951 0.013715050</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">network</span><span class="op">$</span><span class="va">edges</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   source target interaction directed site confidence evidence_count</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P05023 O75306     Complex    FALSE &lt;NA&gt;  0.8302067              1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 O00217 O60313     Complex    FALSE &lt;NA&gt;  0.8302067              1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P08574 O75306     Complex    FALSE &lt;NA&gt;  0.8302067              1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P05067 O60313     Complex    FALSE &lt;NA&gt;  0.6896123             23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P05090 P05067     Complex    FALSE &lt;NA&gt;  0.4261616              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P05067 O75306     Complex    FALSE &lt;NA&gt;  0.8302067              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P05067 O60313     Complex    FALSE &lt;NA&gt;  0.6896123             23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P05067 P05090     Complex    FALSE &lt;NA&gt;  0.4261616              1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 P05067 P05362     Complex    FALSE &lt;NA&gt;  0.6549329             13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 O75306 P05067     Complex    FALSE &lt;NA&gt;  0.8302067              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 O60313 P05067     Complex    FALSE &lt;NA&gt;  0.6896123             23</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                               evidence_url</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  https://db.indra.bio/statements/from_hash/-5813063534036006?format=html</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 https://db.indra.bio/statements/from_hash/-19747883270157675?format=html</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   https://db.indra.bio/statements/from_hash/6349003830434161?format=html</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  https://db.indra.bio/statements/from_hash/22463147519060585?format=html</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 https://db.indra.bio/statements/from_hash/-20220236678417803?format=html</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  https://db.indra.bio/statements/from_hash/22463147519060585?format=html</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         statement_id backend_database query_type              evidence_sources</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -5813063534036006            INDRA subnetwork                {"biogrid": 1}</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -19747883270157675            INDRA subnetwork                {"biogrid": 1}</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   6349003830434161            INDRA subnetwork                {"biogrid": 1}</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -12767134142318095            INDRA subnetwork                {"sparser": 1}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  22463147519060585            INDRA subnetwork                {"biogrid": 1}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -12767134142318095            INDRA subnetwork                {"sparser": 1}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 -20220236678417803            INDRA subnetwork   {"sparser": 10, "reach": 3}</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  22463147519060585            INDRA subnetwork                {"biogrid": 1}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   paperCount</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1          1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2          1</span>

@@ -180,24 +180,31 @@ head(subnetwork$nodes)
 #> 6 passed_cutoffs <NA>              FALSE 0.5683951 0.013715050
 head(subnetwork$edges)
 #>   source target    interaction directed site confidence evidence_count
-#> 1 O75306 O00217        Complex    FALSE <NA>  0.7981153              3
-#> 2 P08574 O75306        Complex    FALSE <NA>  0.8302067              1
-#> 3 P05067 O60313 DecreaseAmount     TRUE <NA>  0.5115171              3
-#> 4 P05067 P05362 IncreaseAmount     TRUE <NA>  0.5028536              3
-#> 5 P05067 P05090 IncreaseAmount     TRUE <NA>  0.4715316              2
-#> 6 O00217 O75306        Complex    FALSE <NA>  0.7981153              3
-#>                                                              evidence_url
-#> 1 https://db.indra.bio/statements/from_hash/35453498871697150?format=html
-#> 2  https://db.indra.bio/statements/from_hash/6349003830434161?format=html
-#> 3 https://db.indra.bio/statements/from_hash/30849589365071782?format=html
-#> 4 https://db.indra.bio/statements/from_hash/29503060009374668?format=html
-#> 5 https://db.indra.bio/statements/from_hash/13542679335950199?format=html
-#> 6 https://db.indra.bio/statements/from_hash/35453498871697150?format=html
-#>        statement_id backend_database query_type evidence_sources paperCount
-#> 1 35453498871697150            INDRA subnetwork   {"biogrid": 3}          1
-#> 2  6349003830434161            INDRA subnetwork   {"biogrid": 1}          1
-#> 3 30849589365071782            INDRA subnetwork     {"reach": 3}          1
-#> 4 29503060009374668            INDRA subnetwork     {"reach": 3}          1
-#> 5 13542679335950199            INDRA subnetwork     {"reach": 2}          1
-#> 6 35453498871697150            INDRA subnetwork   {"biogrid": 3}          1
+#> 1 P05090 P05067        Complex    FALSE <NA>  0.4261616              1
+#> 2 P05067 O75306        Complex    FALSE <NA>  0.8302067              1
+#> 3 P05067 O60313        Complex    FALSE <NA>  0.6896123             23
+#> 4 P05067 P05090        Complex    FALSE <NA>  0.4261616              1
+#> 5 P05067 O60313 IncreaseAmount     TRUE <NA>  0.4844527              1
+#> 6 P05067 P05362 IncreaseAmount     TRUE <NA>  0.5028536              3
+#>                                                               evidence_url
+#> 1 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html
+#> 2  https://db.indra.bio/statements/from_hash/22463147519060585?format=html
+#> 3 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html
+#> 4 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html
+#> 5 https://db.indra.bio/statements/from_hash/-22980781739692673?format=html
+#> 6  https://db.indra.bio/statements/from_hash/29503060009374668?format=html
+#>         statement_id backend_database query_type              evidence_sources
+#> 1 -12767134142318095            INDRA subnetwork                {"sparser": 1}
+#> 2  22463147519060585            INDRA subnetwork                {"biogrid": 1}
+#> 3 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}
+#> 4 -12767134142318095            INDRA subnetwork                {"sparser": 1}
+#> 5 -22980781739692673            INDRA subnetwork                  {"reach": 1}
+#> 6  29503060009374668            INDRA subnetwork                  {"reach": 3}
+#>   paperCount
+#> 1          1
+#> 2          1
+#> 3          1
+#> 4          1
+#> 5          1
+#> 6          1
 ```

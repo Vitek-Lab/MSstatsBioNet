@@ -40,23 +40,23 @@ input = data.table::fread(system.file(
 
 library(MSstatsConvert)
 msstats_imported = FragPipetoMSstatsFormat(input, use_log_file = FALSE)
-#> INFO  [2026-12-08 23:54:14] ** Raw data from FragPipe imported successfully.
-#> INFO  [2026-12-08 23:54:14] ** Using annotation extracted from quantification data.
-#> INFO  [2026-12-08 23:54:14] ** Run labels were standardized to remove symbols such as '.' or '%'.
-#> INFO  [2026-12-08 23:54:14] ** The following options are used:
+#> INFO  [2026-12-14 16:34:58] ** Raw data from FragPipe imported successfully.
+#> INFO  [2026-12-14 16:34:58] ** Using annotation extracted from quantification data.
+#> INFO  [2026-12-14 16:34:58] ** Run labels were standardized to remove symbols such as '.' or '%'.
+#> INFO  [2026-12-14 16:34:58] ** The following options are used:
 #>   - Features will be defined by the columns: PeptideSequence, PrecursorCharge, FragmentIon, ProductCharge
 #>   - Shared peptides will be removed.
 #>   - Proteins with single feature will not be removed.
 #>   - Features with less than 3 measurements across runs will be removed.
-#> INFO  [2026-12-08 23:54:14] ** Features with all missing measurements across runs are removed.
-#> INFO  [2026-12-08 23:54:14] ** Shared peptides are removed.
-#> INFO  [2026-12-08 23:54:14] ** Multiple measurements in a feature and a run are summarized by summaryforMultipleRows: max
-#> INFO  [2026-12-08 23:54:14] ** Features with one or two measurements across runs are removed.
-#> INFO  [2026-12-08 23:54:14] ** Run annotation merged with quantification data.
-#> INFO  [2026-12-08 23:54:14] ** Features with one or two measurements across runs are removed.
-#> INFO  [2026-12-08 23:54:14] ** Fractionation handled.
-#> INFO  [2026-12-08 23:54:14] ** Updated quantification data to make balanced design. Missing values are marked by NA
-#> INFO  [2026-12-08 23:54:14] ** Finished preprocessing. The dataset is ready to be processed by the dataProcess function.
+#> INFO  [2026-12-14 16:34:58] ** Features with all missing measurements across runs are removed.
+#> INFO  [2026-12-14 16:34:58] ** Shared peptides are removed.
+#> INFO  [2026-12-14 16:34:58] ** Multiple measurements in a feature and a run are summarized by summaryforMultipleRows: max
+#> INFO  [2026-12-14 16:34:58] ** Features with one or two measurements across runs are removed.
+#> INFO  [2026-12-14 16:34:58] ** Run annotation merged with quantification data.
+#> INFO  [2026-12-14 16:34:58] ** Features with one or two measurements across runs are removed.
+#> INFO  [2026-12-14 16:34:58] ** Fractionation handled.
+#> INFO  [2026-12-14 16:34:58] ** Updated quantification data to make balanced design. Missing values are marked by NA
+#> INFO  [2026-12-14 16:34:58] ** Finished preprocessing. The dataset is ready to be processed by the dataProcess function.
 head(msstats_imported)
 #>   ProteinName PeptideSequence PrecursorCharge FragmentIon ProductCharge
 #> 1      P05023   AVAGDASESALLK               2         b12             1
@@ -99,35 +99,35 @@ library(MSstats)
 #> 
 #>     savePlot
 QuantData <- dataProcess(msstats_imported, use_log_file = FALSE)
-#> INFO  [2026-12-08 23:54:15] ** Log2 intensities under cutoff = 9.2885  were considered as censored missing values.
-#> INFO  [2026-12-08 23:54:15] ** Log2 intensities = NA were considered as censored missing values.
-#> INFO  [2026-12-08 23:54:15] ** Use top100 features that have highest average of log2(intensity) across runs.
-#> INFO  [2026-12-08 23:54:15] 
+#> INFO  [2026-12-14 16:34:59] ** Log2 intensities under cutoff = 9.2885  were considered as censored missing values.
+#> INFO  [2026-12-14 16:34:59] ** Log2 intensities = NA were considered as censored missing values.
+#> INFO  [2026-12-14 16:34:59] ** Use top100 features that have highest average of log2(intensity) across runs.
+#> INFO  [2026-12-14 16:34:59] 
 #>  # proteins: 10
 #>  # peptides per protein: 1-8
 #>  # features per peptide: 7-12
-#> INFO  [2026-12-08 23:54:15] 
+#> INFO  [2026-12-14 16:34:59] 
 #>                     NAT T
 #>              # runs   5 5
 #>     # bioreplicates   5 5
 #>  # tech. replicates   1 1
-#> INFO  [2026-12-08 23:54:15] Some features are completely missing in at least one condition:  
+#> INFO  [2026-12-14 16:34:59] Some features are completely missing in at least one condition:  
 #>  ELEAEIQQLR_2_b5_1,
 #>  ELEAEIQQLR_2_b8_1,
 #>  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b13_2,
 #>  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b3_1,
 #>  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b4_1 ...
-#> INFO  [2026-12-08 23:54:15]  == Start the summarization per subplot...
+#> INFO  [2026-12-14 16:34:59]  == Start the summarization per subplot...
 #>   |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%
-#> INFO  [2026-12-08 23:54:15]  == Summarization is done.
+#> INFO  [2026-12-14 16:35:00]  == Summarization is done.
 model <- groupComparison(
     contrast.matrix = "pairwise",
     data = QuantData,
     use_log_file = FALSE
 )
-#> INFO  [2026-12-08 23:54:15]  == Start to test and get inference in whole plot ...
+#> INFO  [2026-12-14 16:35:00]  == Start to test and get inference in whole plot ...
 #>   |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%
-#> INFO  [2026-12-08 23:54:15]  == Comparisons for all proteins are done.
+#> INFO  [2026-12-14 16:35:00]  == Comparisons for all proteins are done.
 head(model$ComparisonResult)
 #>   Protein    Label     log2FC        SE     Tvalue DF       pvalue  adj.pvalue
 #> 1  O00217 NAT vs T  2.0285031 0.4364177   4.648077  4 0.0096753522 0.013821932
@@ -235,26 +235,33 @@ head(subnetwork$nodes)
 #> 6 passed_cutoffs <NA>              FALSE 0.5683951 0.013715050
 head(subnetwork$edges)
 #>   source target    interaction directed site confidence evidence_count
-#> 1 O75306 O00217        Complex    FALSE <NA>  0.7981153              3
-#> 2 P08574 O75306        Complex    FALSE <NA>  0.8302067              1
-#> 3 P05067 O60313 DecreaseAmount     TRUE <NA>  0.5115171              3
-#> 4 P05067 P05362 IncreaseAmount     TRUE <NA>  0.5028536              3
-#> 5 P05067 P05090 IncreaseAmount     TRUE <NA>  0.4715316              2
-#> 6 O00217 O75306        Complex    FALSE <NA>  0.7981153              3
-#>                                                              evidence_url
-#> 1 https://db.indra.bio/statements/from_hash/35453498871697150?format=html
-#> 2  https://db.indra.bio/statements/from_hash/6349003830434161?format=html
-#> 3 https://db.indra.bio/statements/from_hash/30849589365071782?format=html
-#> 4 https://db.indra.bio/statements/from_hash/29503060009374668?format=html
-#> 5 https://db.indra.bio/statements/from_hash/13542679335950199?format=html
-#> 6 https://db.indra.bio/statements/from_hash/35453498871697150?format=html
-#>        statement_id backend_database query_type evidence_sources paperCount
-#> 1 35453498871697150            INDRA subnetwork   {"biogrid": 3}          1
-#> 2  6349003830434161            INDRA subnetwork   {"biogrid": 1}          1
-#> 3 30849589365071782            INDRA subnetwork     {"reach": 3}          1
-#> 4 29503060009374668            INDRA subnetwork     {"reach": 3}          1
-#> 5 13542679335950199            INDRA subnetwork     {"reach": 2}          1
-#> 6 35453498871697150            INDRA subnetwork   {"biogrid": 3}          1
+#> 1 P05090 P05067        Complex    FALSE <NA>  0.4261616              1
+#> 2 P05067 O75306        Complex    FALSE <NA>  0.8302067              1
+#> 3 P05067 O60313        Complex    FALSE <NA>  0.6896123             23
+#> 4 P05067 P05090        Complex    FALSE <NA>  0.4261616              1
+#> 5 P05067 O60313 IncreaseAmount     TRUE <NA>  0.4844527              1
+#> 6 P05067 P05362 IncreaseAmount     TRUE <NA>  0.5028536              3
+#>                                                               evidence_url
+#> 1 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html
+#> 2  https://db.indra.bio/statements/from_hash/22463147519060585?format=html
+#> 3 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html
+#> 4 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html
+#> 5 https://db.indra.bio/statements/from_hash/-22980781739692673?format=html
+#> 6  https://db.indra.bio/statements/from_hash/29503060009374668?format=html
+#>         statement_id backend_database query_type              evidence_sources
+#> 1 -12767134142318095            INDRA subnetwork                {"sparser": 1}
+#> 2  22463147519060585            INDRA subnetwork                {"biogrid": 1}
+#> 3 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}
+#> 4 -12767134142318095            INDRA subnetwork                {"sparser": 1}
+#> 5 -22980781739692673            INDRA subnetwork                  {"reach": 1}
+#> 6  29503060009374668            INDRA subnetwork                  {"reach": 3}
+#>   paperCount
+#> 1          1
+#> 2          1
+#> 3          1
+#> 4          1
+#> 5          1
+#> 6          1
 ```
 
 This package is distributed under the
@@ -319,31 +326,31 @@ sessionInfo()
 #>  [4] farver_2.1.2          S7_1.0.1              bitops_1.1-0         
 #>  [7] fastmap_1.2.0         XML_3.99-0.25         digest_0.6.39        
 #> [10] lifecycle_1.0.5       survival_3.8-12       statmod_1.5.2        
-#> [13] magrittr_2.0.5        compiler_4.6.2        r2r_0.1.2            
-#> [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          
-#> [19] yaml_2.3.12           data.table_1.18.6.1   knitr_1.52           
-#> [22] stopwords_2.3         htmlwidgets_1.6.4     curl_8.2.0           
-#> [25] marray_1.90.0         xml2_1.6.0            RColorBrewer_1.1-3   
-#> [28] KernSmooth_2.23-27    purrr_1.2.2           desc_1.4.3           
-#> [31] grid_4.6.2            preprocessCore_1.74.0 caTools_1.18.5       
-#> [34] ggplot2_4.0.5         scales_1.4.0          gtools_3.9.5         
-#> [37] MASS_7.3-66           cli_3.6.6             crayon_1.5.3         
-#> [40] rmarkdown_2.32        ragg_1.5.2            reformulas_0.4.4     
-#> [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
-#> [46] minqa_1.2.8           cachem_1.1.0          splines_4.6.2        
-#> [49] parallel_4.6.2        BiocManager_1.30.27   vctrs_0.7.3          
-#> [52] boot_1.3-32           Matrix_1.7-6          jsonlite_2.0.0       
-#> [55] bookdown_0.48         ggrepel_0.9.8         systemfonts_1.3.5    
-#> [58] limma_3.68.5          plotly_4.12.1         lgr_0.5.2            
-#> [61] jquerylib_0.1.4       tidyr_1.3.2           glue_1.8.1           
-#> [64] nloptr_2.2.1          pkgdown_2.2.1         stringi_1.8.9        
-#> [67] gtable_0.3.6          lme4_2.1-0            mlapi_0.1.1          
-#> [70] tibble_3.3.1          pillar_1.11.1         htmltools_0.5.9      
-#> [73] gplots_3.3.0          float_0.3-4           rsparse_0.5.3        
-#> [76] R6_2.6.1              textshaping_1.1.0     Rdpack_2.6.6         
-#> [79] evaluate_1.0.5        lattice_0.23-1        rentrez_1.2.4        
-#> [82] rbibutils_2.4.1       backports_1.5.1       RhpcBLASctl_0.23-42  
-#> [85] bslib_0.12.0          text2vec_0.6.6        Rcpp_1.1.2           
-#> [88] nlme_3.1-171          checkmate_2.3.4       xfun_0.63            
-#> [91] fs_2.1.0              pkgconfig_2.0.3
+#> [13] magrittr_2.0.5        compiler_4.6.2        rlang_1.3.0          
+#> [16] sass_0.5.0            tools_4.6.2           yaml_2.3.12          
+#> [19] data.table_1.18.6.1   knitr_1.52            stopwords_2.3        
+#> [22] htmlwidgets_1.6.4     curl_8.3.0            marray_1.90.0        
+#> [25] xml2_1.6.0            RColorBrewer_1.1-3    KernSmooth_2.23-27   
+#> [28] purrr_1.2.2           desc_1.4.3            grid_4.6.2           
+#> [31] preprocessCore_1.74.0 caTools_1.18.5        ggplot2_4.0.5        
+#> [34] scales_1.4.0          gtools_3.9.5          MASS_7.3-66          
+#> [37] cli_3.6.6             crayon_1.5.3          rmarkdown_2.32       
+#> [40] ragg_1.6.0            reformulas_0.4.4      generics_0.1.4       
+#> [43] otel_0.3.0            httr_1.4.9            minqa_1.2.8          
+#> [46] cachem_1.1.0          splines_4.6.2         parallel_4.6.2       
+#> [49] BiocManager_1.30.27   vctrs_0.7.4           boot_1.3-32          
+#> [52] Matrix_1.7-6          jsonlite_2.0.0        bookdown_0.48        
+#> [55] ggrepel_0.9.8         systemfonts_1.3.6     limma_3.68.5         
+#> [58] plotly_4.12.1         lgr_0.5.2             jquerylib_0.1.4      
+#> [61] tidyr_1.3.2           glue_1.8.1            nloptr_2.2.1         
+#> [64] pkgdown_2.2.1         stringi_1.8.9         gtable_0.3.6         
+#> [67] lme4_2.1-0            mlapi_0.1.1           tibble_3.3.1         
+#> [70] pillar_1.11.1         htmltools_0.5.9       gplots_3.3.0         
+#> [73] float_0.3-4           rsparse_0.5.3         R6_2.6.1             
+#> [76] textshaping_1.1.0     Rdpack_2.6.6          evaluate_1.0.5       
+#> [79] lattice_0.23-1        rentrez_1.2.4         rbibutils_2.4.1      
+#> [82] backports_1.5.1       RhpcBLASctl_0.23-42   bslib_0.12.0         
+#> [85] text2vec_0.6.6        Rcpp_1.1.2            nlme_3.1-171         
+#> [88] checkmate_2.3.4       xfun_0.63             fs_2.1.0             
+#> [91] pkgconfig_2.0.3
 ```

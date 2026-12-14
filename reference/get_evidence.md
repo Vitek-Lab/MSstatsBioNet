@@ -75,9 +75,12 @@ evidence <- get_evidence(indra, head(network$edges, 2))
 #> Fetching evidence for 2 hashes in 1 batch(es) of up to 100...
 #> Progress: 1/1 batches (100.0%)
 #> Done fetching evidence!
-#> Warning: No evidence text found for any statement hash
+#> 
+#> Complete! Found 1 evidence text entries.
 head(evidence[, c("source", "target", "pmid", "text")])
-#> [1] source target pmid   text  
-#> <0 rows> (or 0-length row.names)
+#>   source target     pmid
+#> 1 P05090 P05067 15916898
+#>                                                                                                                                                                                                         text
+#> 1 In summary, this study demonstrates that apoD is associated selectively with Aβ fibrils aggregated into compact AD plaques, and outlines a complex pattern of plaque-associated apoD-immunoreactive cells.
 # }
 ```

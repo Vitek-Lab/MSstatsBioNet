@@ -65,8 +65,8 @@ curated <- get_network(indra, entities,
                        evidence_sources = INDRA_DATABASE_SOURCES)
 #> INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?
 head(curated$edges$evidence_sources)
-#> [1] "{\"biogrid\": 1}"                  "{\"biogrid\": 1}"                 
-#> [3] "{\"biogrid\": 1}"                  "{\"sparser\": 21, \"biogrid\": 2}"
+#> [1] "{\"biogrid\": 1}"                  "{\"sparser\": 21, \"biogrid\": 2}"
+#> [3] "{\"sparser\": 21, \"biogrid\": 2}" "{\"biogrid\": 1}"                 
 #> [5] "{\"biogrid\": 1}"                  "{\"biogrid\": 1}"                 
 # }
 ```

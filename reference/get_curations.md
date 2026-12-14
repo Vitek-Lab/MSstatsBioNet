@@ -69,7 +69,7 @@ network <- get_network(indra, entities, interaction_types = "Complex")
 #> INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?
 get_curations(indra, head(network$edges, 2))
 #>         statement_id incorrect_count
-#> 1  -5813063534036006               0
-#> 2 -19747883270157675               0
+#> 1 -12767134142318095               0
+#> 2  22463147519060585               0
 # }
 ```
