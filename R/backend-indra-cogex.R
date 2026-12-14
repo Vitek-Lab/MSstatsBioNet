@@ -647,3 +647,74 @@
     cat("Done fetching evidence!\n")
     results
 }
+
+# CoGEx get_statements: every INDRA Statement about an agent, as Statement
+# JSON for the statement parser (backend-indra-statement-parser.R). The
+# request posts JSON and the response is parsed with big integers
+# (statement hashes) as character; a failed request stops.
+
+#' "No limit" for CoGEx get_statements
+#'
+#' Leaving \code{limit} out gives the server default of 10, and
+#' \code{"limit": null} gives HTTP 500, so the largest 32-bit integer is
+#' sent.
+#' @keywords internal
+#' @noRd
+INDRA_NO_LIMIT <- .Machine$integer.max
+
+#' Seconds to wait between consecutive INDRA requests of one query
+#' @keywords internal
+#' @noRd
+INDRA_REQUEST_PAUSE <- 0.1
+
+#' Wait between consecutive INDRA requests of one query
+#'
+#' A function, so that tests can mock it.
+#' @keywords internal
+#' @noRd
+.pause_between_requests <- function() {
+    Sys.sleep(INDRA_REQUEST_PAUSE)
+}
+
+#' POST a JSON body to CoGEx and parse the response
+#' @param url endpoint URL
+#' @param body list, sent with \code{auto_unbox = TRUE} (wrap arrays in
+#' \code{I()})
+#' @return the parsed response
+#' @importFrom httr POST add_headers content status_code
+#' @keywords internal
+#' @noRd
+.post_indra_json <- function(url, body) {
+    response <- POST(
+        url,
+        body = jsonlite::toJSON(body, auto_unbox = TRUE, digits = NA),
+        add_headers("Content-Type" = "application/json"),
+        encode = "raw"
+    )
+    if (status_code(response) != 200) {
+        stop("INDRA request to ", url, " failed with HTTP status ",
+             status_code(response), ".", call. = FALSE)
+    }
+    jsonlite::parse_json(content(response, as = "text", encoding = "UTF-8"),
+                         bigint_as_char = TRUE)
+}
+
+#' Get every statement of an agent from CoGEx get_statements
+#' @param agent_name the agent's INDRA name, e.g. "CHEK1"
+#' @param cogex_url base URL of INDRA CoGEx
+#' @return list with \code{statements} and \code{source_counts}
+#' @keywords internal
+#' @noRd
+.call_indra_get_statements <- function(agent_name, cogex_url) {
+    response <- .post_indra_json(
+        file.path(cogex_url, "api/get_statements"),
+        list(agent = agent_name, limit = INDRA_NO_LIMIT,
+             evidence_limit = 1L, return_source_counts = TRUE))
+    # With return_source_counts, the response is [statements, counts]
+    if (length(response) == 2 && is.null(names(response)) &&
+        !is.null(names(response[[2]])) && is.null(response[[2]]$type)) {
+        return(list(statements = response[[1]],
+                    source_counts = response[[2]]))
+    }
+    list(statements = response, source_counts = list())
+}

@@ -1,28 +1,8 @@
-# INDRA Statement JSON: the CoGEx calls that return statements
-# (get_statements, get_stmts_for_pmids) or statement metadata, and the
-# parser that turns statements into Relation-like records
-# (.statements_to_relations()), in the form of the indra_subnetwork_relations
+# INDRA Statement JSON parser: turns statements, as CoGEx get_statements
+# returns them (backend-indra-cogex.R), into Relation-like records
+# (.statements_to_relations()) in the form of the indra_subnetwork_relations
 # response, so that the subnetwork filters, edge builder, and node builder
 # read them unchanged.
-
-#' "No limit" for CoGEx get_statements
-#'
-#' Leaving \code{limit} out gives the server default of 10, and
-#' \code{"limit": null} gives HTTP 500, so the largest 32-bit integer is
-#' sent.
-#' @keywords internal
-#' @noRd
-INDRA_NO_LIMIT <- .Machine$integer.max
-
-#' Seconds to wait between consecutive INDRA requests of one query
-#' @keywords internal
-#' @noRd
-INDRA_REQUEST_PAUSE <- 0.1
-
-#' Statement hashes per request to the CoGEx hash endpoints
-#' @keywords internal
-#' @noRd
-INDRA_HASHES_PER_REQUEST <- 100L
 
 #' Statement roles that hold one agent, by statement type family
 #' @keywords internal
@@ -72,24 +52,6 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
     as.character(jsonlite::toJSON(as.list(counts), auto_unbox = TRUE))
 }
 
-#' Split a vector into batches of at most a given size
-#' @keywords internal
-#' @noRd
-.split_into_batches <- function(values, batch_size) {
-    if (length(values) == 0) {
-        return(list())
-    }
-    unname(split(values, ceiling(seq_along(values) / batch_size)))
-}
-
-#' Wait between consecutive INDRA requests of one query
-#'
-#' A function, so that tests can mock it.
-#' @keywords internal
-#' @noRd
-.pause_between_requests <- function() {
-    Sys.sleep(INDRA_REQUEST_PAUSE)
-}
 
 #' The matches_hash of each statement, as character
 #' @param statements list of INDRA statements
@@ -336,88 +298,4 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
          belief = if (is.null(belief)) NULL else as.numeric(belief),
          evidence_count = as.integer(metadata$evidence_count),
          source_counts = metadata$source_counts)
-}
-
-# CoGEx calls that return Statement JSON or its metadata. Each posts JSON
-# and returns the parsed response, with big integers (statement hashes) as
-# character; a failed request stops.
-
-#' POST a JSON body to CoGEx and parse the response
-#' @param url endpoint URL
-#' @param body list, sent with \code{auto_unbox = TRUE} (wrap arrays in
-#' \code{I()})
-#' @return the parsed response
-#' @importFrom httr POST add_headers content status_code
-#' @keywords internal
-#' @noRd
-.post_indra_json <- function(url, body) {
-    response <- POST(
-        url,
-        body = jsonlite::toJSON(body, auto_unbox = TRUE, digits = NA),
-        add_headers("Content-Type" = "application/json"),
-        encode = "raw"
-    )
-    if (status_code(response) != 200) {
-        stop("INDRA request to ", url, " failed with HTTP status ",
-             status_code(response), ".", call. = FALSE)
-    }
-    jsonlite::parse_json(content(response, as = "text", encoding = "UTF-8"),
-                         bigint_as_char = TRUE)
-}
-
-#' Get every statement of an agent from CoGEx get_statements
-#' @param agent_name the agent's INDRA name, e.g. "CHEK1"
-#' @param cogex_url base URL of INDRA CoGEx
-#' @return list with \code{statements} and \code{source_counts}
-#' @keywords internal
-#' @noRd
-.call_indra_get_statements <- function(agent_name, cogex_url) {
-    response <- .post_indra_json(
-        file.path(cogex_url, "api/get_statements"),
-        list(agent = agent_name, limit = INDRA_NO_LIMIT,
-             evidence_limit = 1L, return_source_counts = TRUE))
-    # With return_source_counts, the response is [statements, counts]
-    if (length(response) == 2 && is.null(names(response)) &&
-        !is.null(names(response[[2]])) && is.null(response[[2]]$type)) {
-        return(list(statements = response[[1]],
-                    source_counts = response[[2]]))
-    }
-    list(statements = response, source_counts = list())
-}
-
-#' Get the PubMed IDs of statements from CoGEx get_pmids_for_stmt_hashes
-#' @param statement_ids statement hashes
-#' @param cogex_url base URL of INDRA CoGEx
-#' @return named list: hash -> PubMed IDs
-#' @keywords internal
-#' @noRd
-.call_indra_pmids_for_stmt_hashes <- function(statement_ids, cogex_url) {
-    .post_indra_json(file.path(cogex_url, "api/get_pmids_for_stmt_hashes"),
-                     list(stmt_hashes = I(as.character(statement_ids))))
-}
-
-#' Get the statements of papers from CoGEx get_stmts_for_pmids
-#' @param pmids PubMed IDs
-#' @param cogex_url base URL of INDRA CoGEx
-#' @return list of INDRA statements
-#' @keywords internal
-#' @noRd
-.call_indra_stmts_for_pmids <- function(pmids, cogex_url) {
-    .post_indra_json(file.path(cogex_url, "api/get_stmts_for_pmids"),
-                     list(pmids = I(as.character(pmids))))
-}
-
-#' Get statement metadata from CoGEx get_stmts_meta_for_stmt_hashes
-#' @param statement_ids statement hashes
-#' @param cogex_url base URL of INDRA CoGEx
-#' @return list of records with \code{data$stmt_hash},
-#' \code{data$evidence_count}, \code{data$source_counts}, and
-#' \code{data$belief}
-#' @keywords internal
-#' @noRd
-.call_indra_stmts_meta_for_stmt_hashes <- function(statement_ids,
-                                                   cogex_url) {
-    .post_indra_json(
-        file.path(cogex_url, "api/get_stmts_meta_for_stmt_hashes"),
-        list(stmt_hashes = I(as.character(statement_ids))))
 }

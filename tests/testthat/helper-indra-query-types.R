@@ -15,12 +15,8 @@
 
 .read_query_type_fixture <- function(case_name) {
     path <- test_path("_fixtures", "indra",
-                      paste0("query_types_", case_name, ".json.gz"))
-    connection <- gzfile(path, "r")
-    on.exit(close(connection))
-    jsonlite::parse_json(paste(readLines(connection, warn = FALSE),
-                               collapse = "\n"),
-                         bigint_as_char = TRUE)
+                      paste0("neighborhood_", case_name, ".json"))
+    jsonlite::read_json(path, bigint_as_char = TRUE)
 }
 
 # The entity table of a test case, with the groundings recorded in the
