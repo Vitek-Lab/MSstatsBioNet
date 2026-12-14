@@ -284,6 +284,10 @@
     edges <- edges[rep(seq_len(nrow(edges)), n_pairs), , drop = FALSE]
     edges$source <- as.character(unlist(lapply(node_pairs, `[[`, "source")))
     edges$target <- as.character(unlist(lapply(node_pairs, `[[`, "target")))
+    key_columns <- intersect(c("source", "target", "statement_id", "site"),
+                             colnames(edges))
+    edges <- edges[!duplicated(edges[, key_columns, drop = FALSE]), ,
+                   drop = FALSE]
     rownames(edges) <- NULL
     edges
 }
