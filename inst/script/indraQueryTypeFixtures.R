@@ -44,7 +44,7 @@ build_case_entities <- function(case) {
 }
 
 agent_names <- function(statement) {
-    vapply(.statement_agents(statement), function(agent) {
+    vapply(.get_statement_agents(statement), function(agent) {
         if (is.null(agent$name)) NA_character_ else agent$name
     }, character(1))
 }
@@ -100,7 +100,7 @@ record_case <- function(case_name) {
         kept <- trim_statements(response$statements, case$fixture_focus)
         get_statements[[selected$entity_name[i]]] <- list(
             statements = kept,
-            source_counts = response$source_counts[.statement_hashes(kept)],
+            source_counts = response$source_counts[.get_statement_hashes(kept)],
             n_live_statements = length(response$statements))
         Sys.sleep(INDRA_REQUEST_PAUSE)
     }

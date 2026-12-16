@@ -1,16 +1,10 @@
-# INDRA Statement JSON parser: turns statements, as CoGEx get_statements
-# returns them (backend-indra-cogex.R), into Relation-like records
-# (.statements_to_relations()) in the form of the indra_subnetwork_relations
-# response, so that the subnetwork filters, edge builder, and node builder
-# read them unchanged.
-
 #' Statement roles that hold one agent, by statement type family
 #' @keywords internal
 #' @noRd
 INDRA_AGENT_PAIR_ROLES <- list(c("subj", "obj"), c("enz", "sub"),
                                c("gef", "ras"), c("gap", "ras"))
 
-#' Statement roles that hold agents, for the measured_only check
+#' Statement roles that hold agents
 #' @keywords internal
 #' @noRd
 INDRA_AGENT_ROLES <- c("subj", "obj", "enz", "sub", "gef", "gap", "ras",
@@ -33,10 +27,10 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return named list like \code{.fetch_statement_metadata()}'s
 #' @keywords internal
 #' @noRd
-.metadata_from_source_counts <- function(source_counts) {
+.get_metadata_from_source_counts <- function(source_counts) {
     lapply(source_counts, function(counts) {
         list(evidence_count = sum(as.numeric(unlist(counts))),
-             source_counts = .source_counts_json(counts))
+             source_counts = .convert_source_counts_to_json(counts))
     })
 }
 
@@ -45,7 +39,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return a single JSON string, \code{"{}"} when empty
 #' @keywords internal
 #' @noRd
-.source_counts_json <- function(counts) {
+.convert_source_counts_to_json <- function(counts) {
     if (length(counts) == 0) {
         return("{}")
     }
@@ -58,7 +52,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return character vector, one per statement
 #' @keywords internal
 #' @noRd
-.statement_hashes <- function(statements) {
+.get_statement_hashes <- function(statements) {
     vapply(statements, function(statement) {
         as.character(statement$matches_hash)
     }, character(1))
@@ -73,7 +67,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return list of agents, each a list with \code{name} and \code{db_refs}
 #' @keywords internal
 #' @noRd
-.statement_agents <- function(statement) {
+.get_statement_agents <- function(statement) {
     agents <- statement$members
     for (role in INDRA_AGENT_ROLES) {
         if (!is.null(statement[[role]])) {
@@ -93,7 +87,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return list of \code{list(source = agent, target = agent)}
 #' @keywords internal
 #' @noRd
-.statement_agent_pairs <- function(statement) {
+.get_statement_agent_pairs <- function(statement) {
     members <- statement$members
     if (length(members) >= 2) {
         n_members <- length(members)
@@ -124,7 +118,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' \code{entity_id}, without \code{TEXT} entries
 #' @keywords internal
 #' @noRd
-.agent_groundings <- function(agent) {
+.get_agent_groundings <- function(agent) {
     refs <- agent$db_refs
     refs <- refs[!names(refs) %in% INDRA_NON_GROUNDING_REFS &
                      lengths(refs) == 1]
@@ -138,8 +132,8 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return \code{TRUE} or \code{FALSE}
 #' @keywords internal
 #' @noRd
-.statement_has_grounding <- function(statement, namespace, entity_id) {
-    any(vapply(.statement_agents(statement), function(agent) {
+.has_agent_with_grounding <- function(statement, namespace, entity_id) {
+    any(vapply(.get_statement_agents(statement), function(agent) {
         identical(as.character(agent$db_refs[[namespace]]),
                   as.character(entity_id))
     }, logical(1)))
@@ -157,7 +151,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @keywords internal
 #' @noRd
 .choose_agent_grounding <- function(agent, grounding_lookup) {
-    groundings <- .agent_groundings(agent)
+    groundings <- .get_agent_groundings(agent)
     keys <- paste(groundings$namespace, groundings$entity_id, sep = ":")
     in_input <- keys %in% names(grounding_lookup$rows_by_grounding)
     name <- if (is.null(agent$name)) NA_character_ else
@@ -185,13 +179,13 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return logical vector, one per statement
 #' @keywords internal
 #' @noRd
-.statements_in_entities <- function(statements, grounding_lookup,
-                                    measured_only) {
+.check_statements_in_entities <- function(statements, grounding_lookup,
+                                          measured_only) {
     if (!measured_only) {
         return(rep(TRUE, length(statements)))
     }
     vapply(statements, function(statement) {
-        agents <- .statement_agents(statement)
+        agents <- .get_statement_agents(statement)
         length(agents) > 0 && all(vapply(agents, function(agent) {
             .choose_agent_grounding(agent, grounding_lookup)$in_input
         }, logical(1)))
@@ -210,8 +204,8 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @noRd
 .filter_statements_to_entities <- function(statements, grounding_lookup,
                                            measured_only) {
-    keep <- .statements_in_entities(statements, grounding_lookup,
-                                    measured_only)
+    keep <- .check_statements_in_entities(statements, grounding_lookup,
+                                          measured_only)
     .message_unmeasured_statements(sum(!keep), length(statements))
     statements[keep]
 }
@@ -230,7 +224,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 
 #' Turn INDRA statements into Relation-like records
 #'
-#' One record per agent pair (\code{.statement_agent_pairs()}), in the form
+#' One record per agent pair (\code{.get_statement_agent_pairs()}), in the form
 #' of the indra_subnetwork_relations response, so that
 #' \code{.filterIndraResponse()}, \code{.constructEdgesDataFrame()}, and
 #' \code{.list_latent_backend_nodes()} read them. Records carry
@@ -247,17 +241,17 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' @return list of records
 #' @keywords internal
 #' @noRd
-.statements_to_relations <- function(statements, grounding_lookup,
-                                     metadata, partial_site = FALSE) {
+.convert_statements_to_relations <- function(statements, grounding_lookup,
+                                             metadata, partial_site = FALSE) {
     relations <- lapply(statements, function(statement) {
         if (!statement$type %in% INTERACTION_TYPES) {
             return(list())
         }
         hash <- as.character(statement$matches_hash)
-        data <- .statement_relation_data(statement, metadata[[hash]])
+        data <- .build_statement_relation_data(statement, metadata[[hash]])
         site <- .format_statement_site(statement$residue, statement$position,
                                        allow_partial = partial_site)
-        lapply(.statement_agent_pairs(statement), function(pair) {
+        lapply(.get_statement_agent_pairs(statement), function(pair) {
             source <- .choose_agent_grounding(pair$source, grounding_lookup)
             target <- .choose_agent_grounding(pair$target, grounding_lookup)
             if (is.na(source$name) || is.na(target$name)) {
@@ -280,7 +274,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
 #' and \code{source_counts}
 #' @keywords internal
 #' @noRd
-.statement_relation_data <- function(statement, metadata) {
+.build_statement_relation_data <- function(statement, metadata) {
     if (is.null(metadata)) {
         evidence_sources <- vapply(statement$evidence, function(evidence) {
             if (is.null(evidence$source_api)) NA_character_ else
@@ -289,7 +283,7 @@ INDRA_GROUNDING_PRIORITY <- c("HGNC", "UP", "UPPRO", "FPLX", "CHEBI", "HMDB",
         counts <- table(evidence_sources[!is.na(evidence_sources)])
         metadata <- list(
             evidence_count = max(1L, length(statement$evidence)),
-            source_counts = .source_counts_json(
+            source_counts = .convert_source_counts_to_json(
                 stats::setNames(as.list(as.integer(counts)), names(counts))))
     }
     belief <- if (!is.null(metadata$belief)) metadata$belief else

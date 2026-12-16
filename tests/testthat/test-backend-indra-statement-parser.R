@@ -6,19 +6,19 @@ test_that("the agents of a statement are its members and role agents", {
     complex <- .complex_statement("1", list(.rpa_agents$RPA1,
                                             .rpa_agents$RPA2))
     no_enzyme <- .modification_statement("2", NULL, .rpa_agents$RPA2)
-    expect_equal(vapply(.statement_agents(complex), `[[`, "", "name"),
+    expect_equal(vapply(.get_statement_agents(complex), `[[`, "", "name"),
                  c("RPA1", "RPA2"))
-    expect_equal(vapply(.statement_agents(no_enzyme), `[[`, "", "name"),
+    expect_equal(vapply(.get_statement_agents(no_enzyme), `[[`, "", "name"),
                  "RPA2")
 })
 
 test_that("a statement has a grounding only by namespace and identifier", {
     statement <- .two_agent_statement("1", "Activation", .rpa_agents$CHEK1,
                                       .hgnc_agent("RPA1"))
-    expect_true(.statement_has_grounding(statement, "HGNC", "1925"))
+    expect_true(.has_agent_with_grounding(statement, "HGNC", "1925"))
     # RPA1 by name only, with no HGNC identifier
-    expect_false(.statement_has_grounding(statement, "HGNC", "10289"))
-    expect_false(.statement_has_grounding(statement, "UP", "1925"))
+    expect_false(.has_agent_with_grounding(statement, "HGNC", "10289"))
+    expect_false(.has_agent_with_grounding(statement, "UP", "1925"))
 })
 
 test_that("an agent takes its grounding in the input, else by namespace priority", {
@@ -45,8 +45,9 @@ test_that("an agent takes its grounding in the input, else by namespace priority
 
 .parse_one <- function(statement, source_counts = list()) {
     lookup <- .build_grounding_lookup(.rpa_entities())
-    relations <- .statements_to_relations(
-        list(statement), lookup, .metadata_from_source_counts(source_counts))
+    relations <- .convert_statements_to_relations(
+        list(statement), lookup,
+        .get_metadata_from_source_counts(source_counts))
     .constructEdgesDataFrame(relations, lookup)
 }
 
@@ -113,7 +114,7 @@ test_that("statements with no agent pair or an unknown type give no edges", {
     translocation <- list(type = "Translocation", agent = .rpa_agents$RPA1,
                           matches_hash = "47", belief = 0.5)
     lookup <- .build_grounding_lookup(.rpa_entities())
-    expect_length(.statements_to_relations(
+    expect_length(.convert_statements_to_relations(
         list(no_enzyme, active_form, translocation), lookup, list()), 0)
 })
 
@@ -155,11 +156,11 @@ test_that("an Autophosphorylation gives a self-loop", {
 test_that("partial_site gives a statement its residue or position alone", {
     lookup <- .build_grounding_lookup(.rpa_entities())
     response <- .chek1_rpa2_phosphorylations()
-    metadata <- .metadata_from_source_counts(response$source_counts)
-    full_only <- .statements_to_relations(response$statements, lookup,
-                                          metadata)
-    partial <- .statements_to_relations(response$statements, lookup,
-                                        metadata, partial_site = TRUE)
+    metadata <- .get_metadata_from_source_counts(response$source_counts)
+    full_only <- .convert_statements_to_relations(response$statements, lookup,
+                                                  metadata)
+    partial <- .convert_statements_to_relations(response$statements, lookup,
+                                                metadata, partial_site = TRUE)
     expect_equal(vapply(full_only, `[[`, "", "site"),
                  c(NA, NA, NA, NA, "S33"))
     expect_equal(vapply(partial, `[[`, "", "site"),
@@ -169,16 +170,16 @@ test_that("partial_site gives a statement its residue or position alone", {
 test_that("parsed statements merge by key, or keep one edge each with collapse = FALSE", {
     lookup <- .build_grounding_lookup(.rpa_entities())
     response <- .chek1_rpa2_phosphorylations()
-    metadata <- .metadata_from_source_counts(response$source_counts)
+    metadata <- .get_metadata_from_source_counts(response$source_counts)
     merged <- .constructEdgesDataFrame(
-        .statements_to_relations(response$statements, lookup, metadata),
+        .convert_statements_to_relations(response$statements, lookup, metadata),
         lookup)
     # Statements 1-4 share the key (CHEK1, RPA2, Phosphorylation, no site);
     # the one with the most evidence is kept
     expect_equal(merged$statement_id, c("1", "5"))
     separate <- .constructEdgesDataFrame(
-        .statements_to_relations(response$statements, lookup, metadata,
-                                 partial_site = TRUE),
+        .convert_statements_to_relations(response$statements, lookup, metadata,
+                                         partial_site = TRUE),
         lookup, collapse = FALSE)
     expect_equal(separate$statement_id, as.character(1:5))
     expect_equal(separate$site, c(NA, NA, "S", "33", "S33"))
@@ -191,7 +192,8 @@ test_that("an agent outside the input keeps its own grounding and name", {
     statement <- .two_agent_statement("2", "Activation", .rpa_agents$CHEK1,
                                       cell_cycle)
     lookup <- .build_grounding_lookup(.rpa_entities())
-    relation <- .statements_to_relations(list(statement), lookup, list())[[1]]
+    relation <- .convert_statements_to_relations(list(statement), lookup,
+                                                 list())[[1]]
     expect_equal(relation[c("target_ns", "target_id", "target_name")],
                  list(target_ns = "GO", target_id = "GO:0007049",
                       target_name = "cell cycle"))
@@ -207,7 +209,7 @@ test_that("two different agents with no grounding stay two endpoints", {
         .two_agent_statement("2", "Activation", .rpa_agents$CHEK1, foo),
         .two_agent_statement("3", "Activation", .rpa_agents$CHEK1, bar))
     lookup <- .build_grounding_lookup(.rpa_entities())
-    relations <- .statements_to_relations(statements, lookup, list())
+    relations <- .convert_statements_to_relations(statements, lookup, list())
     edges <- .constructEdgesDataFrame(relations, lookup)
     expect_equal(paste(edges$source, edges$target),
                  c("foo bar", "CHEK1 foo", "CHEK1 bar"))
@@ -222,7 +224,7 @@ test_that("a network built from parsed statements meets the contract", {
         .complex_statement("1", list(.rpa_agents$RPA1, .rpa_agents$RPA2)),
         .modification_statement("2", .rpa_agents$CHEK1, .rpa_agents$RPA2,
                                 residue = "S", position = "33"))
-    relations <- .statements_to_relations(statements, lookup, list())
+    relations <- .convert_statements_to_relations(statements, lookup, list())
     edges <- .constructEdgesDataFrame(relations, lookup)
     nodes <- .build_network_nodes(
         lookup, edges, .list_latent_backend_nodes(relations, lookup))
@@ -239,9 +241,9 @@ test_that("measured_only matching uses namespace and identifier, not the name", 
     statements <- list(
         .complex_statement("1", list(.rpa_agents$RPA2, same_id_other_name)),
         .complex_statement("2", list(.rpa_agents$RPA2, other_namespace)))
-    expect_equal(.statements_in_entities(statements, lookup, TRUE),
+    expect_equal(.check_statements_in_entities(statements, lookup, TRUE),
                  c(TRUE, FALSE))
-    expect_equal(.statements_in_entities(statements, lookup, FALSE),
+    expect_equal(.check_statements_in_entities(statements, lookup, FALSE),
                  c(TRUE, TRUE))
 })
 
@@ -250,7 +252,7 @@ test_that("measured_only matches every row of the entity table, not only selecte
     # RPA3 is measured but not selected
     statement <- .complex_statement("1", list(.rpa_agents$RPA1,
                                               .rpa_agents$RPA3))
-    expect_true(.statements_in_entities(list(statement), lookup, TRUE))
+    expect_true(.check_statements_in_entities(list(statement), lookup, TRUE))
 })
 
 test_that("the measured_only filter drops statements outside the input with a message", {
@@ -265,7 +267,7 @@ test_that("the measured_only filter drops statements outside the input with a me
     expect_message(
         kept <- .filter_statements_to_entities(statements, lookup, TRUE),
         "Dropped 1 of 2 statement\\(s\\) with an entity that is not in the input")
-    expect_equal(.statement_hashes(kept), "1")
+    expect_equal(.get_statement_hashes(kept), "1")
     expect_silent(kept <- .filter_statements_to_entities(statements, lookup,
                                                          FALSE))
     expect_length(kept, 2)
@@ -278,18 +280,19 @@ test_that("test case 1 (RPA): the fixture's RPA2 statements outside the input ar
     entities <- .query_type_case_entities("rpa", fixture)
     statements <- fixture$get_statements$RPA2$statements
     lookup <- .build_grounding_lookup(entities)
-    inside <- .statements_in_entities(statements, lookup, TRUE)
+    inside <- .check_statements_in_entities(statements, lookup, TRUE)
     expect_true(any(inside))
     expect_true(any(!inside))
     outside_agents <- unlist(lapply(statements[!inside], function(statement) {
-        vapply(.statement_agents(statement), function(agent) {
+        vapply(.get_statement_agents(statement), function(agent) {
             if (is.null(agent$name)) NA_character_ else agent$name
         }, character(1))
     }))
     expect_true(any(!outside_agents %in% entities$id))
-    relations <- .statements_to_relations(
+    relations <- .convert_statements_to_relations(
         statements[inside], lookup,
-        .metadata_from_source_counts(fixture$get_statements$RPA2$source_counts))
+        .get_metadata_from_source_counts(
+            fixture$get_statements$RPA2$source_counts))
     edges <- .constructEdgesDataFrame(relations, lookup, collapse = FALSE)
     expect_true(all(c(edges$source, edges$target) %in% entities$id))
 })

@@ -183,9 +183,9 @@
 
 #' Give a Relation record its statement_id and site
 #'
-#' Relations built from Statement JSON (\code{.statements_to_relations()})
-#' carry them already; Relations from indra_subnetwork_relations have them
-#' in \code{data$stmt_json}.
+#' Relations built from Statement JSON
+#' (\code{.convert_statements_to_relations()}) carry them already; Relations
+#' from indra_subnetwork_relations have them in \code{data$stmt_json}.
 #' @param edge one Relation record
 #' @return the record with \code{statement_id} and \code{site}
 #' @importFrom jsonlite fromJSON
