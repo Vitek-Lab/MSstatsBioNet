@@ -95,6 +95,26 @@ metabolites:
     have values stop the call unless `overwrite = TRUE`.
     * The S4 classes `NetworkBackend`, `IndraBackend`, `NetworkQuery`, and
     `SubnetworkQuery` are exported, so other packages can add backends.
+* New INDRA query `neighborhood_query()` recovers entities that were
+measured but missed the cutoffs and are linked to the hits, such as RPA3
+next to RPA1 and RPA2. It asks CoGEx `get_statements` for every statement
+about each selected entity (one request each, by INDRA name, with no
+limit), keeps those in which an entity carries the selected row's namespace
+and identifier, and returns the entities they link to. Edges have
+`query_type = "neighborhood"`.
+    * Each statement keeps its own edge (statements with the same entities,
+    type, and site are not merged, as they are in the subnetwork query),
+    and a statement with only a residue or only a position has that as its
+    `site`.
+    * By default it keeps only statements whose entities are all rows of
+    the entity table (`measured_only = TRUE`), matched by namespace and
+    identifier; `FALSE` adds the others as latent nodes.
+    * A recovered row gets `measured = TRUE`, `included_in_query = FALSE`,
+    its own statistics, and `node_role = "neighbor"`.
+    * `include_entities` (HGNC groundings, for now) adds proteins that were
+    not measured as starting points: with every row deselected, the network
+    holds their neighbors in the data.
+    * The S4 class `NeighborhoodQuery` is exported.
 * New function `validate_network()` checks a `list(nodes, edges)` network
 against the edge and node contract (v1.0): required columns and types, the
 statement-type and entity-type vocabularies, value ranges, `NA` statistics

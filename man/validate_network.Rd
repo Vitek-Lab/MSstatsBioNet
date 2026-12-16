@@ -48,8 +48,9 @@ Required node columns: \code{id}, \code{entity_type} (e.g.
 the user: forced into the query, or with values copied by
 \code{\link{add_entity_values}()} that did not pass),
 \code{"neighbor"} or \code{"literature_neighbor"} (not selected, but
-found linked to the selected entities by a query that looks beyond them,
-through their neighborhood or through the papers behind their edges), or
+found linked to the selected entities by
+\code{\link{neighborhood_query}()} or by a query through the papers
+behind their edges), or
 several joined by
 \code{";"} after \code{\link{merge_networks}()}). An \code{id} can repeat,
 once per PTM site row of the same protein. When present, \code{site},
