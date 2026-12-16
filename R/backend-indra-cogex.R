@@ -131,8 +131,8 @@
 #' Collapse duplicate INDRA statements to one edge per key
 #'
 #' The key is the source and target (each by
-#' \code{.relation_endpoint_key()}), the statement type, and the site. Per key, the first statement with the highest
-#' \code{evidence_count} is kept.
+#' \code{.build_indra_node_key()}), the statement type, and the site. Per
+#' key, the first statement with the highest \code{evidence_count} is kept.
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
@@ -153,8 +153,8 @@
     # Identifiers are only unique within a namespace (HGNC:1234 is not
     # CHEBI:1234)
     edge_keys <- vapply(res, function(edge) {
-        key <- paste(.relation_endpoint_key(edge, "source"),
-                     .relation_endpoint_key(edge, "target"),
+        key <- paste(.build_indra_node_key(edge, "source"),
+                     .build_indra_node_key(edge, "target"),
                      edge$data$stmt_type, sep = "_")
         if (!is.na(edge$site)) {
             key <- paste(key, edge$site, sep = "_")
@@ -282,9 +282,9 @@
     node_pairs <- lapply(statements, function(statement) {
         source_ids <- statement$source_node_ids
         target_ids <- statement$target_node_ids
-        same_endpoint <- identical(.relation_endpoint_key(statement, "source"),
-                                   .relation_endpoint_key(statement, "target"))
-        if (same_endpoint) {
+        is_same_node <- identical(.build_indra_node_key(statement, "source"),
+                                  .build_indra_node_key(statement, "target"))
+        if (is_same_node) {
             return(list(source = source_ids, target = source_ids))
         }
         list(source = rep(source_ids, each = length(target_ids)),
@@ -312,7 +312,7 @@
 #' @return a single string
 #' @keywords internal
 #' @noRd
-.relation_endpoint_key <- function(relation, end) {
+.build_indra_node_key <- function(relation, end) {
     namespace <- relation[[paste0(end, "_ns")]]
     entity_id <- relation[[paste0(end, "_id")]]
     is_grounded <- length(namespace) == 1 && !is.na(namespace) &&
