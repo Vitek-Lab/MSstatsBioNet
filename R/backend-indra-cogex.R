@@ -58,8 +58,9 @@
 #' @return list of INDRA statements; a failed request stops
 #' @keywords internal
 #' @noRd
-.callIndraCogexApi <- function(namespaces, ids, force_include_other,
-                               cogex_url = INDRA_API_URL) {
+.call_indra_cogex_subnetwork_relations <- function(namespaces, ids,
+                                                   force_include_other,
+                                                   cogex_url = INDRA_API_URL) {
     pairs <- .buildCogexGroundings(namespaces, ids, force_include_other)
     .post_indra_json(file.path(cogex_url, "api/indra_subnetwork_relations"),
                      list(nodes = pairs))
@@ -656,16 +657,7 @@
     results
 }
 
-# CoGEx get_statements: every INDRA Statement about an agent, as Statement
-# JSON for the statement parser (backend-indra-statement-parser.R). The
-# request posts JSON and the response is parsed with big integers
-# (statement hashes) as character; a failed request stops.
-
 #' "No limit" for CoGEx get_statements
-#'
-#' Leaving \code{limit} out gives the server default of 10, and
-#' \code{"limit": null} gives HTTP 500, so the largest 32-bit integer is
-#' sent.
 #' @keywords internal
 #' @noRd
 INDRA_NO_LIMIT <- .Machine$integer.max

@@ -10,19 +10,6 @@
 #        UTP18, PWP2, WDR3, TBL3 measured but not selected (UTP-B / SSU
 #        processome).
 #
-# Live responses are large (CHEK1 has about 5,700 statements), so each
-# response is trimmed to the statements with an agent named in the case's
-# fixture_focus list: the measured but not selected proteins the queries
-# should recover (RPA3; the UTP-B members), and for RPA a few DNA damage
-# response proteins outside the input (ATR, ATM, PRKDC, RFWD3, XPA, TP53),
-# which measured_only must drop. Matching by name also keeps statements
-# whose agent has a focus name but not its HGNC ID (for example non-human
-# RPA3), which the grounding check must drop. Each statement keeps
-# only the fields the statement parser reads: type, matches_hash, belief,
-# residue, position, its agents' name and db_refs (without TEXT), and one
-# evidence with only its source_api. Source counts are kept for the kept
-# statements only.
-#
 # Run from the package root:
 #   Rscript inst/script/indraQueryTypeFixtures.R
 

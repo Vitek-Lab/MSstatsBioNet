@@ -4,7 +4,7 @@
 
 .mock_indra_with_clock <- function(env = parent.frame()) {
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             readRDS(system.file("extdata/indraResponse.rds",
                                 package = "MSstatsBioNet"))
         },
@@ -58,7 +58,7 @@ test_that("provenance joins to every edge on backend_database and query_type", {
 test_that("retrieved_at is taken when the response arrives", {
     calls <- character(0)
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             calls <<- c(calls, "request")
             readRDS(system.file("extdata/indraResponse.rds",
                                 package = "MSstatsBioNet"))

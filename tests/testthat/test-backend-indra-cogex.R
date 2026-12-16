@@ -53,7 +53,7 @@ test_that("a failed subnetwork request stops with its status", {
         POST = function(url, body, ...) structure(list(), class = "response"),
         status_code = function(x) 503L
     )
-    expect_error(.callIndraCogexApi("HGNC", "1925", NULL),
+    expect_error(.call_indra_cogex_subnetwork_relations("HGNC", "1925", NULL),
                  "indra_subnetwork_relations failed with HTTP status 503")
 })
 
@@ -67,7 +67,7 @@ test_that("the subnetwork request sends each grounding as a pair", {
         status_code = function(x) 200L,
         content = function(x, ...) "[]"
     )
-    .callIndraCogexApi(c("HGNC", "CHEBI"), c("10289", "CHEBI:4911"), NULL)
+    .call_indra_cogex_subnetwork_relations(c("HGNC", "CHEBI"), c("10289", "CHEBI:4911"), NULL)
     expect_equal(as.character(sent_body),
                  '{"nodes":[["HGNC","10289"],["CHEBI","CHEBI:4911"]]}')
 })

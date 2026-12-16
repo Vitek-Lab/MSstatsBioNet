@@ -9,7 +9,7 @@
 
 .mock_indra_response <- function(env = parent.frame()) {
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             readRDS(system.file("extdata/indraResponse.rds", package = "MSstatsBioNet"))
         },
         .get_current_time = function() .fixed_retrieval_time(),
@@ -80,7 +80,7 @@ test_that("get_network() passes the arguments on to the old filters", {
 test_that("get_network() sends the backend's cogex_url", {
     sent_url <- NULL
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             sent_url <<- cogex_url
             readRDS(system.file("extdata/indraResponse.rds", package = "MSstatsBioNet"))
         }
@@ -90,7 +90,7 @@ test_that("get_network() sends the backend's cogex_url", {
     expect_equal(sent_url, "https://cogex.example.org")
 })
 
-test_that(".callIndraCogexApi() posts to the subnetwork endpoint under cogex_url", {
+test_that(".call_indra_cogex_subnetwork_relations() posts to the subnetwork endpoint under cogex_url", {
     posted_url <- NULL
     local_mocked_bindings(
         POST = function(url, ...) {
@@ -100,7 +100,7 @@ test_that(".callIndraCogexApi() posts to the subnetwork endpoint under cogex_url
         status_code = function(x) 200L,
         content = function(x, ...) "[]"
     )
-    .callIndraCogexApi("HGNC", "1925", NULL, "https://cogex.example.org")
+    .call_indra_cogex_subnetwork_relations("HGNC", "1925", NULL, "https://cogex.example.org")
     expect_equal(posted_url,
                  "https://cogex.example.org/api/indra_subnetwork_relations")
 })
@@ -118,7 +118,7 @@ test_that("get_network() errors for an unsupported backend and query pair", {
 
 test_that("get_network() validates its input before calling INDRA", {
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             stop("INDRA should not be called")
         }
     )
@@ -524,7 +524,7 @@ test_that("min_confidence drops edges with no confidence score, with a message",
 
 test_that("get_network() checks min_confidence before calling INDRA", {
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             stop("INDRA should not be called")
         }
     )
