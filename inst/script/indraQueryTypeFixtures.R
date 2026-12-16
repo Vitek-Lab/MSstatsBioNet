@@ -11,10 +11,13 @@
 #        processome).
 #
 # Live responses are large (CHEK1 has about 5,700 statements), so each
-# response is trimmed to the statements whose agents all have the HGNC ID of
-# a test entity, plus a few others (statements with an agent outside the
-# input, which the measured_only filter must drop, and statements whose
-# agent has a test entity's name but not its HGNC ID). Each statement keeps
+# response is trimmed to the statements with an agent named in the case's
+# fixture_focus list: the measured but not selected proteins the queries
+# should recover (RPA3; the UTP-B members), and for RPA a few DNA damage
+# response proteins outside the input (ATR, ATM, PRKDC, RFWD3, XPA, TP53),
+# which measured_only must drop. Matching by name also keeps statements
+# whose agent has a focus name but not its HGNC ID (for example non-human
+# RPA3), which the grounding check must drop. Each statement keeps
 # only the fields the statement parser reads: type, matches_hash, belief,
 # residue, position, its agents' name and db_refs (without TEXT), and one
 # evidence with only its source_api. Source counts are kept for the kept
@@ -26,15 +29,18 @@
 devtools::load_all(quiet = TRUE)
 
 FIXTURE_DIR <- "tests/testthat/_fixtures/indra"
-OTHER_STATEMENTS_PER_RESPONSE <- 5
 
 test_cases <- list(
     rpa = list(selected = c("CHEK1", "RPA1", "RPA2"),
-               not_selected = "RPA3"),
+               not_selected = "RPA3",
+               fixture_focus = c("RPA3", "ATR", "ATM", "PRKDC", "RFWD3",
+                                 "XPA", "TP53")),
     utp = list(selected = c("HEATR1", "UTP4", "WDR43", "UTP15", "WDR75",
                             "NOL11"),
                not_selected = c("WDR36", "UTP6", "UTP18", "PWP2", "WDR3",
-                                "TBL3"))
+                                "TBL3"),
+               fixture_focus = c("WDR36", "UTP6", "UTP18", "PWP2", "WDR3",
+                                 "TBL3"))
 )
 
 # Entity table of a test case, grounded live with Gilda
@@ -54,10 +60,6 @@ agent_names <- function(statement) {
     vapply(.statement_agents(statement), function(agent) {
         if (is.null(agent$name)) NA_character_ else agent$name
     }, character(1))
-}
-
-has_hgnc_id <- function(agent, hgnc_ids) {
-    !is.null(agent$db_refs$HGNC) && agent$db_refs$HGNC %in% hgnc_ids
 }
 
 STATEMENT_FIELDS <- c("type", "matches_hash", "belief", "residue",
@@ -89,33 +91,11 @@ trim_statement_fields <- function(statement) {
     trimmed
 }
 
-# Keep the statements among test entities, plus a few that the filters
-# must drop
-trim_statements <- function(statements, entities) {
-    if (length(statements) == 0) {
-        return(statements)
-    }
-    # Split the ";"-joined groundings of multi-grounded rows
-    groundings <- build_grounding_table(entities)
-    names_in_case <- groundings$entity_name
-    hgnc_ids <- groundings$entity_id[groundings$namespace == "HGNC"]
-    among_entities <- vapply(statements, function(statement) {
-        agents <- .statement_agents(statement)
-        length(agents) > 0 && all(vapply(agents, has_hgnc_id, logical(1),
-                                         hgnc_ids = hgnc_ids))
+# Keep the statements with an agent named in focus
+trim_statements <- function(statements, focus) {
+    keep <- vapply(statements, function(statement) {
+        any(agent_names(statement) %in% focus)
     }, logical(1))
-    name_only <- vapply(statements, function(statement) {
-        any(vapply(.statement_agents(statement), function(agent) {
-            isTRUE(agent$name %in% names_in_case) &&
-                !has_hgnc_id(agent, hgnc_ids)
-        }, logical(1)))
-    }, logical(1))
-    outside <- !among_entities & !name_only
-    keep <- among_entities |
-        seq_along(statements) %in% utils::head(which(name_only),
-                                               OTHER_STATEMENTS_PER_RESPONSE) |
-        seq_along(statements) %in% utils::head(which(outside),
-                                               OTHER_STATEMENTS_PER_RESPONSE)
     lapply(statements[keep], trim_statement_fields)
 }
 
@@ -130,7 +110,7 @@ record_case <- function(case_name) {
     for (i in seq_len(nrow(selected))) {
         response <- .call_indra_cogex_get_statements(selected$entity_name[i],
                                                cogex_url)
-        kept <- trim_statements(response$statements, entities)
+        kept <- trim_statements(response$statements, case$fixture_focus)
         get_statements[[selected$entity_name[i]]] <- list(
             statements = kept,
             source_counts = response$source_counts[.statement_hashes(kept)],

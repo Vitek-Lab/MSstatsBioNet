@@ -273,10 +273,10 @@ test_that("the measured_only filter drops statements outside the input with a me
 
 # --- recorded test case ---
 
-test_that("test case 1 (RPA): the fixture's CHEK1 statements outside the input are dropped", {
+test_that("test case 1 (RPA): the fixture's RPA2 statements outside the input are dropped", {
     fixture <- .read_query_type_fixture("rpa")
     entities <- .query_type_case_entities("rpa", fixture)
-    statements <- fixture$get_statements$CHEK1$statements
+    statements <- fixture$get_statements$RPA2$statements
     lookup <- .build_grounding_lookup(entities)
     inside <- .statements_in_entities(statements, lookup, TRUE)
     expect_true(any(inside))
@@ -289,7 +289,7 @@ test_that("test case 1 (RPA): the fixture's CHEK1 statements outside the input a
     expect_true(any(!outside_agents %in% entities$id))
     relations <- .statements_to_relations(
         statements[inside], lookup,
-        .metadata_from_source_counts(fixture$get_statements$CHEK1$source_counts))
+        .metadata_from_source_counts(fixture$get_statements$RPA2$source_counts))
     edges <- .constructEdgesDataFrame(relations, lookup, collapse = FALSE)
     expect_true(all(c(edges$source, edges$target) %in% entities$id))
 })
