@@ -2,7 +2,7 @@ test_that("getSubnetworkFromIndra works correctly", {
     input <- data.table::fread(
         system.file("extdata/groupComparisonModel.csv", package = "MSstatsBioNet")
     )
-    local_mocked_bindings(.callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+    local_mocked_bindings(.call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
         return(readRDS(system.file("extdata/indraResponse.rds", package = "MSstatsBioNet")))
     })
     suppressWarnings(subnetwork <- getSubnetworkFromIndra(input, statement_types = c("Activation", "Phosphorylation")))
@@ -14,7 +14,7 @@ test_that("getSubnetworkFromIndra with different statement type works correctly"
     input <- data.table::fread(
         system.file("extdata/groupComparisonModel.csv", package = "MSstatsBioNet")
     )
-    local_mocked_bindings(.callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+    local_mocked_bindings(.call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
         return(readRDS(system.file("extdata/indraResponse.rds", package = "MSstatsBioNet")))
     })
     suppressWarnings(
@@ -58,7 +58,7 @@ test_that("Exception is thrown for missing columns in input", {
         system.file("extdata/groupComparisonModel.csv", package = "MSstatsBioNet")
     )
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) {
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) {
             readRDS(system.file("extdata/indraResponse.rds", package = "MSstatsBioNet"))
         },
         .env = parent.frame()
@@ -219,7 +219,7 @@ test_that("getSubnetworkFromIndra reproduces the pinned golden output", {
 
 # ----- Node status (Phase 3c of the API refactor) -----
 
-# A minimal INDRA statement, as .callIndraCogexApi() returns it. source and
+# A minimal INDRA statement, as .call_indra_cogex_subnetwork_relations() returns it. source and
 # target are c(namespace, identifier, INDRA name).
 .make_statement <- function(source, target, stmt_type = "Activation",
                             hash = "1", evidence_count = 1L) {
@@ -246,7 +246,7 @@ test_that("getSubnetworkFromIndra reproduces the pinned golden output", {
 
 .run_with_statements <- function(input, statements, ...) {
     local_mocked_bindings(
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) statements,
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) statements,
         .env = parent.frame()
     )
     suppressWarnings(getSubnetworkFromIndra(input, ...))

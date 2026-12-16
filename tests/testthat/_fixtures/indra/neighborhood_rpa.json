@@ -1,0 +1,1158 @@
+{
+ "recorded_at": "2026-12-01 16:03:17 UTC",
+ "entities": [
+  {
+   "id": "CHEK1",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "1925",
+   "entity_name": "CHEK1",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "RPA1",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC;HGNC",
+   "entity_id": "10289;17264",
+   "entity_name": "RPA1;POLR1A",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "RPA2",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC;HGNC",
+   "entity_id": "10290;20454",
+   "entity_name": "RPA2;POLR1B",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "RPA3",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "10291",
+   "entity_name": "RPA3",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  }
+ ],
+ "get_statements": {
+  "CHEK1": {
+   "statements": [
+    {
+     "type": "Phosphorylation",
+     "matches_hash": "-15660621184450992",
+     "belief": 0.905776273844201,
+     "enz": {
+      "name": "ATR",
+      "db_refs": {
+       "EGID": "545",
+       "HGNC": "882",
+       "UP": "Q13535"
+      }
+     },
+     "sub": {
+      "name": "CHEK1",
+      "db_refs": {
+       "EGID": "1111",
+       "HGNC": "1925",
+       "UP": "O14757"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "rlimsp"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-3331922469839141",
+     "belief": 0.850723413509924,
+     "members": [
+      {
+       "name": "ATR",
+       "db_refs": {
+        "EGID": "545",
+        "HGNC": "882",
+        "UP": "Q13535"
+       }
+      },
+      {
+       "name": "CHEK1",
+       "db_refs": {
+        "EGID": "1111",
+        "HGNC": "1925",
+        "UP": "O14757"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Activation",
+     "matches_hash": "19667643872824185",
+     "belief": 0.876974631291159,
+     "subj": {
+      "name": "ATR",
+      "db_refs": {
+       "EGID": "545",
+       "HGNC": "882",
+       "UP": "Q13535"
+      }
+     },
+     "obj": {
+      "name": "CHEK1",
+      "db_refs": {
+       "EGID": "1111",
+       "HGNC": "1925",
+       "UP": "O14757"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "signor"
+      }
+     ]
+    },
+    {
+     "type": "Phosphorylation",
+     "matches_hash": "-5629212294143472",
+     "belief": 0.935545360643885,
+     "enz": {
+      "name": "ATM",
+      "db_refs": {
+       "EGID": "472",
+       "HGNC": "795",
+       "UP": "Q13315"
+      }
+     },
+     "sub": {
+      "name": "CHEK1",
+      "db_refs": {
+       "EGID": "1111",
+       "HGNC": "1925",
+       "UP": "O14757"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "rlimsp"
+      }
+     ]
+    },
+    {
+     "type": "Activation",
+     "matches_hash": "22015190629077625",
+     "belief": 0.879647142786717,
+     "subj": {
+      "name": "ATM",
+      "db_refs": {
+       "EGID": "472",
+       "HGNC": "795",
+       "UP": "Q13315"
+      }
+     },
+     "obj": {
+      "name": "CHEK1",
+      "db_refs": {
+       "EGID": "1111",
+       "HGNC": "1925",
+       "UP": "O14757"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "signor"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "-15660621184450992": {
+     "isi": 3,
+     "medscan": 44,
+     "reach": 782,
+     "rlimsp": 244,
+     "sparser": 710,
+     "trips": 14
+    },
+    "-3331922469839141": {
+     "biogrid": 10,
+     "hprd": 2,
+     "reach": 32,
+     "sparser": 1733
+    },
+    "19667643872824185": {
+     "medscan": 35,
+     "reach": 564,
+     "signor": 2,
+     "sparser": 440,
+     "trips": 8
+    },
+    "-5629212294143472": {
+     "medscan": 11,
+     "reach": 215,
+     "rlimsp": 39,
+     "sparser": 172,
+     "trips": 1
+    },
+    "22015190629077625": {
+     "eidos": 5,
+     "medscan": 8,
+     "reach": 243,
+     "signor": 2,
+     "sparser": 162,
+     "trips": 1
+    }
+   },
+   "n_live_statements": 5726
+  },
+  "RPA1": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "31562360576051219",
+     "belief": 0.967479620196602,
+     "members": [
+      {
+       "name": "TP53",
+       "db_refs": {
+        "EGID": "7157",
+        "HGNC": "11998",
+        "UP": "P04637"
+       }
+      },
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "6117",
+        "HGNC": "10289",
+        "UP": "P27694"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "9931778261094692",
+     "belief": 0.961314107902714,
+     "members": [
+      {
+       "name": "XPA",
+       "db_refs": {
+        "EGID": "7507",
+        "HGNC": "12814",
+        "UP": "P23025"
+       }
+      },
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "6117",
+        "HGNC": "10289",
+        "UP": "P27694"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "15755498915164405",
+     "belief": 0.852304478580413,
+     "members": [
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      },
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "6117",
+        "HGNC": "10289",
+        "UP": "P27694"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-13459572156018780",
+     "belief": 0.643322403114251,
+     "members": [
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "6117",
+        "HGNC": "10289",
+        "UP": "P27694"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "sparser"
+      }
+     ]
+    },
+    {
+     "type": "Activation",
+     "matches_hash": "-30464057303463539",
+     "belief": 0.534617858154391,
+     "subj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "obj": {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     },
+     "evidence": []
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-23945758573139929",
+     "belief": 0.648627966917376,
+     "members": [
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "6117",
+        "HGNC": "10289",
+        "UP": "P27694"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": []
+    },
+    {
+     "type": "Activation",
+     "matches_hash": "-27335436417306803",
+     "belief": 0.371522257329691,
+     "subj": {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     },
+     "obj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-6670073083638041",
+     "belief": 0.830206672594124,
+     "members": [
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "40972",
+        "UP": "Q24492"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "32113",
+        "UP": "Q9VYW3"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "31562360576051219": {
+     "biogrid": 11,
+     "hprd": 4,
+     "medscan": 2,
+     "reach": 22,
+     "sparser": 17
+    },
+    "9931778261094692": {
+     "biogrid": 9,
+     "hprd": 1,
+     "medscan": 2,
+     "reach": 20,
+     "sparser": 20
+    },
+    "15755498915164405": {
+     "biogrid": 16,
+     "hprd": 1,
+     "medscan": 1,
+     "reach": 3,
+     "sparser": 7
+    },
+    "-13459572156018780": {
+     "reach": 3,
+     "sparser": 14
+    },
+    "-30464057303463539": {
+     "medscan": 1
+    },
+    "-23945758573139929": {
+     "medscan": 1
+    },
+    "-27335436417306803": {
+     "reach": 1
+    },
+    "-6670073083638041": {
+     "biogrid": 1
+    }
+   },
+   "n_live_statements": 3960
+  },
+  "POLR1A": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "30344798577889284",
+     "belief": 0.457164856742931,
+     "members": [
+      {
+       "name": "POLR1A",
+       "db_refs": {
+        "EGID": "25885",
+        "HGNC": "17264",
+        "UP": "O95602"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "6609308879961559",
+     "belief": 0.801453355820981,
+     "members": [
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      },
+      {
+       "name": "POLR1A",
+       "db_refs": {
+        "EGID": "25885",
+        "HGNC": "17264",
+        "UP": "O95602"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "DecreaseAmount",
+     "matches_hash": "-27343404900660302",
+     "belief": 0.473857498700817,
+     "subj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "obj": {
+      "name": "POLR1A",
+      "db_refs": {
+       "EGID": "25885",
+       "HGNC": "17264",
+       "UP": "O95602"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "Activation",
+     "matches_hash": "32462626007065670",
+     "belief": 0.371522257329691,
+     "subj": {
+      "name": "POLR1A",
+      "db_refs": {
+       "EGID": "25885",
+       "HGNC": "17264",
+       "UP": "O95602"
+      }
+     },
+     "obj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "DecreaseAmount",
+     "matches_hash": "17843637240517015",
+     "belief": 0.473857498700817,
+     "subj": {
+      "name": "POLR1A",
+      "db_refs": {
+       "EGID": "25885",
+       "HGNC": "17264",
+       "UP": "O95602"
+      }
+     },
+     "obj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "30344798577889284": {
+     "reach": 2
+    },
+    "6609308879961559": {
+     "biogrid": 1,
+     "reach": 1
+    },
+    "-27343404900660302": {
+     "reach": 1
+    },
+    "32462626007065670": {
+     "reach": 1
+    },
+    "17843637240517015": {
+     "reach": 1
+    }
+   },
+   "n_live_statements": 603
+  },
+  "RPA2": {
+   "statements": [
+    {
+     "type": "Phosphorylation",
+     "matches_hash": "15959718141294490",
+     "belief": 0.911304423109929,
+     "enz": {
+      "name": "ATR",
+      "db_refs": {
+       "EGID": "545",
+       "HGNC": "882",
+       "UP": "Q13535"
+      }
+     },
+     "sub": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "rlimsp"
+      }
+     ]
+    },
+    {
+     "type": "Phosphorylation",
+     "matches_hash": "16291195032158105",
+     "belief": 0.920147847697035,
+     "residue": "S",
+     "position": "33",
+     "enz": {
+      "name": "ATR",
+      "db_refs": {
+       "EGID": "545",
+       "HGNC": "882",
+       "UP": "Q13535"
+      }
+     },
+     "sub": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "biopax"
+      }
+     ]
+    },
+    {
+     "type": "Phosphorylation",
+     "matches_hash": "30917779636153920",
+     "belief": 0.877378759381046,
+     "enz": {
+      "name": "PRKDC",
+      "db_refs": {
+       "EGID": "5591",
+       "HGNC": "9413",
+       "UP": "P78527"
+      }
+     },
+     "sub": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "rlimsp"
+      }
+     ]
+    },
+    {
+     "type": "Phosphorylation",
+     "matches_hash": "31962925369399687",
+     "belief": 0.924453611286963,
+     "enz": {
+      "name": "ATM",
+      "db_refs": {
+       "EGID": "472",
+       "HGNC": "795",
+       "UP": "Q13315"
+      }
+     },
+     "sub": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "rlimsp"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "9004471569940130",
+     "belief": 0.899103388480868,
+     "members": [
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-3306867783160565",
+     "belief": 0.866900177110192,
+     "members": [
+      {
+       "name": "RFWD3",
+       "db_refs": {
+        "EGID": "55159",
+        "HGNC": "25539",
+        "UP": "Q6PCD5"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-13459572156018780",
+     "belief": 0.643322403114251,
+     "members": [
+      {
+       "name": "RPA1",
+       "db_refs": {
+        "EGID": "6117",
+        "HGNC": "10289",
+        "UP": "P27694"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "sparser"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-20447060778244830",
+     "belief": 0.822125601111447,
+     "members": [
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "32113",
+        "UP": "Q9VYW3"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "35364",
+        "UP": "Q9VIH1"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "30344798577889284",
+     "belief": 0.457164856742931,
+     "members": [
+      {
+       "name": "POLR1A",
+       "db_refs": {
+        "EGID": "25885",
+        "HGNC": "17264",
+        "UP": "O95602"
+       }
+      },
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "DecreaseAmount",
+     "matches_hash": "32666713653855317",
+     "belief": 0.473857498700817,
+     "subj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "obj": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-22109335115958449",
+     "belief": 0.44433501227096,
+     "members": [
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-10543675559792578",
+     "belief": 0.44433501227096,
+     "members": [
+      {
+       "name": "RPA2",
+       "db_refs": {
+        "EGID": "6118",
+        "HGNC": "10290",
+        "UP": "P15927"
+       }
+      },
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "Activation",
+     "matches_hash": "-2558950973212666",
+     "belief": 0.371522257329691,
+     "subj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "obj": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    },
+    {
+     "type": "IncreaseAmount",
+     "matches_hash": "-32556462996413756",
+     "belief": 0.484452688035108,
+     "subj": {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     "obj": {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     "evidence": [
+      {
+       "source_api": "reach"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "15959718141294490": {
+     "medscan": 2,
+     "reach": 73,
+     "rlimsp": 12,
+     "sparser": 85
+    },
+    "16291195032158105": {
+     "medscan": 1,
+     "psp": 1,
+     "reach": 43,
+     "rlimsp": 8,
+     "signor": 1,
+     "sparser": 27
+    },
+    "30917779636153920": {
+     "reach": 15,
+     "rlimsp": 9,
+     "sparser": 56
+    },
+    "31962925369399687": {
+     "medscan": 1,
+     "reach": 30,
+     "rlimsp": 5,
+     "sparser": 17
+    },
+    "9004471569940130": {
+     "biogrid": 19,
+     "hprd": 3,
+     "medscan": 1,
+     "reach": 12,
+     "sparser": 13
+    },
+    "-3306867783160565": {
+     "biogrid": 13,
+     "reach": 10,
+     "sparser": 24
+    },
+    "-13459572156018780": {
+     "reach": 3,
+     "sparser": 14
+    },
+    "-20447060778244830": {
+     "biogrid": 4
+    },
+    "30344798577889284": {
+     "reach": 2
+    },
+    "32666713653855317": {
+     "reach": 1
+    },
+    "-22109335115958449": {
+     "reach": 1
+    },
+    "-10543675559792578": {
+     "reach": 1
+    },
+    "-2558950973212666": {
+     "reach": 1
+    },
+    "-32556462996413756": {
+     "reach": 1
+    }
+   },
+   "n_live_statements": 3997
+  },
+  "POLR1B": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "-3437136893146828",
+     "belief": 0.832915456183911,
+     "members": [
+      {
+       "name": "RPA3",
+       "db_refs": {
+        "EGID": "6119",
+        "HGNC": "10291",
+        "UP": "P35244"
+       }
+      },
+      {
+       "name": "POLR1B",
+       "db_refs": {
+        "EGID": "84172",
+        "HGNC": "20454",
+        "UP": "Q9H9Y6"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "-3437136893146828": {
+     "biogrid": 2
+    }
+   },
+   "n_live_statements": 325
+  }
+ }
+}

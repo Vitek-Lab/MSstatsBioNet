@@ -1,0 +1,438 @@
+{
+ "recorded_at": "2026-12-01 16:05:32 UTC",
+ "entities": [
+  {
+   "id": "HEATR1",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "25517",
+   "entity_name": "HEATR1",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "UTP4",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "1983",
+   "entity_name": "UTP4",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "WDR43",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "28945",
+   "entity_name": "WDR43",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "UTP15",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "25758",
+   "entity_name": "UTP15",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "WDR75",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "25725",
+   "entity_name": "WDR75",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "NOL11",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "24557",
+   "entity_name": "NOL11",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "WDR36",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "30696",
+   "entity_name": "WDR36",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "UTP6",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "18279",
+   "entity_name": "UTP6",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "UTP18",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "24274",
+   "entity_name": "UTP18",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "PWP2",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "9711",
+   "entity_name": "PWP2",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "WDR3",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "12755",
+   "entity_name": "WDR3",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "TBL3",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "11587",
+   "entity_name": "TBL3",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  }
+ ],
+ "get_statements": {
+  "HEATR1": {
+   "statements": [],
+   "source_counts": {},
+   "n_live_statements": 441
+  },
+  "UTP4": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "-10122898820028975",
+     "belief": 0.775894166077112,
+     "members": [
+      {
+       "name": "UTP4",
+       "db_refs": {
+        "EGID": "84916",
+        "HGNC": "1983",
+        "UP": "Q969X6"
+       }
+      },
+      {
+       "name": "UTP18",
+       "db_refs": {
+        "EGID": "51096",
+        "HGNC": "24274",
+        "UP": "Q9Y5J1"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-30836660866270421",
+     "belief": 0.830206672594124,
+     "members": [
+      {
+       "name": "UTP4",
+       "db_refs": {
+        "EGID": "84916",
+        "HGNC": "1983",
+        "UP": "Q969X6"
+       }
+      },
+      {
+       "name": "WDR36",
+       "db_refs": {
+        "EGID": "134430",
+        "HGNC": "30696",
+        "UP": "Q8NI36"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "-10122898820028975": {
+     "biogrid": 1,
+     "sparser": 1
+    },
+    "-30836660866270421": {
+     "biogrid": 1
+    }
+   },
+   "n_live_statements": 430
+  },
+  "WDR43": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "3884476798279930",
+     "belief": 0.832915456183911,
+     "members": [
+      {
+       "name": "WDR43",
+       "db_refs": {
+        "EGID": "23160",
+        "HGNC": "28945",
+        "UP": "Q15061"
+       }
+      },
+      {
+       "name": "UTP18",
+       "db_refs": {
+        "EGID": "51096",
+        "HGNC": "24274",
+        "UP": "Q9Y5J1"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "35807700604405836",
+     "belief": 0.426161600171276,
+     "members": [
+      {
+       "name": "WDR43",
+       "db_refs": {
+        "EGID": "23160",
+        "HGNC": "28945",
+        "UP": "Q15061"
+       }
+      },
+      {
+       "name": "PWP2",
+       "db_refs": {
+        "EGID": "5822",
+        "HGNC": "9711",
+        "UP": "Q15269"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "sparser"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "3884476798279930": {
+     "biogrid": 2
+    },
+    "35807700604405836": {
+     "sparser": 1
+    }
+   },
+   "n_live_statements": 287
+  },
+  "UTP15": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "-35225550475173581",
+     "belief": 0.830206672594124,
+     "members": [
+      {
+       "name": "WDR36",
+       "db_refs": {
+        "EGID": "134430",
+        "HGNC": "30696",
+        "UP": "Q8NI36"
+       }
+      },
+      {
+       "name": "UTP15",
+       "db_refs": {
+        "EGID": "84135",
+        "HGNC": "25758",
+        "UP": "Q8TED0"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "-61654614673744",
+     "belief": 0.830206672594124,
+     "members": [
+      {
+       "name": "UTP15",
+       "db_refs": {
+        "EGID": "84135",
+        "HGNC": "25758",
+        "UP": "Q8TED0"
+       }
+      },
+      {
+       "name": "UTP18",
+       "db_refs": {
+        "EGID": "51096",
+        "HGNC": "24274",
+        "UP": "Q9Y5J1"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    },
+    {
+     "type": "Complex",
+     "matches_hash": "28323239701645309",
+     "belief": 0.830206672594124,
+     "members": [
+      {
+       "name": "UTP15",
+       "db_refs": {
+        "EGID": "84135",
+        "HGNC": "25758",
+        "UP": "Q8TED0"
+       }
+      },
+      {
+       "name": "TBL3",
+       "db_refs": {
+        "EGID": "10607",
+        "HGNC": "11587",
+        "UP": "Q12788"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "-35225550475173581": {
+     "biogrid": 1
+    },
+    "-61654614673744": {
+     "biogrid": 1
+    },
+    "28323239701645309": {
+     "biogrid": 1
+    }
+   },
+   "n_live_statements": 381
+  },
+  "WDR75": {
+   "statements": [
+    {
+     "type": "Complex",
+     "matches_hash": "7086077886998219",
+     "belief": 0.830206672594124,
+     "members": [
+      {
+       "name": "PWP2",
+       "db_refs": {
+        "EGID": "5822",
+        "HGNC": "9711",
+        "UP": "Q15269"
+       }
+      },
+      {
+       "name": "WDR75",
+       "db_refs": {
+        "EGID": "84128",
+        "HGNC": "25725",
+        "UP": "Q8IWA0"
+       }
+      }
+     ],
+     "evidence": [
+      {
+       "source_api": "biogrid"
+      }
+     ]
+    }
+   ],
+   "source_counts": {
+    "7086077886998219": {
+     "biogrid": 1
+    }
+   },
+   "n_live_statements": 208
+  },
+  "NOL11": {
+   "statements": [],
+   "source_counts": {},
+   "n_live_statements": 213
+  }
+ }
+}

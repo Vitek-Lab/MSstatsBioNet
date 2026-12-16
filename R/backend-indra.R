@@ -67,9 +67,9 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
         .check_min_confidence(min_confidence)
         message(.describe_subnetwork_question(entities, groundings,
                                               include_entities))
-        statements <- .callIndraCogexApi(groundings$namespace,
-                                         groundings$entity_id,
-                                         include_entities, backend@cogex_url)
+        statements <- .call_indra_cogex_subnetwork_relations(
+            groundings$namespace, groundings$entity_id, include_entities,
+            backend@cogex_url)
         retrieved_at <- .get_current_time()
         statements <- .filterIndraResponse(statements, interaction_types,
                                            min_evidence, evidence_sources)

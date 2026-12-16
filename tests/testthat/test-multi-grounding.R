@@ -238,7 +238,7 @@ test_that("annotateProteinInfoFromIndra(Metabolite) -> getSubnetworkFromIndra E2
             }
             result
         },
-        .callIndraCogexApi = function(ns, ids, fio, cogex_url) list()
+        .call_indra_cogex_subnetwork_relations = function(ns, ids, fio, cogex_url) list()
     )
 
     annotated <- annotateProteinInfoFromIndra(df, "Metabolite")

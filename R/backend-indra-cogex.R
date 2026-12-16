@@ -55,27 +55,15 @@
 #' @param force_include_other list of \code{"namespace:id"} identifiers to
 #'        include in the network
 #' @param cogex_url base URL of INDRA CoGEx
-#' @return list of INDRA statements
-#' @importFrom jsonlite toJSON
-#' @importFrom httr POST add_headers content
+#' @return list of INDRA statements; a failed request stops
 #' @keywords internal
 #' @noRd
-.callIndraCogexApi <- function(namespaces, ids, force_include_other,
-                               cogex_url = INDRA_API_URL) {
-    indraCogexUrl <- file.path(cogex_url, "api/indra_subnetwork_relations")
-
+.call_indra_cogex_subnetwork_relations <- function(namespaces, ids,
+                                                   force_include_other,
+                                                   cogex_url = INDRA_API_URL) {
     pairs <- .buildCogexGroundings(namespaces, ids, force_include_other)
-    groundings <- list(nodes = pairs)
-    groundings <- jsonlite::toJSON(groundings, auto_unbox = TRUE)
-
-    res <- POST(
-        indraCogexUrl,
-        body = groundings,
-        add_headers("Content-Type" = "application/json"),
-        encode = "raw"
-    )
-    res <- content(res)
-    return(res)
+    .post_indra_json(file.path(cogex_url, "api/indra_subnetwork_relations"),
+                     list(nodes = pairs))
 }
 
 #' Call INDRA Cogex API and return response
@@ -143,9 +131,9 @@
 
 #' Collapse duplicate INDRA statements to one edge per key
 #'
-#' The key is the source and target groundings, the statement type, and the
-#' site. Per key, the first statement with the highest
-#' \code{evidence_count} is kept.
+#' The key is the source and target (each by
+#' \code{.build_indra_node_key()}), the statement type, and the site. Per
+#' key, the first statement with the highest \code{evidence_count} is kept.
 #' @param res INDRA response
 #' @param grounding_lookup the entity rows of each grounding, from
 #' \code{.build_grounding_lookup()}
@@ -166,8 +154,9 @@
     # Identifiers are only unique within a namespace (HGNC:1234 is not
     # CHEBI:1234)
     edge_keys <- vapply(res, function(edge) {
-        key <- paste(edge$source_ns, edge$source_id, edge$target_ns,
-                     edge$target_id, edge$data$stmt_type, sep = "_")
+        key <- paste(.build_indra_node_key(edge, "source"),
+                     .build_indra_node_key(edge, "target"),
+                     edge$data$stmt_type, sep = "_")
         if (!is.na(edge$site)) {
             key <- paste(key, edge$site, sep = "_")
         }
@@ -192,20 +181,25 @@
     })
 }
 
-#' Give a Relation record its statement_id and site, from
-#' \code{data$stmt_json}
-#' @param edge one Relation record from indra_subnetwork_relations
+#' Give a Relation record its statement_id and site
+#'
+#' Relations built from Statement JSON
+#' (\code{.convert_statements_to_relations()}) carry them already; Relations
+#' from indra_subnetwork_relations have them in \code{data$stmt_json}.
+#' @param edge one Relation record
 #' @return the record with \code{statement_id} and \code{site}
 #' @importFrom jsonlite fromJSON
 #' @keywords internal
 #' @noRd
 .add_statement_id_and_site <- function(edge) {
-    json_object <- fromJSON(edge$data$stmt_json)
-    # matches_hash is a JSON string, so it keeps full precision. The
-    # numeric data$stmt_hash does not: hashes exceed 2^53.
-    edge$statement_id <- as.character(json_object$matches_hash)
-    edge$site <- .format_statement_site(json_object$residue,
-                                        json_object$position)
+    if (is.null(edge$statement_id)) {
+        json_object <- fromJSON(edge$data$stmt_json)
+        # matches_hash is a JSON string, so it keeps full precision. The
+        # numeric data$stmt_hash does not: hashes exceed 2^53.
+        edge$statement_id <- as.character(json_object$matches_hash)
+        edge$site <- .format_statement_site(json_object$residue,
+                                            json_object$position)
+    }
     edge
 }
 
@@ -274,7 +268,7 @@
 #' A statement whose source or target grounding matches several nodes
 #' becomes one edge per (source node, target node) pair. The copies share
 #' the statement's columns, including \code{statement_id} and
-#' \code{evidence_count}. A statement from a grounding to itself (e.g. a
+#' \code{evidence_count}. A statement from an agent to itself (e.g. a
 #' homodimer) gives each matching node a self-loop, and no edges between
 #' those nodes, which the statement doesn't name.
 #' @param edges edges data.frame, one row per statement, \code{source} and
@@ -289,10 +283,9 @@
     node_pairs <- lapply(statements, function(statement) {
         source_ids <- statement$source_node_ids
         target_ids <- statement$target_node_ids
-        same_grounding <- identical(statement$source_ns, statement$target_ns) &&
-            identical(as.character(statement$source_id),
-                      as.character(statement$target_id))
-        if (same_grounding) {
+        is_same_node <- identical(.build_indra_node_key(statement, "source"),
+                                  .build_indra_node_key(statement, "target"))
+        if (is_same_node) {
             return(list(source = source_ids, target = source_ids))
         }
         list(source = rep(source_ids, each = length(target_ids)),
@@ -308,6 +301,27 @@
                    drop = FALSE]
     rownames(edges) <- NULL
     edges
+}
+
+#' The identity of one end of a Relation record
+#'
+#' Its grounding (\code{"HGNC:10289"}), or, for an agent with a name but no
+#' grounding (\code{db_refs} with only \code{TEXT}), its name, so that two
+#' different ungrounded agents stay apart.
+#' @param relation one Relation record
+#' @param end \code{"source"} or \code{"target"}
+#' @return a single string
+#' @keywords internal
+#' @noRd
+.build_indra_node_key <- function(relation, end) {
+    namespace <- relation[[paste0(end, "_ns")]]
+    entity_id <- relation[[paste0(end, "_id")]]
+    is_grounded <- length(namespace) == 1 && !is.na(namespace) &&
+        length(entity_id) == 1 && !is.na(entity_id)
+    if (!is_grounded) {
+        return(paste0("name:", relation[[paste0(end, "_name")]]))
+    }
+    paste(namespace, as.character(entity_id), sep = ":")
 }
 
 # CoGEx ID-mapping and entity-property calls, used by convert_ids() and
@@ -641,4 +655,66 @@
 
     cat("Done fetching evidence!\n")
     results
+}
+
+#' "No limit" for CoGEx get_statements
+#' @keywords internal
+#' @noRd
+INDRA_NO_LIMIT <- .Machine$integer.max
+
+#' Seconds to wait between consecutive INDRA requests of one query
+#' @keywords internal
+#' @noRd
+INDRA_REQUEST_PAUSE <- 0.1
+
+#' Wait between consecutive INDRA requests of one query
+#'
+#' A function, so that tests can mock it.
+#' @keywords internal
+#' @noRd
+.pause_between_requests <- function() {
+    Sys.sleep(INDRA_REQUEST_PAUSE)
+}
+
+#' POST a JSON body to CoGEx and parse the response
+#' @param url endpoint URL
+#' @param body list, sent with \code{auto_unbox = TRUE} (wrap arrays in
+#' \code{I()})
+#' @return the parsed response
+#' @importFrom httr POST add_headers content status_code
+#' @keywords internal
+#' @noRd
+.post_indra_json <- function(url, body) {
+    response <- POST(
+        url,
+        body = jsonlite::toJSON(body, auto_unbox = TRUE, digits = NA),
+        add_headers("Content-Type" = "application/json"),
+        encode = "raw"
+    )
+    if (status_code(response) != 200) {
+        stop("INDRA request to ", url, " failed with HTTP status ",
+             status_code(response), ".", call. = FALSE)
+    }
+    jsonlite::parse_json(content(response, as = "text", encoding = "UTF-8"),
+                         bigint_as_char = TRUE)
+}
+
+#' Get every statement of an agent from CoGEx get_statements
+#' @param agent_name the agent's INDRA name, e.g. "CHEK1"
+#' @param cogex_url base URL of INDRA CoGEx
+#' @return list with \code{statements} and \code{source_counts}
+#' @keywords internal
+#' @noRd
+.call_indra_cogex_get_statements <- function(agent_name, cogex_url) {
+    response <- .post_indra_json(
+        file.path(cogex_url, "api/get_statements"),
+        list(agent = agent_name, limit = INDRA_NO_LIMIT,
+             evidence_limit = 1L, return_source_counts = TRUE))
+    # With return_source_counts, the response is [statements, counts]
+    if (length(response) == 2 && is.null(names(response)) &&
+        !is.null(names(response[[2]])) && is.null(response[[2]]$type)) {
+        return(list(statements = response[[1]],
+                    source_counts = response[[2]]))
+    }
+    list(statements = response, source_counts = list())
 }
