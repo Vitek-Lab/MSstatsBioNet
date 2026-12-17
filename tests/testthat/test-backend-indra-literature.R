@@ -307,44 +307,45 @@ test_that("get_network() with literature_expanded_subnetwork_query() adds the ne
     expect_true("RPA3" %in% network$nodes$id)
 })
 
-test_that("get_network() with literature_expanded_subnetwork_query() counts each fetched paper's evidence when two papers return the same statement and CoGEx has no metadata", {
-    statement_from <- function(pmid) {
+test_that("get_network() with literature_expanded_subnetwork_query() counts the evidence of the paper with the most when several papers return the same statement and CoGEx has no metadata", {
+    statement_with <- function(evidence) {
         statement <- .complex_statement("200", list(.rpa_agents$RPA3,
                                                     .rpa_agents$RPA2))
-        statement$evidence <- list(list(source_api = "reach", pmid = pmid))
+        statement$evidence <- evidence
         statement
     }
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("1", "2", "3")),
-        stmts_for_pmids = list("1" = list(statement_from("1")),
-                               "2" = list(statement_from("2")),
-                               "3" = list(statement_from("2"))),
+        stmts_for_pmids = list(
+            "1" = list(statement_with(list(
+                list(source_api = "reach", pmid = "1")))),
+            "2" = list(statement_with(list(
+                list(source_api = "reach", pmid = "2"),
+                list(source_api = "sparser", pmid = "2")))),
+            "3" = list(statement_with(list(
+                list(source_api = "reach", pmid = "3"))))),
         stmts_meta = list())
     network <- suppressMessages(get_network(
         indra_backend(), .rpa_entities(),
-        literature_expanded_subnetwork_query(),
-        min_evidence = 2))
+        literature_expanded_subnetwork_query()))
     added <- network$edges[network$edges$statement_id == "200", ]
     expect_equal(nrow(added), 1)
     expect_equal(added$evidence_count, 2L)
-    expect_equal(jsonlite::fromJSON(added$evidence_sources), list(reach = 2))
+    expect_equal(jsonlite::fromJSON(added$evidence_sources),
+                 list(reach = 1, sparser = 1))
 })
 
-test_that(".merge_duplicate_statements() keeps one copy of each statement with the distinct evidence of all copies, by source_hash when present", {
-    copy_with <- function(hash, evidence) {
-        list(type = "Complex", matches_hash = hash, evidence = evidence)
+test_that(".keep_statement_with_most_evidence() keeps the copy of each statement with the most evidence, the first on a tie, in first-seen order", {
+    copy_with <- function(hash, n_evidence, paper) {
+        list(type = "Complex", matches_hash = hash, paper = paper,
+             evidence = rep(list(list(source_api = "reach")), n_evidence))
     }
-    statements <- list(
-        copy_with("200", list(list(source_hash = "-9", text = "a"))),
-        copy_with("300", list(list(source_api = "reach"))),
-        copy_with("200", list(list(source_hash = "-9", text = "a, again"),
-                              list(source_hash = "-8", text = "b"))))
-    merged <- .merge_duplicate_statements(statements)
-    expect_equal(.get_statement_hashes(merged), c("200", "300"))
-    expect_equal(vapply(merged[[1]]$evidence, `[[`, "", "source_hash"),
-                 c("-9", "-8"))
-    expect_identical(merged[[2]], statements[[2]])
-    expect_equal(.merge_duplicate_statements(list()), list())
+    statements <- list(copy_with("200", 1, "a"), copy_with("300", 1, "b"),
+                       copy_with("200", 3, "c"), copy_with("300", 1, "d"))
+    kept <- .keep_statement_with_most_evidence(statements)
+    expect_equal(.get_statement_hashes(kept), c("200", "300"))
+    expect_equal(vapply(kept, `[[`, "", "paper"), c("c", "b"))
+    expect_equal(.keep_statement_with_most_evidence(list()), list())
 })
 
 # --- include_entities ---

@@ -189,8 +189,8 @@ setMethod("get_network",
 #' @param max_statements_per_pmid the query's setting, \code{Inf} for no
 #' limit
 #' @return list of \code{statements} (unique by \code{matches_hash}, see
-#' \code{.merge_duplicate_statements()}) and \code{too_large}, the PubMed
-#' IDs left out for their size
+#' \code{.keep_statement_with_most_evidence()}) and \code{too_large}, the
+#' PubMed IDs left out for their size
 #' @keywords internal
 #' @noRd
 .fetch_statements_for_pmids <- function(pmids, cogex_url, grounding_lookup,
@@ -237,53 +237,32 @@ setMethod("get_network",
                 "(max_statements_per_pmid): ",
                 .list_values_for_message(too_large), ".")
     }
-    statements <- .merge_duplicate_statements(statements)
+    statements <- .keep_statement_with_most_evidence(statements)
     n_dropped <- length(unique(dropped_hashes))
     .message_unmeasured_statements(n_dropped, n_dropped + length(statements))
     list(statements = statements, too_large = too_large)
 }
 
-#' Keep one copy of each statement, with the evidence of every copy
+#' Keep one copy of each statement: the one with the most evidence
 #'
 #' get_stmts_for_pmids gives a statement only the evidence from the paper
-#' asked for, so a statement that two fetched papers support comes back
-#' twice, once with each paper's evidence. The copy kept gets the distinct
-#' evidence of all of them, so that the evidence from the fetched papers
-#' counts both papers. Evidence entries are the same when their
-#' \code{source_hash} is, or, without one, when all their fields are.
+#' asked for, so a statement that several fetched papers support comes
+#' back once per paper. The copy kept is the one with the most evidence
+#' entries (the first of them on a tie). Its evidence is the count when
+#' CoGEx has no metadata for the statement.
 #' @param statements list of INDRA statements
 #' @return list of statements, unique by \code{matches_hash}, in the order
 #' their hashes first appear
 #' @keywords internal
 #' @noRd
-.merge_duplicate_statements <- function(statements) {
+.keep_statement_with_most_evidence <- function(statements) {
     hashes <- .get_statement_hashes(statements)
-    lapply(unique(hashes), function(hash) {
-        copies <- statements[hashes == hash]
-        statement <- copies[[1]]
-        if (length(copies) > 1) {
-            evidence <- unlist(lapply(copies, function(copy) copy$evidence),
-                               recursive = FALSE)
-            statement$evidence <- evidence[
-                !duplicated(.get_evidence_keys(evidence))]
-        }
-        statement
-    })
-}
-
-#' The key that identifies each evidence entry
-#' @param evidence list of INDRA evidence entries
-#' @return character vector: the \code{source_hash}, or, without one, the
-#' entry as JSON
-#' @keywords internal
-#' @noRd
-.get_evidence_keys <- function(evidence) {
-    vapply(evidence, function(entry) {
-        if (!is.null(entry$source_hash)) {
-            return(paste0("source_hash:", entry$source_hash))
-        }
-        as.character(jsonlite::toJSON(entry, auto_unbox = TRUE, digits = NA))
-    }, character(1))
+    n_evidence <- vapply(statements, function(statement) {
+        length(statement$evidence)
+    }, integer(1))
+    positions <- order(match(hashes, unique(hashes)), -n_evidence,
+                       seq_along(statements))
+    statements[positions[!duplicated(hashes[positions])]]
 }
 
 #' Get the evidence counts and sources of statements from CoGEx
