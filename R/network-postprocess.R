@@ -780,3 +780,27 @@ NODE_STATUS_COLUMNS <- c("measured", "logFC", "adj.pvalue")
     })
     do.call(rbind, filled)
 }
+
+#' Drop the reverse copy of each undirected statement
+#'
+#' The subnetwork query returns an undirected statement (e.g. Complex) as
+#' two rows, one per direction, with the same \code{statement_id}. Counting
+#' both would count one statement twice, so one row is kept per statement
+#' and unordered pair of endpoints. Directed rows, and undirected rows of
+#' different statements, are all kept.
+#' @param edges edge table
+#' @return \code{edges} without the reverse copies
+#' @keywords internal
+#' @noRd
+.drop_reverse_duplicate_edges <- function(edges) {
+    if (is.null(edges) || nrow(edges) == 0 ||
+        !all(c("directed", "statement_id") %in% colnames(edges))) {
+        return(edges)
+    }
+    undirected <- edges$directed %in% FALSE
+    key <- paste(pmin(edges$source, edges$target),
+                 pmax(edges$source, edges$target),
+                 edges$statement_id, sep = "\r")
+    edges[!(undirected & duplicated(ifelse(undirected, key, NA_character_),
+                                    incomparables = NA)), , drop = FALSE]
+}

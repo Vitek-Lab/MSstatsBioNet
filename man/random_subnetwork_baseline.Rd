@@ -4,7 +4,7 @@
 \alias{random_subnetwork_baseline}
 \title{Compare a subnetwork with random sets of entities of the same size}
 \usage{
-random_subnetwork_baseline(backend, entities, network, n_samples = 100)
+random_subnetwork_baseline(backend, entities, network, n_simulations = 100)
 }
 \arguments{
 \item{backend}{a network backend that supports
@@ -19,30 +19,32 @@ with. Its selected rows set N, and all its grounded rows are drawn from.}
 \code{get_network(backend, entities, subnetwork_query())}, with its
 \code{provenance}. It must not use \code{include_entities}.}
 
-\item{n_samples}{number of random sets to draw}
+\item{n_simulations}{number of random sets to draw}
 }
 \value{
 a list with
 \describe{
-  \item{\code{samples}}{one row per random set: \code{sample}, the
-    \code{entities} drawn (row \code{id}s joined by \code{";"}), and the
-    three metrics.}
+  \item{\code{simulations}}{one row per simulated network:
+    \code{simulation}, the \code{entities} drawn (row \code{id}s joined
+    by \code{";"}), and the three metrics.}
   \item{\code{observed}}{one row with the selected \code{entities} and
     the metrics of \code{network}.}
-  \item{\code{summary}}{one row per metric: \code{observed}, the random
-    \code{mean} and \code{sd}, \code{z_score}
-    (\code{(observed - mean) / sd}), and \code{empirical_p}, the share of
-    random sets at least as high as observed, as
-    \code{(1 + count) / (1 + n_samples)}.}
+  \item{\code{summary}}{one row per metric: \code{observed}, the
+    \code{mean} and \code{sd} of the simulated values, and
+    \code{empirical_p}, the share of simulated networks at least as high
+    as the observed one, as \code{(1 + count) / (1 + n_simulations)}.}
 }
 }
 \description{
 Asks whether the selected entities are more connected than random sets
-of the same size. Draws \code{n_samples} sets of N rows of
-\code{entities} at random, where N is the number of rows with
-\code{included_in_query = TRUE}, gets the subnetwork of each set, and
-computes three metrics for each. Plot their histograms and compare the
-observed values with the random mean and standard deviation.
+of the same size. The \emph{observed network} is \code{network}, the
+subnetwork of the selected entities. The function draws
+\code{n_simulations} random sets of N rows of \code{entities}, where N
+is the number of rows with \code{included_in_query = TRUE}, gets the
+subnetwork of each set (a \emph{simulated network}), and computes three
+metrics for the observed network and each simulated one. Plot the
+histograms of the simulated values and compare the observed values with
+them.
 }
 \details{
 Sets are drawn uniformly, without replacement, from every row of
@@ -50,39 +52,47 @@ Sets are drawn uniformly, without replacement, from every row of
 it was selected. \code{entities} is the background: pass the list of
 proteins the random sets should come from.
 
-The metrics, for the edges of the subnetwork:
+The \emph{neighborhood evidence} of an entity, \eqn{s_u}, is the total
+evidence of its edges to the rows of \code{entities}: the
+\code{evidence_count} of the edges touching it in
+\code{\link{neighborhood_query}(measured_only = TRUE)}, run with that
+entity as the only starting point. It is fetched once per entity (once
+per protein for PTM site rows, which share their protein's node).
+
+The metrics, for the edges of a network:
 \describe{
   \item{\code{n_edges}}{the number of edge rows. Two entities linked by
     statements of several types or sites count once per edge row. An
     undirected statement (e.g. Complex), which the subnetwork returns
     once per direction with the same \code{statement_id}, counts once,
-    here and in the other metrics and strengths.}
+    here and in the other metrics and the neighborhood evidence.}
   \item{\code{total_evidence}}{the sum of \code{evidence_count}.}
   \item{\code{normalized_evidence}}{the sum, over edge rows, of
     \eqn{e_{uv} / \sqrt{s_u s_v}}, where \eqn{e_{uv}} is the edge's
-    \code{evidence_count} and \eqn{s_u} is the strength of entity u: the
-    total evidence of its edges to the rows of \code{entities}, from
-    \code{\link{neighborhood_query}(measured_only = TRUE)}. An edge
-    scores near 1 when it holds most of the evidence of both of its
-    entities, and near 0 when it is one of many edges of a
+    \code{evidence_count} and \eqn{s_u} the neighborhood evidence of
+    entity u. An edge scores near 1 when it holds most of the evidence of
+    both of its entities, and near 0 when it is one of many edges of a
     well-studied entity such as TP53, so this metric does not grow just
-    because a set holds well-studied entities.}
+    because a set holds well-studied entities. A self-loop is not
+    double-counted: its term is \eqn{e_{uu} / s_u}.}
 }
-The strength of an entity is at least the evidence of its edges in the
-subnetwork, so each term is at most 1 even when the two INDRA endpoints
-count evidence differently.
+The neighborhood evidence of an entity is raised to at least the
+evidence of its edges in the network being scored, so each term is at
+most 1. Without this, a term could exceed 1: for example, a Complex
+whose other member is not in \code{entities} still gives a subnetwork
+edge between two queried entities, but \code{measured_only = TRUE}
+drops the whole statement from their neighborhoods.
 
-The observed values come from \code{network}, with the same strengths.
-The random subnetworks use the filters \code{network} was retrieved with
+The simulated networks use the filters \code{network} was retrieved with
 (\code{interaction_types}, \code{min_evidence}, \code{min_confidence},
 \code{evidence_sources}, read from \code{network$provenance}), so
-observed and random values are comparable.
+observed and simulated values are comparable.
 
-Meant for small selections: N must be from 2 to 15. Each random set is
+Meant for small selections: N must be from 2 to 15. Each simulation is
 one subnetwork request, and each entity drawn is one neighborhood
 request the first time it is drawn (a few seconds for a well-studied
-protein), so 100 samples can take several minutes. Draws use R's random
-number generator: call \code{set.seed()} first to repeat them.
+protein), so 100 simulations can take several minutes. Draws use R's
+random number generator: call \code{set.seed()} first to repeat them.
 }
 \examples{
 \donttest{
@@ -98,10 +108,10 @@ entities <- select_entities(entities, pvalue_cutoff = 0.05)
 network <- get_network(indra, entities, subnetwork_query())
 set.seed(1)
 baseline <- random_subnetwork_baseline(indra, entities, network,
-                                       n_samples = 10)
+                                       n_simulations = 10)
 baseline$summary
-hist(baseline$samples$normalized_evidence,
-     main = "Random sets", xlab = "Normalized evidence")
+hist(baseline$simulations$normalized_evidence,
+     main = "Simulated networks", xlab = "Normalized evidence")
 abline(v = baseline$observed$normalized_evidence, col = "red")
 }
 }

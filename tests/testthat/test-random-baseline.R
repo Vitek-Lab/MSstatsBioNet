@@ -29,7 +29,7 @@
     select_entities(entities, pvalue_cutoff = 0.05)
 }
 
-test_that(".baseline_metrics() with entity strengths returns the edge row count, the total evidence, and the sum of e_uv / sqrt(s_u * s_v) over edge rows as the normalized evidence", {
+test_that(".baseline_metrics() with the neighborhood evidence of each entity returns the edge row count, the total evidence, and the sum of e_uv / sqrt(s_u * s_v) over edge rows as the normalized evidence", {
     edges <- .baseline_edges(c("A", "A", "B"), c("B", "C", "C"), c(4, 1, 1))
     metrics <- .baseline_metrics(edges, c(A = 5, B = 5, C = 2))
     expect_equal(metrics$n_edges, 3L)
@@ -37,7 +37,7 @@ test_that(".baseline_metrics() with entity strengths returns the edge row count,
     expect_equal(metrics$normalized_evidence, 4 / 5 + 2 * 1 / sqrt(10))
 })
 
-test_that(".baseline_metrics() with a high-strength entity scores its edge near 0, and an edge holding most of both entities' strengths near 1", {
+test_that(".baseline_metrics() scores an edge of an entity with high neighborhood evidence near 0, and an edge holding most of both entities' neighborhood evidence near 1", {
     edges <- .baseline_edges(c("TP53", "X"), c("Y", "Z"), c(200, 15))
     metrics_hub <- .baseline_metrics(edges[1, ],
                                      c(TP53 = 100000, Y = 400))
@@ -54,7 +54,7 @@ test_that(".baseline_metrics() counts both directions of one pair as two edge ro
     expect_equal(metrics$normalized_evidence, 1)
 })
 
-test_that(".baseline_metrics() with a strength below the entity's edge evidence raises the strength to that evidence, so each term is at most 1", {
+test_that(".baseline_metrics() with neighborhood evidence below the entity's edge evidence raises it to that evidence, so each term is at most 1", {
     edges <- .baseline_edges("A", "B", 10)
     metrics <- .baseline_metrics(edges, c(B = 3))
     expect_equal(metrics$normalized_evidence, 1)
@@ -78,32 +78,33 @@ test_that(".drop_reverse_duplicate_edges() with undirected and directed edges dr
     expect_identical(.drop_reverse_duplicate_edges(plain), plain)
 })
 
-test_that("random_subnetwork_baseline() with an undirected statement returned in both directions counts it once in the observed, sampled, and strength edges", {
+test_that("random_subnetwork_baseline() counts a Complex returned in both directions once in the observed network, the simulated networks, and the neighborhood evidence", {
     entities <- .baseline_entities()
-    binding <- function(source, target) {
+    complex_edges <- function(source, target) {
         data.frame(source = c(source, target), target = c(target, source),
-                   directed = FALSE, statement_id = "9",
-                   evidence_count = 10L, stringsAsFactors = FALSE)
+                   interaction = "Complex", directed = FALSE,
+                   statement_id = "9", evidence_count = 10L,
+                   stringsAsFactors = FALSE)
     }
     local_mocked_bindings(
         get_network = function(backend, entities, query, ...) {
-            list(edges = binding("GENE4", "GENE5"))
+            list(edges = complex_edges("GENE4", "GENE5"))
         }
     )
     filters <- .baseline_filters(.baseline_network(
         .baseline_edges("GENE1", "GENE2", 1)))
-    expect_equal(nrow(.fetch_sample_edges(indra_backend(), entities, 4:6,
+    expect_equal(nrow(.fetch_simulated_edges(indra_backend(), entities, 4:6,
                                           filters)), 1)
-    expect_equal(.fetch_entity_strength(indra_backend(), entities, 4,
+    expect_equal(.fetch_neighborhood_evidence(indra_backend(), entities, 4,
                                         filters), 10)
-    network <- .baseline_network(binding("GENE1", "GENE2"))
+    network <- .baseline_network(complex_edges("GENE1", "GENE2"))
     baseline <- suppressMessages(random_subnetwork_baseline(
-        indra_backend(), entities, network, n_samples = 1))
+        indra_backend(), entities, network, n_simulations = 1))
     expect_equal(baseline$observed$n_edges, 1L)
     expect_equal(baseline$observed$total_evidence, 10)
 })
 
-test_that(".baseline_metrics() with a self-loop divides its evidence by the entity's strength once", {
+test_that(".baseline_metrics() does not double-count a self-loop: its term is e_uu / s_u", {
     metrics <- .baseline_metrics(.baseline_edges("A", "A", 2), c(A = 8))
     expect_equal(metrics$normalized_evidence, 2 / 8)
 })
@@ -116,35 +117,57 @@ test_that(".baseline_metrics() with no edges returns zeros, not NA or NaN", {
                  c(n_edges = 0, total_evidence = 0, normalized_evidence = 0))
 })
 
-test_that(".strength_by_node() with several PTM rows on one node returns the highest strength among them", {
-    expect_equal(.strength_by_node(c(3, 7, 2), c("P1", "P1", "P2")),
-                 c(P1 = 7, P2 = 2))
+test_that("random_subnetwork_baseline() with two PTM site rows of one protein fetches the protein's neighborhood evidence once", {
+    entities <- .baseline_entities(n = 5)
+    entities$entity_type[4:5] <- "ptm_site"
+    entities$parent_id <- NA_character_
+    entities$parent_id[4:5] <- "PROT4"
+    evidence_rows <- integer(0)
+    local_mocked_bindings(
+        .fetch_neighborhood_evidence = function(backend, entities, row,
+                                                filters) {
+            evidence_rows <<- c(evidence_rows, row)
+            1
+        },
+        .fetch_simulated_edges = function(backend, entities, rows, filters) {
+            node_ids <- .get_node_ids(entities)[rows]
+            .baseline_edges(node_ids[1], node_ids[2], 1)
+        }
+    )
+    network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
+    set.seed(5)
+    suppressMessages(random_subnetwork_baseline(indra_backend(), entities,
+                                                network, n_simulations = 30))
+    expect_length(evidence_rows, 4)
+    expect_equal(sum(evidence_rows %in% 4:5), 1)
 })
 
-test_that(".summarize_baseline() with sampled and observed metrics returns the mean, sd, z-score (NA without spread), and empirical p as (1 + count) / (1 + n_samples)", {
-    samples <- data.frame(n_edges = c(1, 2, 3), total_evidence = c(2, 2, 2),
-                          normalized_evidence = c(0.1, 0.2, 0.3))
+test_that(".summarize_baseline() with simulated and observed metrics returns the mean, sd, and empirical p as (1 + count) / (1 + n_simulations)", {
+    simulations <- data.frame(n_edges = c(1, 2, 3),
+                              total_evidence = c(2, 2, 2),
+                              normalized_evidence = c(0.1, 0.2, 0.3))
     observed <- data.frame(n_edges = 5, total_evidence = 2,
                            normalized_evidence = 0.2)
-    summary <- .summarize_baseline(samples, observed)
+    summary <- .summarize_baseline(simulations, observed)
     expect_equal(summary$metric, BASELINE_METRICS)
+    expect_named(summary, c("metric", "observed", "mean", "sd",
+                            "empirical_p"))
     expect_equal(summary$mean, c(2, 2, 0.2))
-    expect_equal(summary$z_score[1], 3)
-    expect_true(is.na(summary$z_score[2]))
+    expect_equal(summary$sd, c(1, 0, 0.1))
     expect_equal(summary$empirical_p, c(1 / 4, 4 / 4, 3 / 4))
 })
 
-test_that("random_subnetwork_baseline(n_samples = 20) draws 20 sets from every grounded row, selected or not, and fetches each entity's strength once", {
+test_that("random_subnetwork_baseline(n_simulations = 20) draws 20 sets from every grounded row, selected or not, and fetches each entity's neighborhood evidence once", {
     entities <- .baseline_entities()
-    strength_rows <- integer(0)
-    sample_rows <- list()
+    evidence_rows <- integer(0)
+    drawn_rows <- list()
     local_mocked_bindings(
-        .fetch_entity_strength = function(backend, entities, row, filters) {
-            strength_rows <<- c(strength_rows, row)
+        .fetch_neighborhood_evidence = function(backend, entities, row, filters) {
+            evidence_rows <<- c(evidence_rows, row)
             10
         },
-        .fetch_sample_edges = function(backend, entities, rows, filters) {
-            sample_rows[[length(sample_rows) + 1]] <<- rows
+        .fetch_simulated_edges = function(backend, entities, rows, filters) {
+            drawn_rows[[length(drawn_rows) + 1]] <<- rows
             node_ids <- entities$id[rows]
             .baseline_edges(node_ids[1], node_ids[2], 5)
         }
@@ -153,25 +176,25 @@ test_that("random_subnetwork_baseline(n_samples = 20) draws 20 sets from every g
     set.seed(1)
     baseline <- suppressMessages(
         random_subnetwork_baseline(indra_backend(), entities, network,
-                                   n_samples = 20))
-    expect_equal(nrow(baseline$samples), 20)
-    expect_equal(baseline$samples$sample, seq_len(20))
-    expect_true(all(lengths(sample_rows) == 3))
-    expect_true(all(vapply(sample_rows, anyDuplicated, integer(1)) == 0))
-    expect_true(any(unlist(sample_rows) > 3))
-    expect_equal(anyDuplicated(strength_rows), 0)
-    expect_setequal(strength_rows, union(1:3, unlist(sample_rows)))
-    expect_equal(baseline$samples$normalized_evidence, rep(0.5, 20))
+                                   n_simulations = 20))
+    expect_equal(nrow(baseline$simulations), 20)
+    expect_equal(baseline$simulations$simulation, seq_len(20))
+    expect_true(all(lengths(drawn_rows) == 3))
+    expect_true(all(vapply(drawn_rows, anyDuplicated, integer(1)) == 0))
+    expect_true(any(unlist(drawn_rows) > 3))
+    expect_equal(anyDuplicated(evidence_rows), 0)
+    expect_setequal(evidence_rows, union(1:3, unlist(drawn_rows)))
+    expect_equal(baseline$simulations$normalized_evidence, rep(0.5, 20))
     expect_equal(baseline$observed$entities, "GENE1;GENE2;GENE3")
     expect_equal(baseline$observed$normalized_evidence, 1)
     expect_equal(baseline$summary$observed, c(1, 10, 1))
 })
 
-test_that("random_subnetwork_baseline() returns identical samples after the same set.seed()", {
+test_that("random_subnetwork_baseline() returns identical simulations after the same set.seed()", {
     entities <- .baseline_entities()
     local_mocked_bindings(
-        .fetch_entity_strength = function(backend, entities, row, filters) 1,
-        .fetch_sample_edges = function(backend, entities, rows, filters) {
+        .fetch_neighborhood_evidence = function(backend, entities, row, filters) 1,
+        .fetch_simulated_edges = function(backend, entities, rows, filters) {
             .baseline_edges(character(0), character(0), integer(0))
         }
     )
@@ -179,7 +202,7 @@ test_that("random_subnetwork_baseline() returns identical samples after the same
     run <- function() {
         set.seed(42)
         suppressMessages(random_subnetwork_baseline(
-            indra_backend(), entities, network, n_samples = 5))$samples
+            indra_backend(), entities, network, n_simulations = 5))$simulations
     }
     expect_identical(run(), run())
 })
@@ -190,26 +213,28 @@ test_that("random_subnetwork_baseline() never draws rows without a grounding or 
     entities$entity_name[5] <- NA
     drawn <- integer(0)
     local_mocked_bindings(
-        .fetch_entity_strength = function(backend, entities, row, filters) 1,
-        .fetch_sample_edges = function(backend, entities, rows, filters) {
+        .fetch_neighborhood_evidence = function(backend, entities, row, filters) 1,
+        .fetch_simulated_edges = function(backend, entities, rows, filters) {
             drawn <<- c(drawn, rows)
             .baseline_edges(character(0), character(0), integer(0))
         }
     )
     network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
     suppressMessages(random_subnetwork_baseline(indra_backend(), entities,
-                                                network, n_samples = 10))
+                                                network, n_simulations = 10))
     expect_setequal(drawn, 1:3)
 })
 
-test_that("random_subnetwork_baseline() with filters in the network's provenance sends them with every request, and selects one row with measured_only = TRUE in each neighborhood request", {
-    entities <- .baseline_entities()
-    calls <- list()
+# Mocks get_network() and records each call's query, selected rows, and
+# filters
+.record_get_network_calls <- function(env = parent.frame()) {
+    calls <- new.env()
+    calls$list <- list()
     local_mocked_bindings(
         get_network = function(backend, entities, query, interaction_types,
                                min_evidence, min_confidence,
                                evidence_sources, ...) {
-            calls[[length(calls) + 1]] <<- list(
+            calls$list[[length(calls$list) + 1]] <- list(
                 query = query, selected = which(entities$included_in_query),
                 interaction_types = interaction_types,
                 min_evidence = min_evidence,
@@ -217,8 +242,14 @@ test_that("random_subnetwork_baseline() with filters in the network's provenance
                 evidence_sources = evidence_sources)
             list(edges = .baseline_edges(character(0), character(0),
                                          integer(0)))
-        }
+        },
+        .env = env
     )
+    calls
+}
+
+test_that("random_subnetwork_baseline() sends the filters in the network's provenance with every subnetwork and neighborhood request", {
+    calls <- .record_get_network_calls()
     network <- .baseline_network(
         .baseline_edges("GENE1", "GENE2", 1),
         parameters = list(interaction_types = c("Activation", "Inhibition"),
@@ -226,22 +257,32 @@ test_that("random_subnetwork_baseline() with filters in the network's provenance
                           evidence_sources = "reach",
                           include_entities = NULL))
     set.seed(3)
-    suppressMessages(random_subnetwork_baseline(indra_backend(), entities,
-                                                network, n_samples = 2))
-    for (call in calls) {
+    suppressMessages(random_subnetwork_baseline(
+        indra_backend(), .baseline_entities(), network, n_simulations = 2))
+    expect_gt(length(calls$list), 2)
+    for (call in calls$list) {
         expect_equal(call$interaction_types, c("Activation", "Inhibition"))
         expect_equal(call$min_evidence, 3)
         expect_equal(call$min_confidence, 0.5)
         expect_equal(call$evidence_sources, "reach")
     }
-    is_neighborhood <- vapply(calls, function(call) {
+})
+
+test_that("random_subnetwork_baseline() gets each entity's neighborhood evidence from neighborhood_query(measured_only = TRUE) with that entity as the only starting point", {
+    calls <- .record_get_network_calls()
+    network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
+    set.seed(3)
+    suppressMessages(random_subnetwork_baseline(
+        indra_backend(), .baseline_entities(), network, n_simulations = 2))
+    is_neighborhood <- vapply(calls$list, function(call) {
         is(call$query, "NeighborhoodQuery")
     }, logical(1))
-    for (call in calls[is_neighborhood]) {
+    expect_true(any(is_neighborhood))
+    for (call in calls$list[is_neighborhood]) {
         expect_length(call$selected, 1)
         expect_true(call$query@measured_only)
     }
-    subnetwork_calls <- calls[!is_neighborhood]
+    subnetwork_calls <- calls$list[!is_neighborhood]
     expect_length(subnetwork_calls, 2)
     for (call in subnetwork_calls) {
         expect_s4_class(call$query, "SubnetworkQuery")
@@ -249,7 +290,32 @@ test_that("random_subnetwork_baseline() with filters in the network's provenance
     }
 })
 
-test_that(".fetch_entity_strength() for one entity row sums the evidence of the neighborhood edges that touch it", {
+test_that("random_subnetwork_baseline() raises neighborhood evidence that measured_only = TRUE leaves below the subnetwork edge's evidence, for a Complex with a member outside the input", {
+    entities <- .baseline_entities()
+    complex <- .complex_statement("9", list(.hgnc_agent("GENE1", "1"),
+                                            .hgnc_agent("GENE2", "2"),
+                                            .hgnc_agent("OUTSIDE", "999")))
+    .mock_get_statements(list(
+        GENE1 = list(statements = list(complex),
+                     source_counts = list("9" = list(biogrid = 10L))),
+        GENE2 = list(statements = list(complex),
+                     source_counts = list("9" = list(biogrid = 10L)))))
+    local_mocked_bindings(
+        .fetch_simulated_edges = function(backend, entities, rows, filters) {
+            .baseline_edges(character(0), character(0), integer(0))
+        }
+    )
+    filters <- .baseline_filters(.baseline_network(
+        .baseline_edges("GENE1", "GENE2", 1)))
+    expect_equal(.fetch_neighborhood_evidence(indra_backend(), entities, 1,
+                                              filters), 0)
+    network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 10))
+    baseline <- suppressMessages(random_subnetwork_baseline(
+        indra_backend(), entities, network, n_simulations = 1))
+    expect_equal(baseline$observed$normalized_evidence, 1)
+})
+
+test_that(".fetch_neighborhood_evidence() for one entity row sums the evidence of the neighborhood edges that touch it", {
     entities <- .baseline_entities()
     local_mocked_bindings(
         get_network = function(backend, entities, query, ...) {
@@ -260,12 +326,12 @@ test_that(".fetch_entity_strength() for one entity row sums the evidence of the 
     )
     filters <- .baseline_filters(.baseline_network(
         .baseline_edges("GENE1", "GENE2", 1)))
-    expect_equal(.fetch_entity_strength(indra_backend(), entities, 2,
+    expect_equal(.fetch_neighborhood_evidence(indra_backend(), entities, 2,
                                         filters),
                  7)
 })
 
-test_that("random_subnetwork_baseline() returns zero metrics for a set or entity whose get_network() call finds no edges", {
+test_that("random_subnetwork_baseline() returns n_edges, total_evidence, and normalized_evidence of 0 for a simulated network with no edges, and neighborhood evidence of 0 for an entity with none", {
     entities <- .baseline_entities()
     local_mocked_bindings(
         .call_indra_cogex_subnetwork_relations = function(...) list(),
@@ -276,14 +342,14 @@ test_that("random_subnetwork_baseline() returns zero metrics for a set or entity
     )
     filters <- .baseline_filters(.baseline_network(
         .baseline_edges("GENE1", "GENE2", 1)))
-    expect_equal(nrow(.fetch_sample_edges(indra_backend(), entities, 4:6,
+    expect_equal(nrow(.fetch_simulated_edges(indra_backend(), entities, 4:6,
                                           filters)), 0)
-    expect_equal(.fetch_entity_strength(indra_backend(), entities, 4,
+    expect_equal(.fetch_neighborhood_evidence(indra_backend(), entities, 4,
                                         filters), 0)
     network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
     baseline <- suppressMessages(random_subnetwork_baseline(
-        indra_backend(), entities, network, n_samples = 3))
-    expect_equal(baseline$samples$normalized_evidence, c(0, 0, 0))
+        indra_backend(), entities, network, n_simulations = 3))
+    expect_equal(baseline$simulations$normalized_evidence, c(0, 0, 0))
     expect_equal(baseline$observed$normalized_evidence, 1)
 })
 
@@ -294,7 +360,7 @@ test_that("random_subnetwork_baseline() errors when get_network() fails for a re
     )
     network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
     expect_error(suppressMessages(random_subnetwork_baseline(
-        indra_backend(), entities, network, n_samples = 1)),
+        indra_backend(), entities, network, n_simulations = 1)),
         "HTTP 504")
 })
 
@@ -326,13 +392,13 @@ test_that("random_subnetwork_baseline() errors when network is not one subnetwor
         "include_entities")
 })
 
-test_that("random_subnetwork_baseline() errors when n_samples is not a whole number of at least 1", {
+test_that("random_subnetwork_baseline() errors when n_simulations is not a whole number of at least 1", {
     network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
     for (bad in list(0, 2.5, NA_real_, "10", c(1, 2))) {
         expect_error(random_subnetwork_baseline(
             indra_backend(), .baseline_entities(), network,
-            n_samples = bad),
-            "n_samples must be a whole number")
+            n_simulations = bad),
+            "n_simulations must be a whole number")
     }
 })
 
