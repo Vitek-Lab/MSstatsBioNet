@@ -73,6 +73,8 @@
   : Preview network in browser
 - [`print(`*`<topicHierarchy>`*`)`](https://vitek-lab.github.io/MSstatsBioNet/reference/print.topicHierarchy.md)
   : Print a topic hierarchy as an indented tree
+- [`random_subnetwork_baseline()`](https://vitek-lab.github.io/MSstatsBioNet/reference/random_subnetwork_baseline.md)
+  : Compare a subnetwork with random sets of entities of the same size
 - [`renderCytoscapeNetwork()`](https://vitek-lab.github.io/MSstatsBioNet/reference/renderCytoscapeNetwork.md)
   : Render a Cytoscape network in a Shiny application. This function is
   used to render a Cytoscape network visualization within a Shiny

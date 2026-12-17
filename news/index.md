@@ -140,6 +140,19 @@
   - The S4 class `NeighborhoodQuery` is exported.
 
 - New function
+  `random_subnetwork_baseline(backend, entities, network, n_simulations = 100)`
+  compares a subnetwork with random sets of the same size (N, the number
+  of selected rows, from 2 to 15). It draws N rows uniformly from every
+  grounded row of `entities`, gets each set’s subnetwork (a simulated
+  network) with the filters `network` was retrieved with, and returns
+  per-simulation metrics, the observed values, and a summary (mean, SD,
+  empirical p-value). The metrics are the number of edge rows, the total
+  `evidence_count`, and a normalized evidence: the sum of
+  `e_uv / sqrt(s_u * s_v)` over edges, where `s_u` is entity u’s
+  neighborhood evidence, its total evidence to the rows of `entities`,
+  so that well-studied entities such as TP53 don’t dominate.
+
+- New function
   [`validate_network()`](https://vitek-lab.github.io/MSstatsBioNet/reference/validate_network.md)
   checks a `list(nodes, edges)` network against the edge and node
   contract (v1.0): required columns and types, the statement-type and
