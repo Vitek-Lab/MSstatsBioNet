@@ -56,7 +56,10 @@ constructor such as <code><a href="subnetwork_query.html">subnetwork_query()</a>
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>NeighborhoodQuery</code> has the slot <code>measured_only</code>:</p>
+    <p><code>NeighborhoodQuery</code> and <code>LiteratureExpandedSubnetworkQuery</code>
+have the slot <code>measured_only</code>;
+<code>LiteratureExpandedSubnetworkQuery</code> also has
+<code>max_statements_per_pmid</code>:</p>
     </div>
     <div class="section level2">
     <h2 id="slots">Slots<a class="anchor" aria-label="anchor" href="#slots"></a></h2>
@@ -66,6 +69,11 @@ constructor such as <code><a href="subnetwork_query.html">subnetwork_query()</a>
 <dd><p><code>TRUE</code> returns only measured nodes, by keeping
 only the statements whose entities are all rows of the entity table;
 <code>FALSE</code> adds the others as latent nodes</p></dd>
+
+
+<dt><code>max_statements_per_pmid</code></dt>
+<dd><p>papers with more statements than this are
+left out of the expansion; <code>Inf</code> for no limit</p></dd>
 
 
 </dl></div>

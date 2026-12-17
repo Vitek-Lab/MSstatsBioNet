@@ -66,7 +66,8 @@ only a residue or only a position has that as its `site` (e.g. `"S"` or
 ## See also
 
 [`network_queries`](https://vitek-lab.github.io/MSstatsBioNet/reference/network_queries.md)
-for the other questions
+for the other questions,
+[`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)
 
 ## Examples
 

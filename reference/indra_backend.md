@@ -57,5 +57,6 @@ the LICENSE file for details.
 ``` r
 indra <- indra_backend()
 backend_capabilities(indra)$query_types
-#> [1] "subnetwork"   "neighborhood"
+#> [1] "subnetwork"                     "neighborhood"                  
+#> [3] "literature_expanded_subnetwork"
 ```

@@ -139,6 +139,29 @@
     network holds their neighbors in the data.
   - The S4 class `NeighborhoodQuery` is exported.
 
+- New INDRA query
+  [`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)
+  recovers entities that were studied with the hits. It gets the
+  subnetwork of the selected entities, then the statements of the papers
+  (PubMed IDs) behind its edges, one CoGEx request per paper, and adds
+  them. It is meant for small lists for now:
+  [`get_network()`](https://vitek-lab.github.io/MSstatsBioNet/reference/get_network.md)
+  stops, before any request, when more than 15 rows have
+  `included_in_query = TRUE`.
+
+  - Edges have `query_type = "literature_expanded_subnetwork"`, and the
+    new logical edge column `literature_expansion` says which edges were
+    added by the papers.
+  - `max_statements_per_pmid` (default `NULL`, no limit) leaves out
+    papers with more statements than the limit, such as high-throughput
+    screens. The count is taken before `measured_only` drops statements
+    outside the input, and subnetwork edges are kept whatever their
+    papers.
+  - `measured_only` works as in
+    [`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md).
+    A recovered row gets `node_role = "literature_neighbor"`.
+  - The S4 class `LiteratureExpandedSubnetworkQuery` is exported.
+
 - New function
   `random_subnetwork_baseline(backend, entities, network, n_simulations = 100)`
   compares a subnetwork with random sets of the same size (N, the number

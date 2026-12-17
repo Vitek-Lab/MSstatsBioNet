@@ -68,10 +68,17 @@ query, without <code>_query</code>.</p>
   than <code>include_entities</code></td><td><code>"subnetwork"</code></td></tr><tr><td><code><a href="neighborhood_query.html">neighborhood_query()</a></code></td><td>Which entities are directly
   linked to each selected entity?</td><td>entities of the input that were
   not selected (<code>node_role = "neighbor"</code>), and
-  <code>include_entities</code></td><td><code>"neighborhood"</code></td></tr></table><p><code><a href="neighborhood_query.html">neighborhood_query()</a></code> recovers entities that were measured but
-missed the cutoffs, such as a complex member whose change was not
-significant. By default it adds no entity outside the input
-(<code>measured_only = TRUE</code>).</p>
+  <code>include_entities</code></td><td><code>"neighborhood"</code></td></tr><tr><td><code><a href="literature_expanded_subnetwork_query.html">literature_expanded_subnetwork_query()</a></code></td><td>How are my
+  selected entities connected, and what else do the papers behind those
+  connections link?</td><td>entities of the input that were not selected
+  (<code>node_role = "literature_neighbor"</code>)</td><td><code>"literature_expanded_subnetwork"</code></td></tr></table><p><code><a href="neighborhood_query.html">neighborhood_query()</a></code> and
+<code><a href="literature_expanded_subnetwork_query.html">literature_expanded_subnetwork_query()</a></code> both recover entities that
+were measured but missed the cutoffs, such as a complex member whose
+change was not significant. By default they add no entity outside the
+input (<code>measured_only = TRUE</code>).
+<code><a href="literature_expanded_subnetwork_query.html">literature_expanded_subnetwork_query()</a></code> is meant for small lists:
+for now it stops when more than 15 rows of the entity table are
+selected.</p>
 <p>More queries (shared regulators, regulator enrichment, paths, and
 others) are planned. <code>backend_capabilities(backend)$query_types</code> lists the
 ones a backend supports.</p>
@@ -108,8 +115,10 @@ ones a backend supports.</p>
 
   <dt>neighbor</dt>
 <dd><p>A node of the input that was not selected, but that
-    <code><a href="neighborhood_query.html">neighborhood_query()</a></code> found linked to the selected entities
-    (<code>node_role = "neighbor"</code>). It has <code>measured = TRUE</code>,
+    <code><a href="neighborhood_query.html">neighborhood_query()</a></code> (<code>"neighbor"</code>) or
+    <code><a href="literature_expanded_subnetwork_query.html">literature_expanded_subnetwork_query()</a></code>
+    (<code>"literature_neighbor"</code>) found linked to the selected
+    entities. It has <code>measured = TRUE</code>,
     <code>included_in_query = FALSE</code>, and its own statistics.</p></dd>
 
 

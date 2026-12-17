@@ -11,7 +11,9 @@ for the questions each query answers.
 
 ## Details
 
-`NeighborhoodQuery` has the slot `measured_only`:
+`NeighborhoodQuery` and `LiteratureExpandedSubnetworkQuery` have the
+slot `measured_only`; `LiteratureExpandedSubnetworkQuery` also has
+`max_statements_per_pmid`:
 
 ## Slots
 
@@ -20,6 +22,11 @@ for the questions each query answers.
   `TRUE` returns only measured nodes, by keeping only the statements
   whose entities are all rows of the entity table; `FALSE` adds the
   others as latent nodes
+
+- `max_statements_per_pmid`:
+
+  papers with more statements than this are left out of the expansion;
+  `Inf` for no limit
 
 ## See also
 

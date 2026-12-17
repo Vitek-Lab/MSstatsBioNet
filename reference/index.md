@@ -8,6 +8,7 @@
 - [`NetworkQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
   [`SubnetworkQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
   [`NeighborhoodQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
+  [`LiteratureExpandedSubnetworkQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
   : Network query classes
 - [`add_entity_values()`](https://vitek-lab.github.io/MSstatsBioNet/reference/add_entity_values.md)
   : Copy the values of an entity table onto a network's nodes
@@ -59,6 +60,9 @@
 - [`INDRA_DATABASE_SOURCES`](https://vitek-lab.github.io/MSstatsBioNet/reference/indra_evidence_sources.md)
   [`INDRA_TEXT_MINED_SOURCES`](https://vitek-lab.github.io/MSstatsBioNet/reference/indra_evidence_sources.md)
   : Evidence sources of INDRA
+- [`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)
+  : How are my selected entities connected, and what else do the papers
+  behind those connections link?
 - [`load_network()`](https://vitek-lab.github.io/MSstatsBioNet/reference/load_network.md)
   : Load a network saved with save_network()
 - [`merge_networks()`](https://vitek-lab.github.io/MSstatsBioNet/reference/merge_networks.md)

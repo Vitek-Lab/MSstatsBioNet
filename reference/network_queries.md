@@ -15,11 +15,17 @@ the network. The `query_type` column of `edges` names the query, without
 | **Constructor** | **Question** | **Nodes added** | **`query_type`** |
 | [`subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/subnetwork_query.md) | How are my selected entities connected to each other, with no other nodes added? | none, other than `include_entities` | `"subnetwork"` |
 | [`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md) | Which entities are directly linked to each selected entity? | entities of the input that were not selected (`node_role = "neighbor"`), and `include_entities` | `"neighborhood"` |
+| [`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md) | How are my selected entities connected, and what else do the papers behind those connections link? | entities of the input that were not selected (`node_role = "literature_neighbor"`) | `"literature_expanded_subnetwork"` |
 
 [`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md)
-recovers entities that were measured but missed the cutoffs, such as a
-complex member whose change was not significant. By default it adds no
-entity outside the input (`measured_only = TRUE`).
+and
+[`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)
+both recover entities that were measured but missed the cutoffs, such as
+a complex member whose change was not significant. By default they add
+no entity outside the input (`measured_only = TRUE`).
+[`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)
+is meant for small lists: for now it stops when more than 15 rows of the
+entity table are selected.
 
 More queries (shared regulators, regulator enrichment, paths, and
 others) are planned. `backend_capabilities(backend)$query_types` lists
@@ -62,7 +68,9 @@ the ones a backend supports.
 
   A node of the input that was not selected, but that
   [`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md)
-  found linked to the selected entities (`node_role = "neighbor"`). It
+  (`"neighbor"`) or
+  [`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)
+  (`"literature_neighbor"`) found linked to the selected entities. It
   has `measured = TRUE`, `included_in_query = FALSE`, and its own
   statistics.
 

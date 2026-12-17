@@ -69,7 +69,8 @@ named list:
 ``` r
 backend_capabilities(indra_backend())
 #> $query_types
-#> [1] "subnetwork"   "neighborhood"
+#> [1] "subnetwork"                     "neighborhood"                  
+#> [3] "literature_expanded_subnetwork"
 #> 
 #> $id_conversions
 #> $id_conversions$protein
@@ -122,7 +123,9 @@ backend_capabilities(indra_backend())
 #> 
 #> 
 #> $max_nodes
-#>   subnetwork neighborhood 
-#>          399          Inf 
+#>                     subnetwork                   neighborhood 
+#>                            399                            Inf 
+#> literature_expanded_subnetwork 
+#>                             15 
 #> 
 ```
