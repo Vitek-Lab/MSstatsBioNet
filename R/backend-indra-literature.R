@@ -171,8 +171,9 @@ setMethod("get_network",
 #' paper's statements are filtered to the entity table as they arrive (with
 #' \code{measured_only}), and a paper whose request fails is skipped
 #' with a warning. A paper with more distinct statements than
-#' \code{max_statements_per_pmid} (counted before the entity filter) is
-#' left out, with a message.
+#' \code{max_statements_per_pmid} is left out, with a message. The count
+#' includes statements that the entity filter (\code{measured_only}) would
+#' drop.
 #' @param pmids PubMed IDs
 #' @param cogex_url base URL of INDRA CoGEx
 #' @param grounding_lookup from \code{.build_grounding_lookup()}
@@ -237,7 +238,8 @@ setMethod("get_network",
 #'
 #' get_stmts_for_pmids gives only the evidence from the papers asked for,
 #' so the totals come from get_stmts_meta_for_stmt_hashes. A failed request
-#' warns, and its statements fall back on their inline evidence.
+#' warns, and its statements fall back on the evidence from the papers
+#' fetched (the evidence entries in each statement's JSON).
 #' @param statement_ids statement hashes
 #' @param cogex_url base URL of INDRA CoGEx
 #' @return named list: hash -> list of \code{evidence_count},

@@ -147,7 +147,7 @@ test_that("get_network() with literature_expanded_subnetwork_query(measured_only
     expect_false(any(network$edges$literature_expansion))
 })
 
-test_that("get_network() with literature_expanded_subnetwork_query(measured_only = FALSE) keeps entities outside the input as latent literature neighbors, counting inline evidence without metadata", {
+test_that("get_network() with literature_expanded_subnetwork_query(measured_only = FALSE) keeps entities outside the input as latent literature neighbors", {
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("1")),
         stmts_for_pmids = list("1" = list(
@@ -159,7 +159,21 @@ test_that("get_network() with literature_expanded_subnetwork_query(measured_only
     latent <- network$nodes[network$nodes$id == "cell cycle", ]
     expect_false(latent$measured)
     expect_equal(latent$node_role, "literature_neighbor")
-    added <- network$edges[network$edges$literature_expansion, ]
+    expect_true("300" %in% network$edges$statement_id[
+        network$edges$literature_expansion])
+})
+
+test_that("get_network() with literature_expanded_subnetwork_query() counts the evidence from the fetched papers when CoGEx has no metadata for an added statement", {
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("1")),
+        stmts_for_pmids = list("1" = list(
+            .complex_statement("200", list(.rpa_agents$RPA3,
+                                           .rpa_agents$RPA2)))),
+        stmts_meta = list())
+    network <- suppressMessages(get_network(
+        indra_backend(), .rpa_entities(),
+        literature_expanded_subnetwork_query()))
+    added <- network$edges[network$edges$statement_id == "200", ]
     expect_equal(added$evidence_count, 1L)
 })
 
@@ -178,7 +192,7 @@ test_that("get_network() with literature_expanded_subnetwork_query() warns and s
     expect_true("200" %in% network$edges$statement_id)
 })
 
-test_that("get_network() with literature_expanded_subnetwork_query() warns and counts inline evidence when the metadata request fails", {
+test_that("get_network() with literature_expanded_subnetwork_query() warns and counts the evidence from the fetched papers when the metadata request fails", {
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("1")),
         stmts_for_pmids = list("1" = list(
@@ -209,7 +223,7 @@ test_that("get_network() with literature_expanded_subnetwork_query() warns and c
       others)
 }
 
-test_that("get_network() with literature_expanded_subnetwork_query(max_statements_per_pmid = 20) leaves out papers with more than 20 statements, counted before measured_only", {
+test_that("get_network() with literature_expanded_subnetwork_query(max_statements_per_pmid = 20) leaves out papers with more than 20 statements, counting statements that measured_only would drop", {
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("small", "large")),
         stmts_for_pmids = list(
@@ -299,7 +313,7 @@ test_that("get_network() with literature_expanded_subnetwork_query() prints a me
               "do the papers behind those connections link\\?")))
 })
 
-test_that("get_network() with literature_expanded_subnetwork_query() records the query type, measured_only, and PubMed ID counts in the provenance", {
+test_that("get_network() with literature_expanded_subnetwork_query() records the query type, measured_only, max_statements_per_pmid, and PubMed ID counts in the provenance", {
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("9461578", "111")),
         stmts_for_pmids = list("9461578" = list(), "111" = list()))
@@ -312,6 +326,8 @@ test_that("get_network() with literature_expanded_subnetwork_query() records the
                  .query_type_retrieval_time())
     parameters <- jsonlite::fromJSON(network$provenance$parameters)
     expect_true(parameters$measured_only)
+    expect_true("max_statements_per_pmid" %in% names(parameters))
+    expect_null(parameters$max_statements_per_pmid)
     expect_equal(parameters$pmid_count, 2)
     expect_equal(parameters$skipped_pmid_count, 0)
 })

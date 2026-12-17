@@ -54,8 +54,9 @@ A message gives the number of papers and of added edges.
 \code{max_statements_per_pmid} leaves out papers with many statements,
 such as high-throughput screens, whose statements are seldom about the
 hits in particular. A paper is left out when CoGEx has more statements
-from it than the limit, counted before \code{measured_only} drops
-those outside the input. It is still fetched (the count comes with its
+from it than the limit. The count includes statements that
+\code{measured_only} would drop for being outside the input. The paper
+is still fetched (the count comes with its
 statements), and a message lists the papers left out. Edges of the
 subnetwork itself are kept, whatever their papers. A limit can also lose
 entities that only high-throughput papers link to the hits: for the
