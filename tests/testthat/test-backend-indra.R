@@ -483,10 +483,10 @@ test_that("the subnetwork query accepts max_nodes groundings and no more", {
     .groundings <- function(n) {
         data.frame(namespace = "HGNC", entity_id = as.character(seq_len(n)))
     }
-    expect_silent(MSstatsBioNet:::.validateIndraSubnetworkInput(
+    expect_silent(MSstatsBioNet:::.validate_indra_network_input(
         .groundings(max_nodes), evidence_sources = NULL,
         include_entities = NULL))
-    expect_error(MSstatsBioNet:::.validateIndraSubnetworkInput(
+    expect_error(MSstatsBioNet:::.validate_indra_network_input(
         .groundings(max_nodes + 1), evidence_sources = NULL,
         include_entities = NULL), "less than 400 proteins")
 })

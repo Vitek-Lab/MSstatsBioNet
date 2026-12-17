@@ -18,7 +18,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
         in_input <- added$id %in% .get_entity_grounding_keys(entities)
         outside <- added[!in_input, , drop = FALSE]
         groundings <- .get_groundings_to_query(entities)
-        .validateIndraSubnetworkInput(
+        .validate_indra_network_input(
             .combine_query_groundings(groundings, outside),
             evidence_sources, NULL,
             max_nodes = INDRA_MAX_NODES[["neighborhood"]])
@@ -30,7 +30,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
         message(.describe_neighborhood_question(entities, groundings,
                                                 outside$id,
                                                 query@measured_only))
-        grounding_lookup <- .allow_outside_groundings(
+        grounding_lookup <- .add_outside_groundings_to_lookup(
             .build_grounding_lookup(entities), outside$id)
         response <- .fetch_neighborhood_statements(agents, backend@cogex_url)
         retrieved_at <- .get_current_time()
@@ -42,7 +42,7 @@ setMethod("get_network", signature("IndraBackend", "NeighborhoodQuery"),
                 .get_statement_hashes(statements),
                 names(response$source_counts))]),
             partial_site = TRUE)
-        network <- .build_statement_network(
+        network <- .build_indra_network(
             relations, grounding_lookup, "neighborhood", "neighbor",
             interaction_types, min_evidence, min_confidence,
             evidence_sources, include_entities = outside$id,
@@ -261,7 +261,7 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
 #' @return \code{grounding_lookup}
 #' @keywords internal
 #' @noRd
-.allow_outside_groundings <- function(grounding_lookup, outside_keys) {
+.add_outside_groundings_to_lookup <- function(grounding_lookup, outside_keys) {
     new_keys <- setdiff(outside_keys, names(grounding_lookup$rows_by_grounding))
     grounding_lookup$rows_by_grounding[new_keys] <-
         rep(list(integer(0)), length(new_keys))

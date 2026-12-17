@@ -62,8 +62,8 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
              min_evidence = 1, min_confidence = NULL,
              evidence_sources = NULL, include_entities = NULL, ...) {
         groundings <- .get_groundings_to_query(entities)
-        .validateIndraSubnetworkInput(groundings, evidence_sources,
-                                      include_entities)
+        .validate_indra_network_input(groundings, evidence_sources,
+                                       include_entities)
         .check_min_confidence(min_confidence)
         message(.describe_subnetwork_question(entities, groundings,
                                               include_entities))
@@ -71,15 +71,10 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
             groundings$namespace, groundings$entity_id, include_entities,
             backend@cogex_url)
         retrieved_at <- .get_current_time()
-        statements <- .filterIndraResponse(statements, interaction_types,
-                                           min_evidence, evidence_sources)
-        grounding_lookup <- .build_grounding_lookup(entities)
-        edges <- .constructEdgesDataFrame(statements, grounding_lookup)
-        edges <- .filter_by_min_confidence(edges, min_confidence)
-        edges <- .filterEdgesDataFrame(edges)
-        nodes <- .build_network_nodes(
-            grounding_lookup, edges,
-            .list_latent_backend_nodes(statements, grounding_lookup))
+        network <- .build_indra_network(
+            statements, .build_grounding_lookup(entities), "subnetwork",
+            NULL, interaction_types, min_evidence, min_confidence,
+            evidence_sources)
         provenance <- .build_provenance(
             backend_database = "INDRA", query_type = "subnetwork",
             backend_url = backend@cogex_url,
@@ -92,7 +87,7 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
                               evidence_sources = evidence_sources,
                               include_entities = include_entities),
             retrieved_at = retrieved_at)
-        network <- list(nodes = nodes, edges = edges, provenance = provenance)
+        network$provenance <- provenance
         validate_network(network)
         network
     })
@@ -330,7 +325,7 @@ ENTITY_TYPE_NAMES <- list(
     build_grounding_table(queried_rows[!ungrounded, , drop = FALSE])
 }
 
-#' Validate the input of the INDRA subnetwork query
+#' Validate the input of an INDRA network query
 #' @param groundings grounding table of the rows to query, from
 #' \code{.get_groundings_to_query()}
 #' @param evidence_sources evidence sources filter
@@ -340,7 +335,7 @@ ENTITY_TYPE_NAMES <- list(
 #' query's by default
 #' @keywords internal
 #' @noRd
-.validateIndraSubnetworkInput <- function(
+.validate_indra_network_input <- function(
         groundings, evidence_sources, include_entities,
         max_nodes = INDRA_MAX_NODES[["subnetwork"]]) {
     unique_groundings <- unique(paste(groundings$namespace,
@@ -553,6 +548,44 @@ NODE_COLUMN_ORDER <- c("id", "entity_type", "entity_name", "namespace",
                        "entity_id", "measured", "included_in_query",
                        "node_role", "site", "has_measured_sites", "logFC",
                        "adj.pvalue")
+
+#' Build a network from Relation-like records
+#'
+#' The filters and builders every INDRA query shares: interaction types,
+#' evidence count, evidence sources, confidence, then edges and nodes.
+#' Stops when no edges remain.
+#' @param relations from \code{.call_indra_cogex_subnetwork_relations()}
+#' or \code{.convert_statements_to_relations()}
+#' @param grounding_lookup from \code{.build_grounding_lookup()}
+#' @param query_type the edges' \code{query_type}
+#' @param neighbor_role the \code{node_role} of unselected rows;
+#' \code{NULL} keeps the subnetwork roles
+#' @param interaction_types,min_evidence,min_confidence,evidence_sources the
+#' \code{get_network()} filters
+#' @param include_entities groundings added to the query, whose latent
+#' nodes are \code{"user_added"} rather than \code{neighbor_role}
+#' @param collapse \code{FALSE} keeps one edge per statement, see
+#' \code{.collapseDuplicateEdgesIntoEdgeToMetadataMapping()}
+#' @return list of \code{nodes} and \code{edges}
+#' @keywords internal
+#' @noRd
+.build_indra_network <- function(relations, grounding_lookup, query_type,
+                                 neighbor_role, interaction_types,
+                                 min_evidence, min_confidence,
+                                 evidence_sources, include_entities = NULL,
+                                 collapse = TRUE) {
+    relations <- .filterIndraResponse(relations, interaction_types,
+                                      min_evidence, evidence_sources)
+    edges <- .constructEdgesDataFrame(relations, grounding_lookup, query_type,
+                                      collapse = collapse)
+    edges <- .filterEdgesDataFrame(
+        .filter_by_min_confidence(edges, min_confidence))
+    nodes <- .build_network_nodes(
+        grounding_lookup, edges,
+        .list_latent_backend_nodes(relations, grounding_lookup),
+        neighbor_role = neighbor_role, include_entities = include_entities)
+    list(nodes = nodes, edges = edges)
+}
 
 #' Build the nodes of a subnetwork from the entity table
 #'
