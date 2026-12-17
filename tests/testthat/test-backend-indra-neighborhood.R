@@ -74,7 +74,7 @@ test_that("get_network() with neighborhood_query() drops statements that match a
     expect_false("RPA3" %in% network$nodes$id)
 })
 
-test_that("get_network() with neighborhood_query() errors before any request when a selected entity has no INDRA name", {
+test_that("get_network() with neighborhood_query() errors before any request when a selected entity has no entity name", {
     entities <- .rpa_entities()
     entities$entity_name[entities$id == "RPA1"] <- NA
     .mock_get_statements(list())
@@ -184,7 +184,7 @@ test_that("get_network() with neighborhood_query(), include_entities, and no sel
         "directly linked to each of 1 added entity\\?")
 })
 
-test_that("get_network() with neighborhood_query() and include_entities selects the input row that has the added grounding", {
+test_that("get_network() with neighborhood_query() and include_entities marks the unselected input row with that grounding as user_added", {
     asked <- .mock_hgnc_names(list())
     responses <- list(RPA3 = list(
         statements = list(.complex_statement(
@@ -205,7 +205,7 @@ test_that("get_network() with neighborhood_query() and include_entities selects 
                  "neighbor")
 })
 
-test_that("get_network() with neighborhood_query(measured_only = FALSE) and include_entities keeps the added protein's neighbors outside the input", {
+test_that("get_network() with neighborhood_query(measured_only = FALSE) and include_entities keeps the added protein's neighbors that are outside the input", {
     .mock_hgnc_names(list("882" = "ATR"))
     .mock_get_statements(.atr_responses())
     network <- suppressMessages(get_network(
@@ -230,7 +230,7 @@ test_that("get_network() with neighborhood_query() errors before any request whe
     entities <- .deselect_all(.rpa_entities())
     expect_error(get_network(indra_backend(), entities, neighborhood_query(),
                              include_entities = "CHEBI:15422"),
-                 "in the namespace HGNC for now.*CHEBI:15422")
+                 "in the namespace HGNC only for now.*Support for other namespaces is planned.*CHEBI:15422")
     expect_error(get_network(indra_backend(), entities, neighborhood_query(),
                              include_entities = "HGNC882"),
                  "Invalid identifier format: HGNC882")
@@ -239,7 +239,7 @@ test_that("get_network() with neighborhood_query() errors before any request whe
                  "must be a character vector")
 })
 
-test_that("get_network() with neighborhood_query() errors when INDRA has no name for an include_entities identifier", {
+test_that("get_network() with neighborhood_query() errors when an include_entities identifier has no entity name", {
     .mock_hgnc_names(list())
     local_mocked_bindings(
         .call_indra_cogex_get_statements = function(...) {

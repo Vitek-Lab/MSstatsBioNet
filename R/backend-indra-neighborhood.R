@@ -152,7 +152,9 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
     if (any(unsupported)) {
         stop("neighborhood_query() takes include_entities in the namespace ",
              paste(NEIGHBORHOOD_INCLUDE_NAMESPACES, collapse = ", "),
-             " for now, since INDRA is queried by name. Got: ",
+             " only for now: INDRA is queried by entity name, and only ",
+             "HGNC identifiers can be converted to names. Support for ",
+             "other namespaces is planned. Got: ",
              .list_values_for_message(added$id[unsupported]), ".",
              call. = FALSE)
     }
