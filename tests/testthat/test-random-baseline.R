@@ -29,7 +29,7 @@
     select_entities(entities, pvalue_cutoff = 0.05)
 }
 
-test_that("baseline metrics sum e_uv / sqrt(s_u * s_v) over edge rows as the normalized evidence", {
+test_that(".baseline_metrics() with entity strengths returns the edge row count, the total evidence, and the sum of e_uv / sqrt(s_u * s_v) over edge rows as the normalized evidence", {
     edges <- .baseline_edges(c("A", "A", "B"), c("B", "C", "C"), c(4, 1, 1))
     metrics <- .baseline_metrics(edges, c(A = 5, B = 5, C = 2))
     expect_equal(metrics$n_edges, 3L)
@@ -37,7 +37,7 @@ test_that("baseline metrics sum e_uv / sqrt(s_u * s_v) over edge rows as the nor
     expect_equal(metrics$normalized_evidence, 4 / 5 + 2 * 1 / sqrt(10))
 })
 
-test_that("baseline metrics score an edge of a high-strength entity near 0 and an edge holding most of both strengths near 1", {
+test_that(".baseline_metrics() with a high-strength entity scores its edge near 0, and an edge holding most of both entities' strengths near 1", {
     edges <- .baseline_edges(c("TP53", "X"), c("Y", "Z"), c(200, 15))
     metrics_hub <- .baseline_metrics(edges[1, ],
                                      c(TP53 = 100000, Y = 400))
@@ -46,7 +46,7 @@ test_that("baseline metrics score an edge of a high-strength entity near 0 and a
     expect_gt(metrics_specific$normalized_evidence, 0.9)
 })
 
-test_that("baseline metrics count every edge row, including both directions of one pair", {
+test_that(".baseline_metrics() counts both directions of one pair as two edge rows", {
     edges <- .baseline_edges(c("A", "B", "A"), c("B", "A", "B"), c(2, 3, 1))
     metrics <- .baseline_metrics(edges, c(A = 6, B = 6))
     expect_equal(metrics$n_edges, 3L)
@@ -54,13 +54,13 @@ test_that("baseline metrics count every edge row, including both directions of o
     expect_equal(metrics$normalized_evidence, 1)
 })
 
-test_that("baseline metrics raise a strength below the entity's edge evidence to that evidence, so each term is at most 1", {
+test_that(".baseline_metrics() with a strength below the entity's edge evidence raises the strength to that evidence, so each term is at most 1", {
     edges <- .baseline_edges("A", "B", 10)
     metrics <- .baseline_metrics(edges, c(B = 3))
     expect_equal(metrics$normalized_evidence, 1)
 })
 
-test_that(".drop_reverse_duplicate_edges() drops the reverse copy of an undirected statement and keeps directed and distinct statements", {
+test_that(".drop_reverse_duplicate_edges() with undirected and directed edges drops only the reverse copy of each undirected statement", {
     edges <- data.frame(
         source = c("A", "B", "A", "B", "A", "B"),
         target = c("B", "A", "B", "A", "B", "A"),
@@ -78,7 +78,7 @@ test_that(".drop_reverse_duplicate_edges() drops the reverse copy of an undirect
     expect_identical(.drop_reverse_duplicate_edges(plain), plain)
 })
 
-test_that("random_subnetwork_baseline() drops reverse copies of undirected statements from observed, sampled, and strength edges", {
+test_that("random_subnetwork_baseline() with an undirected statement returned in both directions counts it once in the observed, sampled, and strength edges", {
     entities <- .baseline_entities()
     binding <- function(source, target) {
         data.frame(source = c(source, target), target = c(target, source),
@@ -103,12 +103,12 @@ test_that("random_subnetwork_baseline() drops reverse copies of undirected state
     expect_equal(baseline$observed$total_evidence, 10)
 })
 
-test_that("baseline metrics divide a self-loop's evidence by its entity's strength once", {
+test_that(".baseline_metrics() with a self-loop divides its evidence by the entity's strength once", {
     metrics <- .baseline_metrics(.baseline_edges("A", "A", 2), c(A = 8))
     expect_equal(metrics$normalized_evidence, 2 / 8)
 })
 
-test_that("baseline metrics of an empty edge table are zeros, not NA or NaN", {
+test_that(".baseline_metrics() with no edges returns zeros, not NA or NaN", {
     metrics <- .baseline_metrics(.baseline_edges(character(0), character(0),
                                                  integer(0)),
                                  c(A = 5))
@@ -116,12 +116,12 @@ test_that("baseline metrics of an empty edge table are zeros, not NA or NaN", {
                  c(n_edges = 0, total_evidence = 0, normalized_evidence = 0))
 })
 
-test_that(".strength_by_node() gives PTM rows on one node the highest strength among them", {
+test_that(".strength_by_node() with several PTM rows on one node returns the highest strength among them", {
     expect_equal(.strength_by_node(c(3, 7, 2), c("P1", "P1", "P2")),
                  c(P1 = 7, P2 = 2))
 })
 
-test_that(".summarize_baseline() gives mean, sd, z-score (NA without spread), and empirical p as (1 + count) / (1 + n_samples)", {
+test_that(".summarize_baseline() with sampled and observed metrics returns the mean, sd, z-score (NA without spread), and empirical p as (1 + count) / (1 + n_samples)", {
     samples <- data.frame(n_edges = c(1, 2, 3), total_evidence = c(2, 2, 2),
                           normalized_evidence = c(0.1, 0.2, 0.3))
     observed <- data.frame(n_edges = 5, total_evidence = 2,
@@ -134,7 +134,7 @@ test_that(".summarize_baseline() gives mean, sd, z-score (NA without spread), an
     expect_equal(summary$empirical_p, c(1 / 4, 4 / 4, 3 / 4))
 })
 
-test_that("random_subnetwork_baseline() draws sets from every grounded row, selected or not, and fetches each entity's strength once", {
+test_that("random_subnetwork_baseline(n_samples = 20) draws 20 sets from every grounded row, selected or not, and fetches each entity's strength once", {
     entities <- .baseline_entities()
     strength_rows <- integer(0)
     sample_rows <- list()
@@ -167,7 +167,7 @@ test_that("random_subnetwork_baseline() draws sets from every grounded row, sele
     expect_equal(baseline$summary$observed, c(1, 10, 1))
 })
 
-test_that("random_subnetwork_baseline() draws the same sets after the same set.seed()", {
+test_that("random_subnetwork_baseline() returns identical samples after the same set.seed()", {
     entities <- .baseline_entities()
     local_mocked_bindings(
         .fetch_entity_strength = function(backend, entities, row, filters) 1,
@@ -202,7 +202,7 @@ test_that("random_subnetwork_baseline() never draws rows without a grounding or 
     expect_setequal(drawn, 1:3)
 })
 
-test_that("random_subnetwork_baseline() sends the observed network's filters with every request, and each neighborhood request selects one row with measured_only = TRUE", {
+test_that("random_subnetwork_baseline() with filters in the network's provenance sends them with every request, and selects one row with measured_only = TRUE in each neighborhood request", {
     entities <- .baseline_entities()
     calls <- list()
     local_mocked_bindings(
@@ -249,7 +249,7 @@ test_that("random_subnetwork_baseline() sends the observed network's filters wit
     }
 })
 
-test_that(".fetch_entity_strength() sums the evidence of the neighborhood edges that touch the entity", {
+test_that(".fetch_entity_strength() for one entity row sums the evidence of the neighborhood edges that touch it", {
     entities <- .baseline_entities()
     local_mocked_bindings(
         get_network = function(backend, entities, query, ...) {
@@ -265,7 +265,7 @@ test_that(".fetch_entity_strength() sums the evidence of the neighborhood edges 
                  7)
 })
 
-test_that("random_subnetwork_baseline() scores 0 for a set or entity whose get_network() call finds no edges", {
+test_that("random_subnetwork_baseline() returns zero metrics for a set or entity whose get_network() call finds no edges", {
     entities <- .baseline_entities()
     local_mocked_bindings(
         .call_indra_cogex_subnetwork_relations = function(...) list(),
@@ -287,7 +287,7 @@ test_that("random_subnetwork_baseline() scores 0 for a set or entity whose get_n
     expect_equal(baseline$observed$normalized_evidence, 1)
 })
 
-test_that("random_subnetwork_baseline() stops on get_network() errors other than no edges", {
+test_that("random_subnetwork_baseline() errors when get_network() fails for a reason other than no edges", {
     entities <- .baseline_entities()
     local_mocked_bindings(
         get_network = function(...) stop("HTTP 504 from CoGEx")
@@ -309,7 +309,7 @@ test_that("random_subnetwork_baseline() errors when fewer than 2 or more than 15
         "from 2 to 15 selected entities, and 16 rows")
 })
 
-test_that("random_subnetwork_baseline() errors when network is not one subnetwork with provenance or used include_entities", {
+test_that("random_subnetwork_baseline() errors when network is not one subnetwork with provenance, or its subnetwork used include_entities", {
     entities <- .baseline_entities()
     edges <- .baseline_edges("GENE1", "GENE2", 1)
     expect_error(random_subnetwork_baseline(
@@ -336,7 +336,7 @@ test_that("random_subnetwork_baseline() errors when n_samples is not a whole num
     }
 })
 
-test_that("random_subnetwork_baseline() errors when fewer grounded rows than selected rows exist", {
+test_that("random_subnetwork_baseline() errors when fewer rows have a grounding than are selected", {
     entities <- .baseline_entities(n = 4)
     entities$entity_id[2:4] <- NA
     network <- .baseline_network(.baseline_edges("GENE1", "GENE2", 1))
