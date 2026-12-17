@@ -187,6 +187,7 @@ licenses.
   : Network backend classes
 - [`NetworkQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
   [`SubnetworkQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
+  [`NeighborhoodQuery-class`](https://vitek-lab.github.io/MSstatsBioNet/reference/NetworkQuery-class.md)
   : Network query classes
 - [`add_entity_values()`](https://vitek-lab.github.io/MSstatsBioNet/reference/add_entity_values.md)
   : Copy the values of an entity table onto a network's nodes
@@ -242,6 +243,8 @@ licenses.
   : Load a network saved with save_network()
 - [`merge_networks()`](https://vitek-lab.github.io/MSstatsBioNet/reference/merge_networks.md)
   : Combine networks from several queries or backends
+- [`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md)
+  : Which entities are directly linked to each selected entity?
 - [`network_queries`](https://vitek-lab.github.io/MSstatsBioNet/reference/network_queries.md)
   : Questions you can ask of a network backend
 - [`prepare_entities()`](https://vitek-lab.github.io/MSstatsBioNet/reference/prepare_entities.md)

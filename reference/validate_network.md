@@ -48,9 +48,10 @@ the cutoffs of
 by the user: forced into the query, or with values copied by
 [`add_entity_values()`](https://vitek-lab.github.io/MSstatsBioNet/reference/add_entity_values.md)
 that did not pass), `"neighbor"` or `"literature_neighbor"` (not
-selected, but found linked to the selected entities by a query that
-looks beyond them, through their neighborhood or through the papers
-behind their edges), or several joined by `";"` after
+selected, but found linked to the selected entities by
+[`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md)
+or by a query through the papers behind their edges), or several joined
+by `";"` after
 [`merge_networks()`](https://vitek-lab.github.io/MSstatsBioNet/reference/merge_networks.md)).
 An `id` can repeat, once per PTM site row of the same protein. When
 present, `site`, `has_measured_sites`, `logFC`, and `adj.pvalue` are

@@ -9,6 +9,18 @@ See
 [`network_queries`](https://vitek-lab.github.io/MSstatsBioNet/reference/network_queries.md)
 for the questions each query answers.
 
+## Details
+
+`NeighborhoodQuery` has the slot `measured_only`:
+
+## Slots
+
+- `measured_only`:
+
+  `TRUE` returns only measured nodes, by keeping only the statements
+  whose entities are all rows of the entity table; `FALSE` adds the
+  others as latent nodes
+
 ## See also
 
 [`network_queries`](https://vitek-lab.github.io/MSstatsBioNet/reference/network_queries.md)

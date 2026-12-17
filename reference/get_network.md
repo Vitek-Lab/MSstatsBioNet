@@ -44,6 +44,19 @@ get_network(
   ...
 )
 
+# S4 method for class 'IndraBackend,NeighborhoodQuery'
+get_network(
+  backend,
+  entities,
+  query = subnetwork_query(),
+  interaction_types = NULL,
+  min_evidence = 1,
+  min_confidence = NULL,
+  evidence_sources = NULL,
+  include_entities = NULL,
+  ...
+)
+
 # S4 method for class 'IndraBackend,SubnetworkQuery'
 get_network(
   backend,

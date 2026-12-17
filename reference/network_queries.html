@@ -65,7 +65,14 @@ query, without <code>_query</code>.</p>
 
 <table class="table table"><tr><td><strong>Constructor</strong></td><td><strong>Question</strong></td><td><strong>Nodes added</strong></td><td><strong><code>query_type</code></strong></td></tr><tr><td><code><a href="subnetwork_query.html">subnetwork_query()</a></code></td><td>How are my selected entities
   connected to each other, with no other nodes added?</td><td>none, other
-  than <code>include_entities</code></td><td><code>"subnetwork"</code></td></tr></table><p>More queries (shared regulators, regulator enrichment, paths, and
+  than <code>include_entities</code></td><td><code>"subnetwork"</code></td></tr><tr><td><code><a href="neighborhood_query.html">neighborhood_query()</a></code></td><td>Which entities are directly
+  linked to each selected entity?</td><td>entities of the input that were
+  not selected (<code>node_role = "neighbor"</code>), and
+  <code>include_entities</code></td><td><code>"neighborhood"</code></td></tr></table><p><code><a href="neighborhood_query.html">neighborhood_query()</a></code> recovers entities that were measured but
+missed the cutoffs, such as a complex member whose change was not
+significant. By default it adds no entity outside the input
+(<code>measured_only = TRUE</code>).</p>
+<p>More queries (shared regulators, regulator enrichment, paths, and
 others) are planned. <code>backend_capabilities(backend)$query_types</code> lists the
 ones a backend supports.</p>
     </div>
@@ -98,6 +105,12 @@ ones a backend supports.</p>
   <dt>grounding</dt>
 <dd><p>A <code>"namespace:identifier"</code> pair that names an
     entity in a backend, such as <code>"HGNC:11998"</code> (TP53).</p></dd>
+
+  <dt>neighbor</dt>
+<dd><p>A node of the input that was not selected, but that
+    <code><a href="neighborhood_query.html">neighborhood_query()</a></code> found linked to the selected entities
+    (<code>node_role = "neighbor"</code>). It has <code>measured = TRUE</code>,
+    <code>included_in_query = FALSE</code>, and its own statistics.</p></dd>
 
 
 </dl></div>
