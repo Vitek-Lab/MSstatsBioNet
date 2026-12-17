@@ -47,12 +47,36 @@ setValidity("IndraBackend", function(object) {
 #' constructor such as \code{\link{subnetwork_query}()}. See
 #' \code{\link{network_queries}} for the questions each query answers.
 #'
+#' \code{NeighborhoodQuery} has the slot \code{measured_only}:
+#'
+#' @slot measured_only \code{TRUE} returns only measured nodes, by keeping
+#'   only the statements whose entities are all rows of the entity table;
+#'   \code{FALSE} adds the others as latent nodes
+#'
 #' @seealso \code{\link{network_queries}}
 #' @name NetworkQuery-class
-#' @aliases NetworkQuery-class SubnetworkQuery-class
-#' @exportClass NetworkQuery SubnetworkQuery
+#' @aliases NetworkQuery-class SubnetworkQuery-class NeighborhoodQuery-class
+#' @exportClass NetworkQuery SubnetworkQuery NeighborhoodQuery
 NULL
 
 setClass("NetworkQuery", representation("VIRTUAL"))
 
 setClass("SubnetworkQuery", contains = "NetworkQuery")
+
+setClass("NeighborhoodQuery", contains = "NetworkQuery",
+         representation(measured_only = "logical"))
+
+#' Check the measured_only slot of a query
+#' @param object a query with a \code{measured_only} slot
+#' @return \code{TRUE}, or the problem as a string
+#' @keywords internal
+#' @noRd
+.validate_measured_only <- function(object) {
+    value <- object@measured_only
+    if (length(value) != 1 || is.na(value)) {
+        return("measured_only must be TRUE or FALSE")
+    }
+    TRUE
+}
+
+setValidity("NeighborhoodQuery", .validate_measured_only)

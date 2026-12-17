@@ -463,12 +463,12 @@ test_that("the new API is exported", {
     expect_false(any(c("build_grounding_table", "parse_ptm_sites") %in% exports))
 })
 
-test_that("backend_capabilities() describes the INDRA backend", {
+test_that("backend_capabilities() for INDRA lists the subnetwork and neighborhood queries and the supported options", {
     capabilities <- backend_capabilities(indra_backend())
     expect_named(capabilities, c("query_types", "id_conversions",
                                  "entity_properties", "interaction_types",
                                  "evidence_sources", "max_nodes"))
-    expect_equal(capabilities$query_types, "subnetwork")
+    expect_equal(capabilities$query_types, c("subnetwork", "neighborhood"))
     expect_equal(capabilities$id_conversions$protein,
                  c("uniprot", "uniprot_mnemonic", "hgnc_symbol"))
     expect_setequal(capabilities$entity_properties,
@@ -483,10 +483,10 @@ test_that("the subnetwork query accepts max_nodes groundings and no more", {
     .groundings <- function(n) {
         data.frame(namespace = "HGNC", entity_id = as.character(seq_len(n)))
     }
-    expect_silent(MSstatsBioNet:::.validateIndraSubnetworkInput(
+    expect_silent(MSstatsBioNet:::.validate_indra_network_input(
         .groundings(max_nodes), evidence_sources = NULL,
         include_entities = NULL))
-    expect_error(MSstatsBioNet:::.validateIndraSubnetworkInput(
+    expect_error(MSstatsBioNet:::.validate_indra_network_input(
         .groundings(max_nodes + 1), evidence_sources = NULL,
         include_entities = NULL), "less than 400 proteins")
 })
@@ -562,9 +562,13 @@ test_that(".describe_entity_count() names the entity types", {
                  "1,200 selected proteins")
 })
 
-test_that("the INDRA backend meets the shared backend contract", {
-    .mock_indra_response()
-    expect_backend_contract(indra_backend(), .selected_input())
+test_that("get_network() with each INDRA query type returns a network that meets the shared backend contract", {
+    # The recorded RPA test case answers every query type; see
+    # helper-indra-query-types.R
+    fixture <- .read_query_type_fixture("rpa")
+    .mock_query_type_fixture(fixture)
+    expect_backend_contract(indra_backend(),
+                            .query_type_case_entities("rpa", fixture))
 })
 
 test_that("INDRA's database and text-mined source lists don't overlap", {

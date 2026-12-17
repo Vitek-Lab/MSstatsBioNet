@@ -1,6 +1,6 @@
-# Fixtures and hand-built INDRA Statement JSON for the statement parser and
-# the INDRA queries built on it. The fixtures are live CoGEx responses
-# recorded by inst/script/indraQueryTypeFixtures.R.
+# Fixtures, hand-built INDRA Statement JSON, and CoGEx mocks for the
+# statement parser and the INDRA queries built on it. The fixtures are live
+# CoGEx responses recorded by inst/script/indraQueryTypeFixtures.R.
 
 # The input of a test case: selected proteins pass select_entities(
 # pvalue_cutoff = 0.05), the others fail
@@ -40,6 +40,69 @@
     entities$entity_id <- groundings$entity_id[rows]
     entities$entity_name <- groundings$entity_name[rows]
     select_entities(entities, pvalue_cutoff = 0.05)
+}
+
+.query_type_retrieval_time <- function() {
+    as.POSIXct("2026-12-01 12:00:00", tz = "UTC")
+}
+
+.mock_query_type_fixture <- function(fixture, env = parent.frame()) {
+    local_mocked_bindings(
+        .call_indra_cogex_get_statements = function(agent_name, cogex_url) {
+            response <- fixture$get_statements[[agent_name]]
+            list(statements = as.list(response$statements),
+                 source_counts = as.list(response$source_counts))
+        },
+        .call_indra_cogex_subnetwork_relations = function(
+                namespaces, ids, force_include_other, cogex_url) {
+            .fixture_subnetwork_relations(fixture,
+                                          paste(namespaces, ids, sep = ":"))
+        },
+        .pause_between_requests = function() NULL,
+        .get_current_time = function() .query_type_retrieval_time(),
+        .env = env
+    )
+}
+
+.fixture_subnetwork_relations <- function(fixture, queried_keys) {
+    lookup <- list(rows_by_grounding = stats::setNames(
+        rep(list(1L), length(queried_keys)), queried_keys))
+    responses <- unname(fixture$get_statements)
+    statements <- unlist(lapply(responses, `[[`, "statements"),
+                         recursive = FALSE)
+    statements <- statements[!duplicated(.get_statement_hashes(statements))]
+    source_counts <- unlist(lapply(responses, `[[`, "source_counts"),
+                            recursive = FALSE)
+    relations <- .convert_statements_to_relations(
+        statements, lookup,
+        .get_metadata_from_source_counts(
+            source_counts[!duplicated(names(source_counts))]))
+    Filter(function(relation) {
+        all(paste(c(relation$source_ns, relation$target_ns),
+                  c(relation$source_id, relation$target_id),
+                  sep = ":") %in% queried_keys)
+    }, relations)
+}
+
+# Mocks get_statements with hand-built responses, by agent name. Returns
+# an environment whose `agents` records the names sent.
+.mock_get_statements <- function(responses, env = parent.frame()) {
+    sent <- new.env()
+    sent$agents <- character(0)
+    local_mocked_bindings(
+        .call_indra_cogex_get_statements = function(agent_name, cogex_url) {
+            sent$agents <- c(sent$agents, agent_name)
+            response <- responses[[agent_name]]
+            if (is.null(response)) {
+                return(list(statements = list(), source_counts = list()))
+            }
+            response
+        },
+        .pause_between_requests = function() NULL,
+        .get_current_time = function() .query_type_retrieval_time(),
+        .env = env
+    )
+    sent
 }
 
 # Hand-built INDRA Statement JSON, as parse_json() reads it

@@ -3,6 +3,7 @@
 \name{NetworkQuery-class}
 \alias{NetworkQuery-class}
 \alias{SubnetworkQuery-class}
+\alias{NeighborhoodQuery-class}
 \title{Network query classes}
 \description{
 A query says which question \code{\link{get_network}()} asks of the
@@ -10,6 +11,17 @@ backend. \code{NetworkQuery} is virtual: create a query with a
 constructor such as \code{\link{subnetwork_query}()}. See
 \code{\link{network_queries}} for the questions each query answers.
 }
+\details{
+\code{NeighborhoodQuery} has the slot \code{measured_only}:
+}
+\section{Slots}{
+
+\describe{
+\item{\code{measured_only}}{\code{TRUE} returns only measured nodes, by keeping
+only the statements whose entities are all rows of the entity table;
+\code{FALSE} adds the others as latent nodes}
+}}
+
 \seealso{
 \code{\link{network_queries}}
 }

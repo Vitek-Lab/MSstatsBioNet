@@ -146,7 +146,7 @@ test_that(".build_network_nodes emits the node contract columns", {
 
 # ----- < 400 guard counts post-split unique pairs -----
 
-test_that(".validateIndraSubnetworkInput counts unique (namespace, identifier) groundings after ;-splitting", {
+test_that(".validate_indra_network_input counts unique (namespace, identifier) groundings after ;-splitting", {
     .build_query_groundings <- function(namespace, entity_id) {
         entities <- MSstatsBioNet:::.build_entities_from_annotated_input(data.frame(
             Protein         = paste0("P", 1:200),
@@ -161,7 +161,7 @@ test_that(".validateIndraSubnetworkInput counts unique (namespace, identifier) g
     }
     # 200 rows × 2 pairs each = 400 unique pairs → fails the < 400 guard
     expect_error(
-        MSstatsBioNet:::.validateIndraSubnetworkInput(
+        MSstatsBioNet:::.validate_indra_network_input(
             .build_query_groundings(rep("HGNC;CHEBI", 200), paste0(1:200, ";C", 1:200)),
             evidence_sources = NULL, include_entities = NULL
         ),
@@ -170,7 +170,7 @@ test_that(".validateIndraSubnetworkInput counts unique (namespace, identifier) g
 
     # 200 rows × 1 pair each = 200 unique pairs → passes
     expect_silent(
-        MSstatsBioNet:::.validateIndraSubnetworkInput(
+        MSstatsBioNet:::.validate_indra_network_input(
             .build_query_groundings(rep("HGNC", 200), as.character(1:200)),
             evidence_sources = NULL, include_entities = NULL
         )

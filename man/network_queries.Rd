@@ -18,7 +18,17 @@ query, without \code{_query}.
   \code{\link{subnetwork_query}()} \tab How are my selected entities
   connected to each other, with no other nodes added? \tab none, other
   than \code{include_entities} \tab \code{"subnetwork"} \cr
+  \code{\link{neighborhood_query}()} \tab Which entities are directly
+  linked to each selected entity? \tab entities of the input that were
+  not selected (\code{node_role = "neighbor"}), and
+  \code{include_entities} \tab
+  \code{"neighborhood"} \cr
 }
+
+\code{neighborhood_query()} recovers entities that were measured but
+missed the cutoffs, such as a complex member whose change was not
+significant. By default it adds no entity outside the input
+(\code{measured_only = TRUE}).
 
 More queries (shared regulators, regulator enrichment, paths, and
 others) are planned. \code{backend_capabilities(backend)$query_types} lists the
@@ -43,6 +53,10 @@ ones a backend supports.
     entity table was built.}
   \item{grounding}{A \code{"namespace:identifier"} pair that names an
     entity in a backend, such as \code{"HGNC:11998"} (TP53).}
+  \item{neighbor}{A node of the input that was not selected, but that
+    \code{neighborhood_query()} found linked to the selected entities
+    (\code{node_role = "neighbor"}). It has \code{measured = TRUE},
+    \code{included_in_query = FALSE}, and its own statistics.}
 }
 }
 
