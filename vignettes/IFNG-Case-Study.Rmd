@@ -1,0 +1,374 @@
+---
+title: "Case Study: IFN-gamma Stimulation of Glomerular Endothelial Cells"
+author: "Anthony Wu"
+package: MSstatsBioNet
+output: BiocStyle::html_document
+vignette: >
+  %\VignetteIndexEntry{MSstatsBioNet: Case Study of IFN-gamma Stimulation (PTM)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>"
+)
+```
+
+# Installation
+
+Run this code below to install MSstatsBioNet from bioconductor
+
+```{r eval = FALSE}
+if (!require("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("MSstatsBioNet")
+```
+
+# Purpose of this vignette
+
+This vignette reanalyzes a phosphoproteomics study end to end with MSstatsBioNet, following the IFN-gamma case study of the MSstatsBioNet paper ([bioRxiv, 2026](https://www.biorxiv.org/content/10.64898/2026.07.09.737605v1)). It shows how to:
+
+1.  convert the phosphosite identifiers to INDRA groundings,
+2.  search for a protein-level subnetwork of the differentially abundant phosphosites,
+3.  search for a site-specific subnetwork, where each phosphorylation acts on a measured site, including the sites missing in one condition,
+4.  add the global profiling results of the same samples to the network, and
+5.  follow up on proteins of the canonical IFN-gamma pathway (IFNG, LGALS1, STAT1, STAT3) that were not measured.
+
+Every network is drawn with `cytoscapeNetwork`, which embeds in R Markdown documents.
+
+# Dataset
+
+The data come from Boshart et al., *Galectin-1 Modulates Cell Adhesions, Cavin-1 Phosphorylation, and Vascular Permeability in Kidney Endothelial Cells* ([Mol Cell Proteomics 2026](https://doi.org/10.1016/j.mcpro.2026.101655); [PubMed 42692155](https://pubmed.ncbi.nlm.nih.gov/42692155)). Glomerular microvascular endothelial cells (GMECs) were exposed to one of four conditions: LGALS1 siRNA or a non-targeting control, each followed by IFN-gamma or vehicle. Phosphopeptide-enriched and global profiling runs were acquired by data-dependent acquisition and searched with MaxQuant.
+
+The results were analyzed with MSstatsPTM, with the global profiling adjustment. We use the comparison of the non-targeting control with IFN-gamma against the non-targeting control with vehicle (`NT_T vs NT_V`), which isolates the effect of IFN-gamma stimulation. Two tables of `groupComparisonPTM` are used:
+
+- `ADJUSTED.Model`: the change of each phosphosite, adjusted for the change of its protein,
+- `PROTEIN.Model`: the change of each protein in the global profiling experiment.
+
+```{r}
+ptm = data.table::fread(system.file(
+    "extdata/boshart-2026-ptm-adjusted.csv",
+    package = "MSstatsBioNet"
+))
+global = data.table::fread(system.file(
+    "extdata/boshart-2026-protein.csv",
+    package = "MSstatsBioNet"
+))
+knitr::kable(head(ptm, 3))
+```
+
+The identifiers are UniProt accessions followed by the sites, such as `Q6NZI2_S169_S171`. Sites detected in only one of the two conditions have an infinite `log2FC`: `-Inf` when the site was not detected with IFN-gamma, `Inf` when it was not detected with vehicle. They have no p-value.
+
+```{r}
+c(sites = nrow(ptm), infinite_log2FC = sum(is.infinite(ptm$log2FC)),
+  adj.pvalue_below_0.2 = sum(ptm$adj.pvalue < 0.2, na.rm = TRUE))
+```
+
+# ID Conversion
+
+`prepare_entities` builds the entity table. With `entity_type = "ptm_site"` it parses the site from the end of each identifier and takes the parent protein from `GlobalProtein`. `convert_ids` then maps each parent protein's UniProt accession to its HGNC gene, which INDRA uses.
+
+So that this vignette builds without network access, the chunks that call INDRA (`convert_ids`, `get_network`, and `filter_by_curation`) are not run when the vignette is built. Their results were saved with `inst/script/boshart-2026-network.R` and are loaded from `extdata/boshart-2026-network.rds` instead. The output below comes from those saved results.
+
+```{r, include = FALSE}
+saved <- readRDS(system.file(
+    "extdata/boshart-2026-network.rds",
+    package = "MSstatsBioNet"
+))
+```
+
+```{r, message = FALSE, warning = FALSE}
+library(MSstatsBioNet)
+sites <- prepare_entities(ptm, entity_type = "ptm_site", id_type = "uniprot")
+proteins <- prepare_entities(global, entity_type = "protein",
+                             id_type = "uniprot")
+```
+
+```{r, eval = FALSE}
+indra <- indra_backend()
+sites <- convert_ids(indra, sites)
+proteins <- convert_ids(indra, proteins)
+```
+
+```{r, include = FALSE}
+sites <- saved$sites
+proteins <- saved$proteins
+```
+
+```{r}
+knitr::kable(head(sites[, c("id", "parent_id", "site", "namespace",
+                            "entity_id", "entity_name")], 3))
+c(sites_grounded = sum(!is.na(sites$entity_id)), of = nrow(sites))
+c(proteins_grounded = sum(!is.na(proteins$entity_id)), of = nrow(proteins))
+```
+
+# Protein-level subnetwork
+
+## Subnetwork search
+
+`select_entities` flags the sites to send to INDRA. Following the paper, we keep the sites with an adjusted p-value below 0.2, in both directions. Sites with an infinite fold change have no p-value, so `include_infinite_fc = FALSE` leaves them out here.
+
+```{r}
+selected <- select_entities(sites, pvalue_cutoff = 0.2, direction = "both",
+                            include_infinite_fc = FALSE)
+knitr::kable(selected[selected$included_in_query,
+                      c("id", "entity_name", "site", "logFC",
+                        "adj.pvalue")])
+```
+
+`get_network` with `subnetwork_query()` asks INDRA how the parent proteins of these sites are connected to each other. With no filters, every statement type and every evidence source is kept.
+
+```{r, eval = FALSE}
+network_protein <- get_network(indra, selected, subnetwork_query())
+#> INDRA subnetwork: how are 5 selected PTM sites connected to each other, with no other nodes added?
+```
+
+```{r, include = FALSE}
+network_protein <- saved$network_protein
+```
+
+```{r}
+knitr::kable(network_protein$edges[, c("source", "target", "interaction",
+                                       "evidence_count",
+                                       "evidence_sources")])
+```
+
+INDRA returns an undirected statement, such as `Complex`, once in each direction, so these rows hold three statements. CAVIN1 and AHNAK are reported in the same complex by one text-mined sentence. ARRB1 is reported near PIK3C2A and SRRM2 by high-throughput affinity capture experiments in BioGRID.
+
+## Network visualization
+
+None of these edges says which site, if any, the interaction depends on.
+
+```{r}
+cytoscapeNetwork(network_protein$nodes, network_protein$edges,
+                 displayLabelType = "entity_name")
+```
+
+# Site-specific subnetwork
+
+## Subnetwork search with infinite fold changes
+
+Few papers study single phosphosites, so a site-specific search needs a larger starting set. Sites detected in only one condition may be the most interesting ones: they may signal a switch from on to off. `include_infinite_fc = TRUE` adds them to the query. We assume that a missing site was missing because its abundance was low in that condition, which suits data-dependent acquisition: it selects ions for fragmentation by MS1 abundance. To make the network easier to read, we search the down-regulated sites only, so `direction = "down"` keeps the sites with a negative fold change, including `-Inf`.
+
+```{r}
+selected_site <- select_entities(sites, pvalue_cutoff = 0.2,
+                                 direction = "down",
+                                 include_infinite_fc = TRUE)
+table(selected = selected_site$included_in_query,
+      infinite = is.infinite(selected_site$logFC))
+```
+
+We keep only `Phosphorylation` statements.
+
+```{r, eval = FALSE}
+network_site <- get_network(indra, selected_site, subnetwork_query(),
+                            interaction_types = "Phosphorylation")
+#> INDRA subnetwork: how are 327 selected PTM sites connected to each other, with no other nodes added?
+```
+
+```{r, include = FALSE}
+network_site <- saved$network_site_raw
+```
+
+```{r}
+nrow(network_site$edges)
+```
+
+## Keeping edges that act on a measured site
+
+INDRA reports the site each phosphorylation acts on, in the `site` column of the edges. `filter_by_ptm_site` keeps only the edges whose site is one of the sites of their target in the network.
+
+```{r}
+network_site <- filter_by_ptm_site(network_site)
+nrow(network_site$edges)
+```
+
+## Removing evidence curated as incorrect
+
+INDRA's curators mark some evidence as incorrect. `filter_by_curation` subtracts it from each edge's evidence count and drops the edges left with none.
+
+```{r, eval = FALSE}
+network_site <- filter_by_curation(network_site, min_evidence = 1)
+```
+
+```{r, include = FALSE}
+network_site <- saved$network_site
+```
+
+```{r}
+knitr::kable(network_site$edges[, c("source", "target", "site",
+                                    "evidence_count")], row.names = FALSE)
+```
+
+Each edge should still be read in the context of the experiment. As in the paper, we remove the NME1 to KSR1 edge: after curation, a single piece of evidence supports it.
+
+```{r}
+network_site$edges <- deleteEdgeFromNetwork(network_site$edges, "P15531",
+                                            "Q8IVT5", "Phosphorylation")
+```
+
+## Network visualization
+
+`cytoscapeNetwork` draws a protein with sites as one node, with a small node for each site around it. Sites missing with IFN-gamma have `node_role = "one_condition_missing"` and are drawn at the end of the color scale.
+
+```{r}
+cytoscapeNetwork(network_site$nodes, network_site$edges,
+                 displayLabelType = "entity_name")
+```
+
+MAPK3 (ERK1) is central: its activating sites T202 and Y204 were not detected with IFN-gamma, and it is known to phosphorylate several down-regulated sites. Among them is ARRB1 at S412, the only site of the network measured in every condition. Lin et al. showed with several assays that MAPK3 phosphorylates ARRB1 at S412, as part of a feedback loop in clathrin-mediated endocytosis. Click the edge to read its evidence.
+
+# Adding global profiling
+
+A site may change because its protein's abundance changed. The global profiling experiment on the same samples tells the two apart. `add_entity_values` copies the `logFC` and `adj.pvalue` of an entity table onto the matching nodes of a network, without a new query. The entity table must come from `select_entities`, whose cutoffs set the `node_role` of each node that gets values. We use the same cutoff as for the sites.
+
+```{r}
+proteins <- select_entities(proteins, pvalue_cutoff = 0.2)
+network_site <- add_entity_values(network_site, proteins)
+protein_rows <- network_site$nodes[is.na(network_site$nodes$site), ]
+knitr::kable(protein_rows[, c("entity_name", "node_role", "logFC",
+                              "adj.pvalue")], row.names = FALSE)
+```
+
+None of these proteins changed in abundance, so their site changes are not explained by changes in protein abundance. In the visualization, each protein node is colored by its global change and each site node by its adjusted change. Borders show whether the values that fill a node passed the cutoffs of their own experiment.
+
+```{r}
+cytoscapeNetwork(network_site$nodes, network_site$edges,
+                 displayLabelType = "entity_name")
+```
+
+# Following up on the canonical IFN-gamma pathway
+
+## Subnetwork search with added proteins
+
+The site-specific network does not say why MAPK3's sites went down. IFN-gamma signals through JAK-STAT, and galectin-1 (LGALS1) is the protein knocked down in this study. None of IFNG, LGALS1, STAT1, or STAT3 has a measured phosphosite, so we add them to the query with `include_entities`, as HGNC groundings. MAPK3 is measured, so `force_include` keeps its sites in the query whatever their statistics. We keep `Phosphorylation` and `Inhibition` statements with text-mined evidence.
+
+```{r}
+regulators <- c(IFNG = "HGNC:5438", LGALS1 = "HGNC:6561",
+                STAT1 = "HGNC:11362", STAT3 = "HGNC:11364",
+                MAPK3 = "HGNC:6877")
+selected_canonical <- select_entities(sites, pvalue_cutoff = 0.2,
+                                      logfc_cutoff = 0.1,
+                                      direction = "both",
+                                      include_infinite_fc = FALSE,
+                                      force_include = unname(regulators))
+```
+
+The message names the four regulators that match no row of `sites`, which is expected: `include_entities` adds them.
+
+```{r, eval = FALSE}
+network_canonical <- get_network(
+    indra, selected_canonical, subnetwork_query(),
+    interaction_types = c("Phosphorylation", "Inhibition"),
+    min_evidence = 1,
+    evidence_sources = INDRA_TEXT_MINED_SOURCES,
+    include_entities = unname(regulators)
+)
+#> INDRA subnetwork: how are 6 selected PTM sites and 5 added entities connected to each other, with no other nodes added?
+network_canonical <- filter_by_curation(network_canonical, min_evidence = 1)
+```
+
+```{r, include = FALSE}
+network_canonical <- saved$network_canonical
+```
+
+```{r}
+nrow(network_canonical$edges)
+```
+
+## Curating the edges
+
+The added proteins are well studied, so most edges between them, such as the mutual inhibition of STAT1 and STAT3, say nothing about MAPK3's sites. Following the paper, we keep the edges that can explain the direction of MAPK3's sites and remove the others with `deleteEdgeFromNetwork`.
+
+```{r}
+to_remove <- data.frame(
+    source = c("P49407", "P49407", "P27361", "P49407", "LGALS1", "P27361",
+               "P27361", "STAT3", "IFNG", "IFNG", "P27361", "STAT1",
+               "P27361", "STAT1", "STAT1", "STAT3", "IFNG", "STAT1",
+               "STAT1", "LGALS1"),
+    target = c("STAT1", "IFNG", "P49407", "P27361", "IFNG", "STAT3",
+               "STAT3", "IFNG", "STAT3", "P27361", "IFNG", "P27361",
+               "STAT1", "P27361", "STAT3", "STAT1", "STAT1", "IFNG",
+               "IFNG", "P27361"),
+    interaction = c("Inhibition", "Inhibition", "Inhibition",
+                    "Phosphorylation", "Inhibition", "Inhibition",
+                    "Phosphorylation", "Inhibition", "Inhibition",
+                    "Phosphorylation", "Inhibition", "Inhibition",
+                    "Phosphorylation", "Phosphorylation", "Inhibition",
+                    "Inhibition", "Inhibition", "Inhibition",
+                    "Phosphorylation", "Phosphorylation")
+)
+for (i in seq_len(nrow(to_remove))) {
+    network_canonical$edges <- deleteEdgeFromNetwork(
+        network_canonical$edges, to_remove$source[i], to_remove$target[i],
+        to_remove$interaction[i])
+}
+knitr::kable(network_canonical$edges[, c("source", "target", "interaction",
+                                         "site", "evidence_count")],
+             row.names = FALSE)
+```
+
+## Adding global profiling and inferred directions
+
+We add the global profiling values as before. The four added proteins have no measured phosphosites, so their activity in this study is inferred from prior knowledge: IFN-gamma stimulation activates STAT1 and STAT3 by phosphorylation, and Boshart et al. confirmed phospho-STAT1 Y701 up-regulation by western blot under the same treatment. We encode these inferred directions as a small entity table, as if from a separate experiment: `+1` for up, `0` for no inferred change. `add_entity_values(overwrite = TRUE)` writes them over any values the nodes already have. `pvalue_cutoff = 0` marks them as not passing the cutoffs, so they keep a dashed border.
+
+```{r, eval = FALSE}
+inferred <- data.frame(Protein = c("STAT1", "STAT3", "IFNG", "LGALS1"),
+                       log2FC = c(1, 1, 1, 0), adj.pvalue = 1)
+inferred <- convert_ids(indra, prepare_entities(inferred,
+                                                entity_type = "protein",
+                                                id_type = "hgnc_symbol"))
+```
+
+```{r, include = FALSE}
+inferred <- saved$inferred
+```
+
+```{r}
+network_canonical <- add_entity_values(network_canonical, proteins)
+inferred <- select_entities(inferred, pvalue_cutoff = 0)
+network_canonical <- add_entity_values(network_canonical, inferred,
+                                       overwrite = TRUE)
+```
+
+An asterisk on the label marks the proteins whose direction is inferred.
+
+```{r}
+star_inferred <- function(nodes, inferred_names) {
+    starred <- nodes$entity_name %in% inferred_names
+    nodes$entity_name[starred] <- paste0(nodes$entity_name[starred], "*")
+    nodes
+}
+network_canonical$nodes <- star_inferred(network_canonical$nodes,
+                                         inferred$entity_name)
+knitr::kable(network_canonical$nodes[, c("entity_name", "site", "node_role",
+                                         "logFC", "adj.pvalue")], row.names = FALSE)
+```
+
+## Network visualization
+
+```{r}
+cytoscapeNetwork(network_canonical$nodes, network_canonical$edges,
+                 displayLabelType = "entity_name")
+```
+
+## Reading the network
+
+The network holds one inhibition from STAT3 to MAPK3. Its MAPK3-specific evidence is sparse, but at the level of the ERK family, INDRA holds kidney-specific evidence that STAT3 attenuates ERK activation in proximal tubular cells. Together with the evidence that galectin-1 leads to STAT3 phosphorylation, this suggests a hypothesis: IFN-gamma stimulation raised STAT3 phosphorylation, which lowered MAPK3 phosphorylation and then ARRB1 S412 phosphorylation. Less phosphorylated ARRB1 can bind SRC and trigger clathrin-mediated endocytosis. Edges are prior knowledge from INDRA, not evidence from this experiment, and the inferred directions are assumptions, so the hypothesis needs validation, for example a phospho-STAT3 western blot.
+
+This package is distributed under the [Artistic-2.0](https://opensource.org/licenses/Artistic-2.0) license. However, its dependencies may have different licenses. In this example, get_network with the INDRA backend depends on INDRA, which is distributed under the [BSD 2-Clause](https://opensource.org/license/bsd-2-clause) license. Furthermore, INDRA's knowledge sources may have different licenses for commercial applications. Please refer to the [INDRA README](https://github.com/sorgerlab/indra?tab=readme-ov-file#indra-modules) for more information on its knowledge sources and their associated licenses.
+
+# References
+
+- Boshart A, Farkona S, Rajasekar S, et al. Galectin-1 Modulates Cell Adhesions, Cavin-1 Phosphorylation, and Vascular Permeability in Kidney Endothelial Cells: Insights From Proteomics, Phosphoproteomics, and Functional Studies. *Mol Cell Proteomics*. 2026;25(10):101655. [doi:10.1016/j.mcpro.2026.101655](https://doi.org/10.1016/j.mcpro.2026.101655). PMID: [42692155](https://pubmed.ncbi.nlm.nih.gov/42692155).
+- MSstatsBioNet preprint. *bioRxiv*. 2026. [doi:10.64898/2026.07.09.737605](https://www.biorxiv.org/content/10.64898/2026.07.09.737605v1).
+
+# Session info
+
+```{r}
+sessionInfo()
+```

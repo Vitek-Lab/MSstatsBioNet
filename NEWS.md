@@ -170,6 +170,18 @@ clear cell renal cell carcinoma dataset that has both a phosphoproteomics
 and a global profiling experiment (`extdata/cptac-ccrcc-ptm-adjusted.csv`,
 `extdata/cptac-ccrcc-protein.csv`). `extdata/garrido-2024.csv`, used only
 by the old vignette, is removed.
+* Two case-study vignettes reanalyze the studies of the MSstatsBioNet
+paper end to end. CHEK1-Case-Study (THP-1 cells treated with the CHEK1
+inhibitor PF477736, `extdata/thp1-pf477736.csv`) covers ID conversion, the
+subnetwork search, coverage metrics from `neighborhood_query()`, the
+`random_subnetwork_baseline()` histograms, and the
+`literature_expanded_subnetwork_query()` network. IFNG-Case-Study (IFN-gamma
+stimulation of glomerular endothelial cells, Boshart et al. 2026,
+`extdata/boshart-2026-ptm-adjusted.csv`, `extdata/boshart-2026-protein.csv`)
+covers protein-level and site-specific subnetworks with infinite fold
+changes, global profiling values, and a follow-up on IFNG, LGALS1, STAT1,
+and STAT3. The INDRA results they load are saved by
+`inst/script/thp1-chek1-network.R` and `inst/script/boshart-2026-network.R`.
 
 ## Breaking changes
 
