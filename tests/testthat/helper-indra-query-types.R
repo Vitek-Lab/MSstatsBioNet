@@ -46,10 +46,6 @@
     as.POSIXct("2026-12-01 12:00:00", tz = "UTC")
 }
 
-# Replays a fixture through mocks of the CoGEx calls. The fixture holds
-# get_statements responses only, so the subnetwork answer is made from
-# them: the agent pairs whose two ends carry a queried grounding, as
-# indra_subnetwork_relations returns them.
 .mock_query_type_fixture <- function(fixture, env = parent.frame()) {
     local_mocked_bindings(
         .call_indra_cogex_get_statements = function(agent_name, cogex_url) {

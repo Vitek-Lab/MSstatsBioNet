@@ -463,7 +463,7 @@ test_that("the new API is exported", {
     expect_false(any(c("build_grounding_table", "parse_ptm_sites") %in% exports))
 })
 
-test_that("backend_capabilities() describes the INDRA backend", {
+test_that("backend_capabilities() for INDRA lists the subnetwork and neighborhood queries and the supported options", {
     capabilities <- backend_capabilities(indra_backend())
     expect_named(capabilities, c("query_types", "id_conversions",
                                  "entity_properties", "interaction_types",
@@ -562,7 +562,7 @@ test_that(".describe_entity_count() names the entity types", {
                  "1,200 selected proteins")
 })
 
-test_that("the INDRA backend meets the shared backend contract", {
+test_that("get_network() with each INDRA query type returns a network that meets the shared backend contract", {
     # The recorded RPA test case answers every query type; see
     # helper-indra-query-types.R
     fixture <- .read_query_type_fixture("rpa")

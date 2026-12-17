@@ -2,7 +2,7 @@
 
 # --- constructor and capabilities ---
 
-test_that("neighborhood_query() makes its class, measured_only by default", {
+test_that("neighborhood_query() returns a NeighborhoodQuery with measured_only = TRUE by default", {
     query <- neighborhood_query()
     expect_s4_class(query, "NeighborhoodQuery")
     expect_s4_class(query, "NetworkQuery")
@@ -10,13 +10,13 @@ test_that("neighborhood_query() makes its class, measured_only by default", {
     expect_false(neighborhood_query(measured_only = FALSE)@measured_only)
 })
 
-test_that("neighborhood_query() rejects an invalid measured_only", {
+test_that("neighborhood_query() errors when measured_only is not a single TRUE or FALSE", {
     expect_error(neighborhood_query(NA), "measured_only")
     expect_error(neighborhood_query(c(TRUE, FALSE)), "measured_only")
     expect_error(neighborhood_query("yes"))
 })
 
-test_that("backend_capabilities() lists the neighborhood query, with no size limit", {
+test_that("backend_capabilities() for INDRA lists the neighborhood query with no node limit", {
     capabilities <- backend_capabilities(indra_backend())
     expect_true("neighborhood" %in% capabilities$query_types)
     expect_equal(unname(capabilities$max_nodes[["neighborhood"]]), Inf)
@@ -37,7 +37,7 @@ test_that("backend_capabilities() lists the neighborhood query, with no size lim
     select_entities(entities, pvalue_cutoff = 0.05)
 }
 
-test_that("the neighborhood query has no size limit, one request per entity", {
+test_that("get_network() with neighborhood_query() sends one request per selected entity, with no size limit", {
     entities <- .select_n_entities(450)
     statement <- .complex_statement(
         "11", list(.hgnc_agent("GENE1", "1"), .hgnc_agent("GENE11", "11")))
@@ -53,7 +53,7 @@ test_that("the neighborhood query has no size limit, one request per entity", {
 
 # --- agent ID check ---
 
-test_that("agents that match by name only are dropped", {
+test_that("get_network() with neighborhood_query() drops statements that match a selected entity by name but not by grounding", {
     statements <- list(
         .complex_statement("1", list(.rpa_agents$RPA1, .rpa_agents$RPA2)),
         # Same name, another HGNC ID
@@ -74,7 +74,7 @@ test_that("agents that match by name only are dropped", {
     expect_false("RPA3" %in% network$nodes$id)
 })
 
-test_that("a selected entity with no INDRA name stops before any request", {
+test_that("get_network() with neighborhood_query() errors before any request when a selected entity has no INDRA name", {
     entities <- .rpa_entities()
     entities$entity_name[entities$id == "RPA1"] <- NA
     .mock_get_statements(list())
@@ -88,7 +88,7 @@ test_that("a selected entity with no INDRA name stops before any request", {
         "by its name \\(entity_name\\), and these rows have none: RPA1")
 })
 
-# --- include_entities: starting points outside the input ---
+# --- include_entities: proteins added to the query ---
 
 .atr_agent <- .hgnc_agent("ATR", "882")
 
@@ -127,7 +127,7 @@ test_that("a selected entity with no INDRA name stops before any request", {
                              "12" = list(reach = 4L))))
 }
 
-test_that("include_entities queries a protein that was not measured", {
+test_that("get_network() with neighborhood_query() and include_entities queries an unmeasured protein and adds it as a user_added node", {
     asked <- .mock_hgnc_names(list("882" = "ATR"))
     sent <- .mock_get_statements(.atr_responses())
     network <- suppressMessages(get_network(
@@ -156,7 +156,7 @@ test_that("include_entities queries a protein that was not measured", {
     expect_equal(parameters$include_entities, "HGNC:882")
 })
 
-test_that("include_entities adds starting points to the selected rows", {
+test_that("get_network() with neighborhood_query() and include_entities queries the added proteins along with the selected rows", {
     .mock_hgnc_names(list("882" = "ATR"))
     responses <- .atr_responses()
     responses$CHEK1 <- list(
@@ -175,7 +175,7 @@ test_that("include_entities adds starting points to the selected rows", {
                  "passed_cutoffs")
 })
 
-test_that("the question names only the added entities when none is selected", {
+test_that("get_network() with neighborhood_query(), include_entities, and no selected rows mentions only the added entities in its message", {
     .mock_hgnc_names(list("882" = "ATR"))
     .mock_get_statements(.atr_responses())
     expect_message(
@@ -184,7 +184,7 @@ test_that("the question names only the added entities when none is selected", {
         "directly linked to each of 1 added entity\\?")
 })
 
-test_that("an include_entities grounding in the input selects its row", {
+test_that("get_network() with neighborhood_query() and include_entities selects the input row that has the added grounding", {
     asked <- .mock_hgnc_names(list())
     responses <- list(RPA3 = list(
         statements = list(.complex_statement(
@@ -205,7 +205,7 @@ test_that("an include_entities grounding in the input selects its row", {
                  "neighbor")
 })
 
-test_that("measured_only = FALSE keeps the added protein's other neighbors", {
+test_that("get_network() with neighborhood_query(measured_only = FALSE) and include_entities keeps the added protein's neighbors outside the input", {
     .mock_hgnc_names(list("882" = "ATR"))
     .mock_get_statements(.atr_responses())
     network <- suppressMessages(get_network(
@@ -218,7 +218,7 @@ test_that("measured_only = FALSE keeps the added protein's other neighbors", {
                  "user_added")
 })
 
-test_that("include_entities outside HGNC, or malformed, stop before any request", {
+test_that("get_network() with neighborhood_query() errors before any request when include_entities is malformed or outside HGNC", {
     local_mocked_bindings(
         .call_indra_cogex_get_statements = function(...) {
             stop("request was sent")
@@ -239,7 +239,7 @@ test_that("include_entities outside HGNC, or malformed, stop before any request"
                  "must be a character vector")
 })
 
-test_that("an include_entities grounding INDRA can't name stops", {
+test_that("get_network() with neighborhood_query() errors when INDRA has no name for an include_entities identifier", {
     .mock_hgnc_names(list())
     local_mocked_bindings(
         .call_indra_cogex_get_statements = function(...) {
@@ -252,7 +252,7 @@ test_that("an include_entities grounding INDRA can't name stops", {
         "INDRA has no name for these include_entities.*HGNC:99999999")
 })
 
-test_that("a neighborhood with nothing selected and nothing added stops", {
+test_that("get_network() with neighborhood_query() errors when no rows are selected and include_entities is empty", {
     expect_error(
         suppressMessages(get_network(indra_backend(),
                                      .deselect_all(.rpa_entities()),
@@ -289,7 +289,7 @@ test_that("a neighborhood with nothing selected and nothing added stops", {
                              "5" = list(reach = 1L))))
 }
 
-test_that("a neighborhood keeps one edge per statement, with partial sites", {
+test_that("get_network() with neighborhood_query() returns one edge per statement, with partial sites", {
     .mock_get_statements(.chek1_rpa2_phosphorylations())
     network <- suppressMessages(get_network(indra_backend(), .rpa_entities(),
                                             neighborhood_query()))
@@ -316,7 +316,7 @@ test_that("a neighborhood keeps one edge per statement, with partial sites", {
                              "2" = list(reach = 1L))))
 }
 
-test_that("measured_only drops statements with an agent outside the input", {
+test_that("get_network() with neighborhood_query(measured_only = TRUE) drops statements with an entity outside the input", {
     .mock_get_statements(.rpa_with_cell_cycle())
     suppressMessages(expect_message(
             network <- get_network(indra_backend(), .rpa_entities(),
@@ -326,7 +326,7 @@ test_that("measured_only drops statements with an agent outside the input", {
     expect_true(all(network$nodes$measured))
 })
 
-test_that("measured_only = FALSE keeps them as latent neighbor nodes", {
+test_that("get_network() with neighborhood_query(measured_only = FALSE) keeps entities outside the input as latent neighbor nodes", {
     .mock_get_statements(.rpa_with_cell_cycle())
     network <- suppressMessages(get_network(
         indra_backend(), .rpa_entities(),
@@ -343,7 +343,7 @@ test_that("measured_only = FALSE keeps them as latent neighbor nodes", {
 
 # --- neighborhood network ---
 
-test_that("a recovered entity is measured, not in the query, and a neighbor", {
+test_that("get_network() with neighborhood_query() marks an unselected input entity it reaches as a measured neighbor", {
     .mock_get_statements(list(RPA1 = list(
         statements = list(.complex_statement(
             "9004471569940130", list(.rpa_agents$RPA3, .rpa_agents$RPA1))),
@@ -361,7 +361,7 @@ test_that("a recovered entity is measured, not in the query, and a neighbor", {
     expect_equal(rpa1$node_role, "passed_cutoffs")
 })
 
-test_that("a statement returned for two selected entities is one edge", {
+test_that("get_network() with neighborhood_query() returns one edge for a statement returned for two selected entities", {
     shared <- .complex_statement("7", list(.rpa_agents$RPA1,
                                            .rpa_agents$RPA2))
     counts <- list("7" = list(biogrid = 4L))
@@ -374,7 +374,7 @@ test_that("a statement returned for two selected entities is one edge", {
     expect_equal(network$edges$statement_id, "7")
 })
 
-test_that("get_network() prints the neighborhood question", {
+test_that("get_network() with neighborhood_query() prints a message that describes the query", {
     .mock_get_statements(.rpa_with_cell_cycle())
     suppressMessages(expect_message(
             get_network(indra_backend(), .rpa_entities(), neighborhood_query()),
@@ -382,7 +382,7 @@ test_that("get_network() prints the neighborhood question", {
                   "linked to each of 3 selected proteins\\?")))
 })
 
-test_that("the neighborhood filters apply to the parsed statements", {
+test_that("get_network() with neighborhood_query() applies the interaction, evidence, source, and confidence filters", {
     .mock_get_statements(.rpa_with_cell_cycle())
     network <- suppressMessages(get_network(
         indra_backend(), .rpa_entities(),
@@ -395,14 +395,14 @@ test_that("the neighborhood filters apply to the parsed statements", {
         min_evidence = 3)), "No edges remain")
 })
 
-test_that("an empty neighborhood stops with no edges", {
+test_that("get_network() with neighborhood_query() errors when INDRA returns no statements", {
     .mock_get_statements(list())
     expect_error(suppressMessages(
         get_network(indra_backend(), .rpa_entities(), neighborhood_query())),
         "No edges remain")
 })
 
-test_that("the neighborhood network records its provenance", {
+test_that("get_network() with neighborhood_query() records the query type, retrieval time, and measured_only in the provenance", {
     .mock_get_statements(.rpa_with_cell_cycle())
     network <- suppressMessages(
         get_network(indra_backend(), .rpa_entities(), neighborhood_query()))
@@ -413,7 +413,7 @@ test_that("the neighborhood network records its provenance", {
     expect_true(parameters$measured_only)
 })
 
-test_that("a neighborhood network merges with a subnetwork network", {
+test_that("merge_networks() combines a neighborhood network with a subnetwork network", {
     .mock_get_statements(list(RPA1 = list(
         statements = list(
             .complex_statement("5", list(.rpa_agents$RPA3,
@@ -439,7 +439,7 @@ test_that("a neighborhood network merges with a subnetwork network", {
 
 # --- recorded test cases ---
 
-test_that("test case 1 (RPA): the neighborhood recovers RPA3", {
+test_that("get_network() with neighborhood_query() recovers RPA3 from CHEK1, RPA1, and RPA2 in the recorded RPA case", {
     fixture <- .read_query_type_fixture("rpa")
     .mock_query_type_fixture(fixture)
     entities <- .query_type_case_entities("rpa", fixture)
@@ -461,7 +461,7 @@ test_that("test case 1 (RPA): the neighborhood recovers RPA3", {
     expect_true(all(network$nodes$measured))
 })
 
-test_that("test case 2 (UTP-B): the neighborhood recovers a recorded set", {
+test_that("get_network() with neighborhood_query() recovers PWP2, TBL3, UTP18, and WDR36 in the recorded UTP-B case", {
     fixture <- .read_query_type_fixture("utp")
     .mock_query_type_fixture(fixture)
     entities <- .query_type_case_entities("utp", fixture)
@@ -470,12 +470,12 @@ test_that("test case 2 (UTP-B): the neighborhood recovers a recorded set", {
     expect_no_error(validate_network(network))
     not_selected <- .query_type_cases$utp$not_selected
     recovered <- sort(intersect(network$nodes$id, not_selected))
-    expect_snapshot(recovered)
+    expect_equal(recovered, c("PWP2", "TBL3", "UTP18", "WDR36"))
 })
 
 # --- live ---
 
-test_that("live: the neighborhood recovers RPA3 from CHEK1, RPA1, and RPA2", {
+test_that("get_network() with neighborhood_query() recovers RPA3 from CHEK1, RPA1, and RPA2 in live INDRA", {
     skip_on_cran()
     skip_on_bioc()
     skip_if_offline("discovery.indra.bio")
