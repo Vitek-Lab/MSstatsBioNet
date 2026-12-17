@@ -463,12 +463,14 @@ test_that("the new API is exported", {
     expect_false(any(c("build_grounding_table", "parse_ptm_sites") %in% exports))
 })
 
-test_that("backend_capabilities() for INDRA lists the subnetwork and neighborhood queries and the supported options", {
+test_that("backend_capabilities() for INDRA lists the subnetwork, neighborhood, and literature-expanded subnetwork queries and the supported options", {
     capabilities <- backend_capabilities(indra_backend())
     expect_named(capabilities, c("query_types", "id_conversions",
                                  "entity_properties", "interaction_types",
                                  "evidence_sources", "max_nodes"))
-    expect_equal(capabilities$query_types, c("subnetwork", "neighborhood"))
+    expect_equal(capabilities$query_types,
+                 c("subnetwork", "neighborhood",
+                   "literature_expanded_subnetwork"))
     expect_equal(capabilities$id_conversions$protein,
                  c("uniprot", "uniprot_mnemonic", "hgnc_symbol"))
     expect_setequal(capabilities$entity_properties,

@@ -24,19 +24,6 @@ test_that("backend_capabilities() for INDRA lists the neighborhood query with no
 
 # --- size ---
 
-# n selected entities and one that is not
-.select_n_entities <- function(n) {
-    symbols <- paste0("GENE", seq_len(n + 1))
-    input <- data.frame(Protein = symbols, log2FC = 1,
-                        adj.pvalue = c(rep(0.001, n), 0.9))
-    entities <- prepare_entities(input, entity_type = "protein",
-                                 id_type = "hgnc_symbol")
-    entities$namespace <- "HGNC"
-    entities$entity_id <- as.character(seq_along(symbols))
-    entities$entity_name <- symbols
-    select_entities(entities, pvalue_cutoff = 0.05)
-}
-
 test_that("get_network() with neighborhood_query() sends one request per selected entity, with no size limit", {
     entities <- .select_n_entities(450)
     statement <- .complex_statement(

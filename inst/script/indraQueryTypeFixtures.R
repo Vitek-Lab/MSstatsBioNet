@@ -1,8 +1,8 @@
-# Records the live INDRA CoGEx get_statements responses behind
-# neighborhood_query() for the two test cases of the INDRA query tests, and
-# saves them, trimmed, to
-# tests/testthat/_fixtures/indra/neighborhood_<case>.json. The unit tests
-# replay them without network access.
+# Records the live INDRA CoGEx responses behind neighborhood_query() and
+# literature_expanded_subnetwork_query() for the two test cases of the INDRA
+# query tests, and saves them, trimmed, to
+# tests/testthat/_fixtures/indra/neighborhood_<case>.json and
+# literature_<case>.json. The unit tests replay them without network access.
 #
 # Test cases:
 #   rpa: CHEK1, RPA1, RPA2 selected; RPA3 measured but not selected.
@@ -10,7 +10,7 @@
 #        UTP18, PWP2, WDR3, TBL3 measured but not selected (UTP-B / SSU
 #        processome).
 #
-# Run from the package root:
+# Run from the package root (takes several minutes: one request per paper):
 #   Rscript inst/script/indraQueryTypeFixtures.R
 
 devtools::load_all(quiet = TRUE)
@@ -105,16 +105,104 @@ record_case <- function(case_name) {
         Sys.sleep(INDRA_REQUEST_PAUSE)
     }
 
-    fixture <- list(
-        recorded_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
-        entities = entities[, c("id", "entity_type", "id_type", "namespace",
-                                "entity_id", "entity_name", "logFC",
-                                "adj.pvalue", "included_in_query",
-                                "user_added")],
-        get_statements = get_statements)
+    entity_columns <- entities[, c("id", "entity_type", "id_type",
+                                   "namespace", "entity_id", "entity_name",
+                                   "logFC", "adj.pvalue",
+                                   "included_in_query", "user_added")]
+    recorded_at <- format(Sys.time(), tz = "UTC", usetz = TRUE)
+    save_fixture(list(recorded_at = recorded_at, entities = entity_columns,
+                      get_statements = get_statements),
+                 "neighborhood", case_name)
+
+    # Literature expansion: subnetwork, its PMIDs, their statements, and
+    # the metadata of the added statements
+    subnetwork <- .call_indra_cogex_subnetwork_relations(
+        selected$namespace, selected$entity_id, NULL, cogex_url)
+    hashes <- unique(vapply(subnetwork, function(relation) {
+        as.character(jsonlite::fromJSON(relation$data$stmt_json)$matches_hash)
+    }, character(1)))
+    pmids_for_hashes <- .call_indra_cogex_pmids_for_stmt_hashes(hashes,
+                                                                cogex_url)
+    stmts_for_pmids <- list()
+    for (pmid in unique(unlist(pmids_for_hashes, use.names = FALSE))) {
+        stmts_for_pmids[[pmid]] <- tryCatch(
+            .call_indra_cogex_stmts_for_pmids(pmid, cogex_url),
+            error = function(e) list())
+        Sys.sleep(INDRA_REQUEST_PAUSE)
+    }
+    stmts_meta <- list()
+    for (batch in .split_into_batches(
+            setdiff(unique(unlist(lapply(stmts_for_pmids,
+                                         .get_statement_hashes))), hashes),
+            INDRA_HASHES_PER_REQUEST)) {
+        stmts_meta <- c(stmts_meta,
+                        .call_indra_cogex_stmts_meta_for_stmt_hashes(
+                            batch, cogex_url))
+    }
+    save_fixture(
+        trim_literature_fixture(
+            list(recorded_at = recorded_at, entities = entity_columns,
+                 subnetwork = subnetwork,
+                 pmids_for_hashes = pmids_for_hashes,
+                 stmts_for_pmids = stmts_for_pmids,
+                 stmts_meta = stmts_meta),
+            entities),
+        "literature", case_name)
+}
+
+RELATION_DATA_FIELDS <- c("stmt_type", "belief", "evidence_count",
+                          "source_counts", "stmt_json")
+META_DATA_FIELDS <- c("stmt_hash", "evidence_count", "source_counts",
+                      "belief")
+
+# A subnetwork relation with only the fields the subnetwork pipeline reads
+trim_relation <- function(relation) {
+    statement <- jsonlite::fromJSON(relation$data$stmt_json,
+                                    simplifyVector = FALSE,
+                                    bigint_as_char = TRUE)
+    relation$data <- relation$data[intersect(RELATION_DATA_FIELDS,
+                                             names(relation$data))]
+    relation$data$stmt_json <- as.character(jsonlite::toJSON(
+        statement[intersect(STATEMENT_FIELDS, names(statement))],
+        auto_unbox = TRUE, digits = NA))
+    relation
+}
+
+# Keep the statements each paper adds inside the input, once each (the
+# query drops the statements of the subnetwork edges and duplicates), the
+# papers that add one, and the metadata of the added statements
+trim_literature_fixture <- function(fixture, entities) {
+    lookup <- .build_grounding_lookup(entities)
+    fixture$subnetwork <- lapply(fixture$subnetwork, trim_relation)
+    base_hashes <- unique(.constructEdgesDataFrame(
+        fixture$subnetwork, lookup, "subnetwork")$statement_id)
+    seen <- base_hashes
+    for (pmid in names(fixture$stmts_for_pmids)) {
+        statements <- fixture$stmts_for_pmids[[pmid]]
+        hashes <- .get_statement_hashes(statements)
+        keep <- !hashes %in% seen & !duplicated(hashes) &
+            .check_statements_in_entities(statements, lookup, TRUE)
+        seen <- c(seen, hashes[keep])
+        fixture$stmts_for_pmids[[pmid]] <- lapply(statements[keep],
+                                                  trim_statement_fields)
+    }
+    fixture$stmts_for_pmids <- Filter(length, fixture$stmts_for_pmids)
+    added <- setdiff(seen, base_hashes)
+    meta_hashes <- vapply(fixture$stmts_meta, function(record) {
+        as.character(record$data$stmt_hash)
+    }, character(1))
+    keep_meta <- meta_hashes %in% added & !duplicated(meta_hashes)
+    fixture$stmts_meta <- lapply(fixture$stmts_meta[keep_meta],
+                                 function(record) {
+        list(data = record$data[intersect(META_DATA_FIELDS,
+                                          names(record$data))])
+    })
+    fixture
+}
+
+save_fixture <- function(fixture, query, case_name) {
     dir.create(FIXTURE_DIR, recursive = TRUE, showWarnings = FALSE)
-    path <- file.path(FIXTURE_DIR, paste0("neighborhood_", case_name,
-                                          ".json"))
+    path <- file.path(FIXTURE_DIR, paste0(query, "_", case_name, ".json"))
     jsonlite::write_json(fixture, path, auto_unbox = TRUE, null = "null",
                          digits = NA, dataframe = "rows", pretty = 1)
     message("Saved ", path)

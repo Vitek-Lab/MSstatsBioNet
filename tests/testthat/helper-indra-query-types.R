@@ -13,10 +13,19 @@
                                 "TBL3"))
 )
 
-.read_query_type_fixture <- function(case_name) {
-    path <- test_path("_fixtures", "indra",
-                      paste0("neighborhood_", case_name, ".json"))
-    jsonlite::read_json(path, bigint_as_char = TRUE)
+# The recorded responses of a test case, from one fixture file per query;
+# with several queries, their fields are combined
+.read_query_type_fixture <- function(case_name,
+                                     query = c("neighborhood", "literature")) {
+    fixture <- list()
+    for (query_name in query) {
+        path <- test_path("_fixtures", "indra",
+                          paste0(query_name, "_", case_name, ".json"))
+        recorded <- jsonlite::read_json(path, bigint_as_char = TRUE)
+        new_fields <- setdiff(names(recorded), names(fixture))
+        fixture[new_fields] <- recorded[new_fields]
+    }
+    fixture
 }
 
 # The entity table of a test case, with the groundings recorded in the
@@ -55,8 +64,21 @@
         },
         .call_indra_cogex_subnetwork_relations = function(
                 namespaces, ids, force_include_other, cogex_url) {
-            .fixture_subnetwork_relations(fixture,
-                                          paste(namespaces, ids, sep = ":"))
+            fixture$subnetwork
+        },
+        .call_indra_cogex_pmids_for_stmt_hashes = function(statement_ids,
+                                                           cogex_url) {
+            fixture$pmids_for_hashes[intersect(
+                statement_ids, names(fixture$pmids_for_hashes))]
+        },
+        .call_indra_cogex_stmts_for_pmids = function(pmids, cogex_url) {
+            as.list(unlist(unname(fixture$stmts_for_pmids[pmids]),
+                           recursive = FALSE))
+        },
+        .call_indra_cogex_stmts_meta_for_stmt_hashes = function(statement_ids,
+                                                                cogex_url) {
+            Filter(function(record) record$data$stmt_hash %in% statement_ids,
+                   fixture$stmts_meta)
         },
         .pause_between_requests = function() NULL,
         .get_current_time = function() .query_type_retrieval_time(),
@@ -64,24 +86,57 @@
     )
 }
 
-.fixture_subnetwork_relations <- function(fixture, queried_keys) {
-    lookup <- list(rows_by_grounding = stats::setNames(
-        rep(list(1L), length(queried_keys)), queried_keys))
-    responses <- unname(fixture$get_statements)
-    statements <- unlist(lapply(responses, `[[`, "statements"),
-                         recursive = FALSE)
-    statements <- statements[!duplicated(.get_statement_hashes(statements))]
-    source_counts <- unlist(lapply(responses, `[[`, "source_counts"),
-                            recursive = FALSE)
-    relations <- .convert_statements_to_relations(
-        statements, lookup,
-        .get_metadata_from_source_counts(
-            source_counts[!duplicated(names(source_counts))]))
-    Filter(function(relation) {
-        all(paste(c(relation$source_ns, relation$target_ns),
-                  c(relation$source_id, relation$target_id),
-                  sep = ":") %in% queried_keys)
-    }, relations)
+# Mocks the literature expansion of the RPA entities with hand-built
+# responses: the subnetwork is one RPA1-RPA2 Complex (hash "100"). A paper
+# whose response is "fail" fails. Returns an environment whose `pmids`
+# records the papers asked for.
+.mock_literature_expansion <- function(pmids_for_hashes, stmts_for_pmids,
+                                       stmts_meta = list(),
+                                       env = parent.frame()) {
+    calls <- new.env()
+    calls$pmids <- character(0)
+    local_mocked_bindings(
+        .call_indra_cogex_subnetwork_relations = function(
+                namespaces, ids, force_include_other, cogex_url) {
+            list(.subnetwork_relation("100", "RPA1", "RPA2", "10289",
+                                      "10290"))
+        },
+        .call_indra_cogex_pmids_for_stmt_hashes = function(statement_ids,
+                                                           cogex_url) {
+            pmids_for_hashes[intersect(statement_ids,
+                                       names(pmids_for_hashes))]
+        },
+        .call_indra_cogex_stmts_for_pmids = function(pmids, cogex_url) {
+            calls$pmids <- c(calls$pmids, pmids)
+            response <- stmts_for_pmids[[pmids]]
+            if (identical(response, "fail")) {
+                stop("HTTP status 504")
+            }
+            response
+        },
+        .call_indra_cogex_stmts_meta_for_stmt_hashes = function(statement_ids,
+                                                                cogex_url) {
+            Filter(function(record) record$data$stmt_hash %in% statement_ids,
+                   stmts_meta)
+        },
+        .pause_between_requests = function() NULL,
+        .get_current_time = function() .query_type_retrieval_time(),
+        .env = env
+    )
+    calls
+}
+
+# One indra_subnetwork_relations record of a Complex between two HGNC
+# proteins
+.subnetwork_relation <- function(hash, source, target, source_id, target_id,
+                                 evidence_count = 2L) {
+    list(source_ns = "HGNC", source_id = source_id, source_name = source,
+         target_ns = "HGNC", target_id = target_id, target_name = target,
+         data = list(stmt_type = "Complex", belief = 0.95,
+                     evidence_count = evidence_count,
+                     source_counts = '{"biogrid": 2}',
+                     stmt_json = paste0('{"type": "Complex", "matches_hash": "',
+                                        hash, '"}')))
 }
 
 # Mocks get_statements with hand-built responses, by agent name. Returns
@@ -137,6 +192,23 @@
     statement$residue <- residue
     statement$position <- position
     statement
+}
+
+# n selected entities (GENE1, GENE2, ...), user_added more forced in, and
+# one that is not selected
+.select_n_entities <- function(n, user_added = 0) {
+    symbols <- paste0("GENE", seq_len(n + user_added + 1))
+    input <- data.frame(Protein = symbols, log2FC = 1,
+                        adj.pvalue = c(rep(0.001, n),
+                                       rep(0.9, user_added + 1)))
+    entities <- prepare_entities(input, entity_type = "protein",
+                                 id_type = "hgnc_symbol")
+    entities$namespace <- "HGNC"
+    entities$entity_id <- as.character(seq_along(symbols))
+    entities$entity_name <- symbols
+    select_entities(entities, pvalue_cutoff = 0.05,
+                    force_include = utils::head(symbols[-seq_len(n)],
+                                                user_added))
 }
 
 # CHEK1, RPA1, and RPA2 selected; RPA3 measured, not selected

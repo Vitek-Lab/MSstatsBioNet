@@ -1,0 +1,2924 @@
+{
+ "recorded_at": "2026-12-01 16:03:17 UTC",
+ "entities": [
+  {
+   "id": "CHEK1",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "1925",
+   "entity_name": "CHEK1",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "RPA1",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC;HGNC",
+   "entity_id": "10289;17264",
+   "entity_name": "RPA1;POLR1A",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "RPA2",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC;HGNC",
+   "entity_id": "10290;20454",
+   "entity_name": "RPA2;POLR1B",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "RPA3",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "10291",
+   "entity_name": "RPA3",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  }
+ ],
+ "subnetwork": [
+  {
+   "data": {
+    "stmt_type": "Dephosphorylation",
+    "belief": 0.493212948881789,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Dephosphorylation\",\"matches_hash\":\"-10882782379218639\",\"belief\":0.493212948881789,\"residue\":\"S\",\"position\":\"345\"}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Dephosphorylation",
+    "belief": 0.493212948881789,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Dephosphorylation\",\"matches_hash\":\"-28824006899253340\",\"belief\":0.493212948881789}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Dephosphorylation",
+    "belief": 0.507739839705196,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "stmt_json": "{\"type\":\"Dephosphorylation\",\"matches_hash\":\"9751777159668901\",\"belief\":0.507739839705196}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.584089369347599,
+    "evidence_count": 3,
+    "source_counts": "{\"medscan\": 1, \"reach\": 2}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"21798384286381486\",\"belief\":0.584089369347599}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.371522257329691,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"-22751136463918078\",\"belief\":0.371522257329691}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.616509292034088,
+    "evidence_count": 4,
+    "source_counts": "{\"reach\": 4}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"6298771024467860\",\"belief\":0.616509292034088}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.630227673881418,
+    "evidence_count": 5,
+    "source_counts": "{\"reach\": 4, \"rlimsp\": 1}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"32138772338254547\",\"belief\":0.630227673881418}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1249944023031785\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"10931024449901979\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Dephosphorylation",
+    "belief": 0.493212948881789,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Dephosphorylation\",\"matches_hash\":\"-13278197436257325\",\"belief\":0.493212948881789}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.607951711622853,
+    "evidence_count": 4,
+    "source_counts": "{\"medscan\": 1, \"reach\": 3}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"24664989517906511\",\"belief\":0.607951711622853}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.565177305878659,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"7617204455309099\",\"belief\":0.565177305878659}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "1925",
+   "target_name": "CHEK1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"3930546725981436\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "20454",
+   "source_name": "POLR1B",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.67244066370916,
+    "evidence_count": 6,
+    "source_counts": "{\"reach\": 2, \"sparser\": 4}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"-17616319064570613\",\"belief\":0.67244066370916}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"10931024449901979\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1249944023031785\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Dephosphorylation",
+    "belief": 0.493212948881789,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Dephosphorylation\",\"matches_hash\":\"-27451155231684541\",\"belief\":0.493212948881789}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.435740262093674,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"-26171311063330956\",\"belief\":0.435740262093674}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Dephosphorylation",
+    "belief": 0.49186393115697,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Dephosphorylation\",\"matches_hash\":\"34067156926388805\",\"belief\":0.49186393115697}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.371522257329691,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"6781927349063672\",\"belief\":0.371522257329691}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "DecreaseAmount",
+    "belief": 0.503458008821996,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "stmt_json": "{\"type\":\"DecreaseAmount\",\"matches_hash\":\"19504515028056324\",\"belief\":0.503458008821996}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "DecreaseAmount",
+    "belief": 0.473857498700817,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"DecreaseAmount\",\"matches_hash\":\"19469598255678435\",\"belief\":0.473857498700817}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "DecreaseAmount",
+    "belief": 0.473857498700817,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"DecreaseAmount\",\"matches_hash\":\"29592422859505796\",\"belief\":0.473857498700817}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.441075581962094,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"9733705961678185\",\"belief\":0.441075581962094}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.766167809198475,
+    "evidence_count": 3,
+    "source_counts": "{\"reach\": 2, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"5520422581820967\",\"belief\":0.766167809198475}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.457164856742931,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"30344798577889284\",\"belief\":0.457164856742931}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "DecreaseAmount",
+    "belief": 0.473857498700817,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"DecreaseAmount\",\"matches_hash\":\"-26154972890037621\",\"belief\":0.473857498700817}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.371522257329691,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"-28607538216070430\",\"belief\":0.371522257329691}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.435740262093674,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"-8801706773892063\",\"belief\":0.435740262093674}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.53216396052901,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"-26373863883146744\",\"belief\":0.53216396052901}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.422856899694916,
+    "evidence_count": 3,
+    "source_counts": "{\"sparser\": 3}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-22090951008156859\",\"belief\":0.422856899694916}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-13464187820741165\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.648627966917376,
+    "evidence_count": 1,
+    "source_counts": "{\"medscan\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-33367362638354509\",\"belief\":0.648627966917376}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-3575015446332869\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-22312364607664880\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"9594233438891486\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.858553040265754,
+    "evidence_count": 145,
+    "source_counts": "{\"sparser\": 75, \"medscan\": 3, \"reach\": 27, \"biogrid\": 38, \"hprd\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1997226745235730\",\"belief\":0.858553040265754}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-33440540264321973\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.371522257329691,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"28217779173878516\",\"belief\":0.371522257329691}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.424473743512952,
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"33295504293014885\",\"belief\":0.424473743512952}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.683509936094016,
+    "evidence_count": 1,
+    "source_counts": "{\"hprd\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"33508878221032997\",\"belief\":0.683509936094016}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.643322403114251,
+    "evidence_count": 17,
+    "source_counts": "{\"sparser\": 14, \"reach\": 3}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-13459572156018780\",\"belief\":0.643322403114251}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11178403365504330\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.407306540435092,
+    "evidence_count": 4,
+    "source_counts": "{\"sparser\": 4}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-22703401089244141\",\"belief\":0.407306540435092}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.441075581962094,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"-10716953145329378\",\"belief\":0.441075581962094}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "10290",
+   "target_name": "RPA2",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.821231967894004,
+    "evidence_count": 24,
+    "source_counts": "{\"reach\": 4, \"sparser\": 6, \"biogrid\": 14}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-3680376011862703\",\"belief\":0.821231967894004}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "20454",
+   "source_name": "POLR1B",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.441075581962094,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"-7604004389960833\",\"belief\":0.441075581962094}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "20454",
+   "source_name": "POLR1B",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.366802866136463,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"-1552193896112257\",\"belief\":0.366802866136463}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "20454",
+   "source_name": "POLR1B",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.766167809198475,
+    "evidence_count": 3,
+    "source_counts": "{\"reach\": 2, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"5520422581820967\",\"belief\":0.766167809198475}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.801453355820981,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 1, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"34522569938103851\",\"belief\":0.801453355820981}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.457164856742931,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"30344798577889284\",\"belief\":0.457164856742931}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "IncreaseAmount",
+    "belief": 0.484452688035108,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"IncreaseAmount\",\"matches_hash\":\"7845237592500663\",\"belief\":0.484452688035108}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "DecreaseAmount",
+    "belief": 0.473857498700817,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"DecreaseAmount\",\"matches_hash\":\"-17021992484103864\",\"belief\":0.473857498700817}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "17264",
+   "target_name": "POLR1A",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.821231967894004,
+    "evidence_count": 24,
+    "source_counts": "{\"reach\": 4, \"sparser\": 6, \"biogrid\": 14}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-3680376011862703\",\"belief\":0.821231967894004}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "20454",
+   "target_name": "POLR1B",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"34250155754887293\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10289",
+   "source_name": "RPA1",
+   "source_ns": "HGNC",
+   "target_id": "20454",
+   "target_name": "POLR1B",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"3930546725981436\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "20454",
+   "target_name": "POLR1B",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"34250155754887293\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "20454",
+   "source_name": "POLR1B",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.435740262093674,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"-891482891587470\",\"belief\":0.435740262093674}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.837770950702727,
+    "evidence_count": 17,
+    "source_counts": "{\"sparser\": 10, \"reach\": 5, \"rlimsp\": 2}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"22039018332715694\",\"belief\":0.837770950702727}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1925",
+   "source_name": "CHEK1",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.801453355820981,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 1, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"34522569938103851\",\"belief\":0.801453355820981}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "17264",
+   "source_name": "POLR1A",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"9594233438891486\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11178403365504330\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "DecreaseAmount",
+    "belief": 0.473857498700817,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"DecreaseAmount\",\"matches_hash\":\"15345868735922810\",\"belief\":0.473857498700817}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Phosphorylation",
+    "belief": 0.551737457879684,
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 1, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Phosphorylation\",\"matches_hash\":\"13470408867315939\",\"belief\":0.551737457879684}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "IncreaseAmount",
+    "belief": 0.484452688035108,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"IncreaseAmount\",\"matches_hash\":\"-19996999056540476\",\"belief\":0.484452688035108}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-3575015446332869\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.422856899694916,
+    "evidence_count": 3,
+    "source_counts": "{\"sparser\": 3}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-22090951008156859\",\"belief\":0.422856899694916}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-13464187820741165\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.648627966917376,
+    "evidence_count": 1,
+    "source_counts": "{\"medscan\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-33367362638354509\",\"belief\":0.648627966917376}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-22312364607664880\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Inhibition",
+    "belief": 0.582001820883047,
+    "evidence_count": 1,
+    "source_counts": "{\"medscan\": 1}",
+    "stmt_json": "{\"type\":\"Inhibition\",\"matches_hash\":\"29836052924506081\",\"belief\":0.582001820883047}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.424473743512952,
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"33295504293014885\",\"belief\":0.424473743512952}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Activation",
+    "belief": 0.534617858154391,
+    "evidence_count": 1,
+    "source_counts": "{\"medscan\": 1}",
+    "stmt_json": "{\"type\":\"Activation\",\"matches_hash\":\"-4732373141234995\",\"belief\":0.534617858154391}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.858553040265754,
+    "evidence_count": 145,
+    "source_counts": "{\"sparser\": 75, \"medscan\": 3, \"reach\": 27, \"biogrid\": 38, \"hprd\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1997226745235730\",\"belief\":0.858553040265754}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.407306540435092,
+    "evidence_count": 4,
+    "source_counts": "{\"sparser\": 4}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-22703401089244141\",\"belief\":0.407306540435092}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.643322403114251,
+    "evidence_count": 17,
+    "source_counts": "{\"sparser\": 14, \"reach\": 3}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-13459572156018780\",\"belief\":0.643322403114251}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.44433501227096,
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-33440540264321973\",\"belief\":0.44433501227096}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.683509936094016,
+    "evidence_count": 1,
+    "source_counts": "{\"hprd\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"33508878221032997\",\"belief\":0.683509936094016}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "10290",
+   "source_name": "RPA2",
+   "source_ns": "HGNC",
+   "target_id": "10289",
+   "target_name": "RPA1",
+   "target_ns": "HGNC"
+  }
+ ],
+ "pmids_for_hashes": {
+  "-33440540264321973": [
+   "22977173"
+  ],
+  "-33367362638354509": [
+   "20587534"
+  ],
+  "-28824006899253340": [
+   "25916848"
+  ],
+  "-28607538216070430": [
+   "33812231"
+  ],
+  "-27451155231684541": [
+   "37244033"
+  ],
+  "-26171311063330956": [
+   "26271993"
+  ],
+  "-26154972890037621": [
+   "34902432"
+  ],
+  "-22751136463918078": [
+   "27398742"
+  ],
+  "-22703401089244141": [
+   "21901111",
+   "15279788"
+  ],
+  "-22312364607664880": [
+   "20545304"
+  ],
+  "-22090951008156859": [
+   "21148310",
+   "32235701",
+   "25757193"
+  ],
+  "-19996999056540476": [
+   "8491730"
+  ],
+  "-17616319064570613": [
+   "22222428",
+   "16412704"
+  ],
+  "-17021992484103864": [
+   "40058233"
+  ],
+  "-13464187820741165": [
+   "22977173"
+  ],
+  "-13459572156018780": [
+   "28623093",
+   "17303118",
+   "21950380",
+   "20832719",
+   "16846524",
+   "26692152",
+   "26474068",
+   "31123866",
+   "32223892",
+   "31473101",
+   "33500419",
+   "27401551",
+   "32232159",
+   "33179522",
+   "32580485",
+   "19586055",
+   "22977173"
+  ],
+  "-13278197436257325": [
+   "39281567"
+  ],
+  "-11178403365504330": [
+   "24204272"
+  ],
+  "-10882782379218639": [
+   "15620706"
+  ],
+  "-10716953145329378": [
+   "24747047"
+  ],
+  "-8801706773892063": [
+   "19671522"
+  ],
+  "-7604004389960833": [
+   "29642000"
+  ],
+  "-4732373141234995": [
+   "25542993"
+  ],
+  "-3680376011862703": [
+   "19214185",
+   "22939629",
+   "26344197",
+   "26496610",
+   "26399832",
+   "24207024",
+   "24981860",
+   "35271311",
+   "35831314",
+   "36271492",
+   "39358380",
+   "31839598",
+   "40437099",
+   "29642000",
+   "36372232",
+   "37167337",
+   "35422389",
+   "24434211"
+  ],
+  "-3575015446332869": [
+   "25499885"
+  ],
+  "-1552193896112257": [
+   "29642000",
+   "36372232"
+  ],
+  "-891482891587470": [
+   "26271993"
+  ],
+  "1249944023031785": [
+   "35982897"
+  ],
+  "1997226745235730": [
+   "11927569",
+   "10064605",
+   "21504906",
+   "22939629",
+   "26186194",
+   "22863883",
+   "25499885",
+   "26344197",
+   "26496610",
+   "26474068",
+   "28514442",
+   "28575657",
+   "30279242",
+   "8663296",
+   "20679368",
+   "27723720",
+   "24126761",
+   "32296183",
+   "24981860",
+   "33961781",
+   "8663111",
+   "24443570",
+   "28854355",
+   "35831314",
+   "34591612",
+   "37827155",
+   "22977173",
+   "34074749",
+   "9461578",
+   "12754299",
+   "20587534",
+   "20515732",
+   "21901111",
+   "17361204",
+   "24314665",
+   "18801373",
+   "26858742",
+   "30044093",
+   "19671522",
+   "19748362",
+   "19010961",
+   "28934470",
+   "24747047",
+   "22379092",
+   "20826342",
+   "27818175",
+   "18202016",
+   "17182628",
+   "26823958",
+   "30157471",
+   "21496876",
+   "23140133",
+   "19056467",
+   "17764802",
+   "33023278",
+   "33453846",
+   "33704464",
+   "33476370",
+   "34395442",
+   "33127641",
+   "31757956",
+   "34355021",
+   "36358677",
+   "36551291",
+   "32853826",
+   "36769124",
+   "36945624",
+   "36997566",
+   "37216274",
+   "37200372",
+   "37378431",
+   "38472229",
+   "38416570",
+   "39125953",
+   "37155876",
+   "35338919",
+   "29665433",
+   "36702126",
+   "39623140",
+   "35969784",
+   "38360091",
+   "19586055",
+   "20885790",
+   "26520106"
+  ],
+  "3930546725981436": [
+   "24332808",
+   "37827155"
+  ],
+  "5520422581820967": [
+   "37827155",
+   "35439302",
+   "36769124"
+  ],
+  "6298771024467860": [
+   "25916848",
+   "33837287"
+  ],
+  "6781927349063672": [
+   "35247877"
+  ],
+  "7617204455309099": [
+   "38137027"
+  ],
+  "7845237592500663": [
+   "31582797"
+  ],
+  "9594233438891486": [
+   "19748362"
+  ],
+  "9733705961678185": [
+   "26271993"
+  ],
+  "9751777159668901": [
+   "25916848",
+   "25498946"
+  ],
+  "10931024449901979": [
+   "30666155"
+  ],
+  "13470408867315939": [
+   "20705237",
+   "23383325"
+  ],
+  "15345868735922810": [
+   "21858012"
+  ],
+  "19469598255678435": [
+   "38137027"
+  ],
+  "19504515028056324": [
+   "32522823",
+   "35684504"
+  ],
+  "21798384286381486": [
+   "21504906",
+   "35247877",
+   "38169561"
+  ],
+  "22039018332715694": [
+   "16412704",
+   "22977173",
+   "25916848"
+  ],
+  "24664989517906511": [
+   "27940557",
+   "24819595",
+   "26271993",
+   "33740539"
+  ],
+  "28217779173878516": [
+   "20587534"
+  ],
+  "29592422859505796": [
+   "38137027"
+  ],
+  "29836052924506081": [
+   "19586055"
+  ],
+  "30344798577889284": [
+   "31085591",
+   "33812231"
+  ],
+  "32138772338254547": [
+   "26271993",
+   "37205570",
+   "38821952",
+   "37682991",
+   "39281567"
+  ],
+  "33295504293014885": [
+   "12139939",
+   "20515732"
+  ],
+  "33508878221032997": [
+   "12754299"
+  ],
+  "34067156926388805": [
+   "22222428"
+  ],
+  "34250155754887293": [
+   "24332808",
+   "37827155"
+  ],
+  "34522569938103851": [
+   "37827155",
+   "39198715"
+  ]
+ },
+ "stmts_for_pmids": {
+  "22977173": [
+   {
+    "type": "Complex",
+    "matches_hash": "-13464187820741165",
+    "belief": 0.44433501227096,
+    "members": [
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-22109335115958449",
+    "belief": 0.44433501227096,
+    "members": [
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "9004471569940130",
+    "belief": 0.899103388480868,
+    "members": [
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-10543675559792578",
+    "belief": 0.44433501227096,
+    "members": [
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-33440540264321973",
+    "belief": 0.44433501227096,
+    "members": [
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-13459572156018780",
+    "belief": 0.643322403114251,
+    "members": [
+     {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     },
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   },
+   {
+    "type": "Dephosphorylation",
+    "matches_hash": "-270451412218923",
+    "belief": 0.458452601128497,
+    "residue": "T",
+    "position": "21",
+    "enz": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "sub": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   },
+   {
+    "type": "Dephosphorylation",
+    "matches_hash": "-9896575319343387",
+    "belief": 0.458452601128497,
+    "residue": "S",
+    "position": "33",
+    "enz": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "sub": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   }
+  ],
+  "25916848": [
+   {
+    "type": "Dephosphorylation",
+    "matches_hash": "-28824006899253340",
+    "belief": 0.493212948881789,
+    "enz": {
+     "name": "RPA1",
+     "db_refs": {
+      "EGID": "6117",
+      "HGNC": "10289",
+      "UP": "P27694"
+     }
+    },
+    "sub": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Activation",
+    "matches_hash": "-34283783473515324",
+    "belief": 0.77590530246194,
+    "subj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "obj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "33812231": [
+   {
+    "type": "Activation",
+    "matches_hash": "32462626007065670",
+    "belief": 0.371522257329691,
+    "subj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "obj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "30344798577889284",
+    "belief": 0.457164856742931,
+    "members": [
+     {
+      "name": "POLR1A",
+      "db_refs": {
+       "EGID": "25885",
+       "HGNC": "17264",
+       "UP": "O95602"
+      }
+     },
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "26271993": [
+   {
+    "type": "Inhibition",
+    "matches_hash": "9733705961678185",
+    "belief": 0.441075581962094,
+    "subj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "34902432": [
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "-27343404900660302",
+    "belief": 0.473857498700817,
+    "subj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "obj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "32666713653855317",
+    "belief": 0.473857498700817,
+    "subj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "IncreaseAmount",
+    "matches_hash": "-32556462996413756",
+    "belief": 0.484452688035108,
+    "subj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "IncreaseAmount",
+    "matches_hash": "-2684169238198073",
+    "belief": 0.484452688035108,
+    "subj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "obj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "17843637240517015",
+    "belief": 0.473857498700817,
+    "subj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "obj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "22222428": [
+   {
+    "type": "Dephosphorylation",
+    "matches_hash": "34067156926388805",
+    "belief": 0.49186393115697,
+    "enz": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "sub": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "40058233": [
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "-11961088657384451",
+    "belief": 0.468484802729714,
+    "subj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "obj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "26474068": [
+   {
+    "type": "Phosphorylation",
+    "matches_hash": "28509373376249260",
+    "belief": 0.915316972490308,
+    "enz": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "sub": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "15755498915164405",
+    "belief": 0.852304478580413,
+    "members": [
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   }
+  ],
+  "24747047": [
+   {
+    "type": "Inhibition",
+    "matches_hash": "-10716953145329378",
+    "belief": 0.441075581962094,
+    "subj": {
+     "name": "RPA1",
+     "db_refs": {
+      "EGID": "6117",
+      "HGNC": "10289",
+      "UP": "P27694"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "11927569": [
+   {
+    "type": "Complex",
+    "matches_hash": "-29540369912836015",
+    "belief": 0.935354084507315,
+    "members": [
+     {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     },
+     {
+      "name": "RPA1",
+      "db_refs": {
+       "EGID": "6117",
+       "HGNC": "10289",
+       "UP": "P27694"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "hprd"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-35499652631379504",
+    "belief": 0.936439747339425,
+    "members": [
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "hprd"
+     }
+    ]
+   }
+  ],
+  "24126761": [
+   {
+    "type": "Complex",
+    "matches_hash": "8939188549295016",
+    "belief": 0.830345827002143,
+    "members": [
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     },
+     {
+      "name": "RPA2",
+      "db_refs": {
+       "EGID": "6118",
+       "HGNC": "10290",
+       "UP": "P15927"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   }
+  ],
+  "37827155": [
+   {
+    "type": "Activation",
+    "matches_hash": "-2558950973212666",
+    "belief": 0.371522257329691,
+    "subj": {
+     "name": "RPA3",
+     "db_refs": {
+      "EGID": "6119",
+      "HGNC": "10291",
+      "UP": "P35244"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-3437136893146828",
+    "belief": 0.832915456183911,
+    "members": [
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     {
+      "name": "POLR1B",
+      "db_refs": {
+       "EGID": "84172",
+       "HGNC": "20454",
+       "UP": "Q9H9Y6"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "6609308879961559",
+    "belief": 0.801453355820981,
+    "members": [
+     {
+      "name": "RPA3",
+      "db_refs": {
+       "EGID": "6119",
+       "HGNC": "10291",
+       "UP": "P35244"
+      }
+     },
+     {
+      "name": "POLR1A",
+      "db_refs": {
+       "EGID": "25885",
+       "HGNC": "17264",
+       "UP": "O95602"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   }
+  ],
+  "33704464": [
+   {
+    "type": "Activation",
+    "matches_hash": "-15834777349327195",
+    "belief": 0.627139927085121,
+    "subj": {
+     "name": "RPA1",
+     "db_refs": {
+      "EGID": "6117",
+      "HGNC": "10289",
+      "UP": "P27694"
+     }
+    },
+    "obj": {
+     "name": "RPA1",
+     "db_refs": {
+      "EGID": "6117",
+      "HGNC": "10289",
+      "UP": "P27694"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Deubiquitination",
+    "matches_hash": "-33311038845774102",
+    "belief": 0.447816515914665,
+    "enz": {
+     "name": "RPA1",
+     "db_refs": {
+      "EGID": "6117",
+      "HGNC": "10289",
+      "MESH": "C497167",
+      "UP": "P27694"
+     }
+    },
+    "sub": {
+     "name": "RPA1",
+     "db_refs": {
+      "EGID": "6117",
+      "HGNC": "10289",
+      "MESH": "C497167",
+      "UP": "P27694"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "36997566": [
+   {
+    "type": "Activation",
+    "matches_hash": "-1455543316234104",
+    "belief": 0.371522257329691,
+    "subj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "obj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "24332808": [
+   {
+    "type": "Ubiquitination",
+    "matches_hash": "-17868071974477729",
+    "belief": 0.528178483357666,
+    "enz": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "sub": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "35247877": [
+   {
+    "type": "Inhibition",
+    "matches_hash": "31197923296375131",
+    "belief": 0.806923733426925,
+    "subj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "obj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "38137027": [
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "19469598255678435",
+    "belief": 0.473857498700817,
+    "subj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "Phosphorylation",
+    "matches_hash": "7617204455309099",
+    "belief": 0.565177305878659,
+    "enz": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "sub": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   },
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "29592422859505796",
+    "belief": 0.473857498700817,
+    "subj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "obj": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "31582797": [
+   {
+    "type": "IncreaseAmount",
+    "matches_hash": "-1494661394086370",
+    "belief": 0.471531563041005,
+    "subj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "obj": {
+     "name": "POLR1A",
+     "db_refs": {
+      "EGID": "25885",
+      "HGNC": "17264",
+      "UP": "O95602"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "23383325": [
+   {
+    "type": "Phosphorylation",
+    "matches_hash": "-1262751605443714",
+    "belief": 0.711360257567381,
+    "enz": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "sub": {
+     "name": "RPA2",
+     "db_refs": {
+      "EGID": "6118",
+      "HGNC": "10290",
+      "UP": "P15927"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ],
+  "35684504": [
+   {
+    "type": "DecreaseAmount",
+    "matches_hash": "-11948180835174506",
+    "belief": 0.721883003410025,
+    "subj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "obj": {
+     "name": "CHEK1",
+     "db_refs": {
+      "EGID": "1111",
+      "HGNC": "1925",
+      "UP": "O14757"
+     }
+    },
+    "evidence": [
+     {
+      "source_api": "reach"
+     }
+    ]
+   }
+  ]
+ },
+ "stmts_meta": [
+  {
+   "data": {
+    "stmt_hash": "32666713653855317",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.473857498700817
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "17843637240517015",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.473857498700817
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "32462626007065670",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.371522257329691
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-10543675559792578",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.44433501227096
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-22109335115958449",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.44433501227096
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-27343404900660302",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.473857498700817
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-11961088657384451",
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "belief": 0.468484802729714
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-32556462996413756",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.484452688035108
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-34283783473515324",
+    "evidence_count": 87,
+    "source_counts": "{\"reach\": 72, \"medscan\": 8, \"sparser\": 2, \"eidos\": 3, \"signor\": 2}",
+    "belief": 0.77590530246194
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": 9.00447156994013e+15,
+    "evidence_count": 48,
+    "source_counts": "{\"medscan\": 1, \"sparser\": 13, \"reach\": 12, \"biogrid\": 19, \"hprd\": 3}",
+    "belief": 0.899103388480868
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": -270451412218923,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 1, \"sparser\": 1}",
+    "belief": 0.458452601128497
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-9896575319343387",
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 1, \"sparser\": 1}",
+    "belief": 0.458452601128497
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "28509373376249260",
+    "evidence_count": 51,
+    "source_counts": "{\"reach\": 46, \"medscan\": 1, \"sparser\": 3, \"rlimsp\": 1}",
+    "belief": 0.915316972490308
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "15755498915164405",
+    "evidence_count": 28,
+    "source_counts": "{\"medscan\": 1, \"sparser\": 7, \"reach\": 3, \"biogrid\": 16, \"hprd\": 1}",
+    "belief": 0.852304478580413
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-29540369912836015",
+    "evidence_count": 6,
+    "source_counts": "{\"medscan\": 2, \"biogrid\": 3, \"hprd\": 1}",
+    "belief": 0.935354084507315
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-35499652631379504",
+    "evidence_count": 4,
+    "source_counts": "{\"biogrid\": 3, \"hprd\": 1}",
+    "belief": 0.936439747339425
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-15834777349327195",
+    "evidence_count": 6,
+    "source_counts": "{\"medscan\": 2, \"reach\": 4}",
+    "belief": 0.627139927085121
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-33311038845774102",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.447816515914665
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "31197923296375131",
+    "evidence_count": 43,
+    "source_counts": "{\"reach\": 32, \"medscan\": 4, \"sparser\": 7}",
+    "belief": 0.806923733426925
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-11948180835174506",
+    "evidence_count": 22,
+    "source_counts": "{\"reach\": 17, \"medscan\": 5}",
+    "belief": 0.721883003410025
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-17868071974477729",
+    "evidence_count": 1,
+    "source_counts": "{\"reach\": 1}",
+    "belief": 0.528178483357666
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": -1.49466139408637e+15,
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 2}",
+    "belief": 0.471531563041005
+   }
+  }
+ ]
+}

@@ -92,15 +92,27 @@ setMethod("get_network", signature("IndraBackend", "SubnetworkQuery"),
         network
     })
 
+#' Most rows with included_in_query = TRUE that the literature-expanded
+#' subnetwork query and random_subnetwork_baseline() take
+#'
+#' The query makes one request per paper behind the subnetwork, and the
+#' number of papers grows quickly with the selection, so it is meant for
+#' small lists for now. Raise it here when the query scales.
+#' @keywords internal
+#' @noRd
+SMALL_QUERY_MAX_SELECTED <- 15L
+
 #' Largest number of groundings one INDRA query takes, by query type
 #'
 #' CoGEx \code{indra_subnetwork_relations} takes fewer than 400, so at most
 #' 399. The neighborhood query sends one get_statements request per
-#' grounding, with no limit on their number.
+#' grounding, with no limit on their number. The literature-expanded query
+#' takes at most \code{SMALL_QUERY_MAX_SELECTED} selected rows for now.
 #' @keywords internal
 #' @noRd
 INDRA_MAX_NODES <- c(subnetwork = 399,
-                     neighborhood = Inf)
+                     neighborhood = Inf,
+                     literature_expanded_subnetwork = SMALL_QUERY_MAX_SELECTED)
 
 #' @rdname backend_capabilities
 #' @export

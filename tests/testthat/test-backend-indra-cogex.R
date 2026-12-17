@@ -83,3 +83,51 @@ test_that("statement hashes keep full precision when parsed", {
     response <- .post_indra_json("https://cogex.example.org/api/x", list())
     expect_identical(response[[1]]$matches_hash, "-33440540264321973")
 })
+
+# ----- CoGEx literature endpoints -----
+
+test_that(".call_indra_cogex_pmids_for_stmt_hashes() and .call_indra_cogex_stmts_for_pmids() send a JSON array, even for one value", {
+    sent_body <- NULL
+    sent_url <- NULL
+    local_mocked_bindings(
+        POST = function(url, body, ...) {
+            sent_url <<- url
+            sent_body <<- body
+            structure(list(), class = "response")
+        },
+        status_code = function(x) 200L,
+        content = function(x, ...) "{}"
+    )
+    .call_indra_cogex_pmids_for_stmt_hashes("-123", "https://cogex.example.org")
+    expect_equal(sent_url,
+                 "https://cogex.example.org/api/get_pmids_for_stmt_hashes")
+    expect_equal(as.character(sent_body), '{"stmt_hashes":["-123"]}')
+    .call_indra_cogex_stmts_for_pmids("9461578", "https://cogex.example.org")
+    expect_equal(sent_url, "https://cogex.example.org/api/get_stmts_for_pmids")
+    expect_equal(as.character(sent_body), '{"pmids":["9461578"]}')
+    .call_indra_cogex_stmts_meta_for_stmt_hashes(c("-1", "2"),
+                                                 "https://cogex.example.org")
+    expect_equal(sent_url,
+                 "https://cogex.example.org/api/get_stmts_meta_for_stmt_hashes")
+    expect_equal(as.character(sent_body), '{"stmt_hashes":["-1","2"]}')
+})
+
+test_that(".call_indra_cogex_stmts_meta_for_stmt_hashes() keeps the full precision of stmt_hash", {
+    local_mocked_bindings(
+        POST = function(url, body, ...) structure(list(), class = "response"),
+        status_code = function(x) 200L,
+        content = function(x, ...) {
+            '[{"data": {"stmt_hash": -33440540264321973, "evidence_count": 4}}]'
+        }
+    )
+    response <- .call_indra_cogex_stmts_meta_for_stmt_hashes(
+        "-33440540264321973", INDRA_API_URL)
+    expect_identical(response[[1]]$data$stmt_hash, "-33440540264321973")
+})
+
+test_that(".split_into_batches() splits values into batches of at most the given size", {
+    expect_equal(.split_into_batches(character(0), 100), list())
+    expect_equal(.split_into_batches(c("a", "b"), 100), list(c("a", "b")))
+    expect_equal(.split_into_batches(as.character(1:5), 2),
+                 list(c("1", "2"), c("3", "4"), "5"))
+})

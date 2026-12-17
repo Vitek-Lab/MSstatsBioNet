@@ -5,7 +5,8 @@
 # backend_capabilities()$query_types
 .contract_query_constructors <- list(
     subnetwork = subnetwork_query,
-    neighborhood = neighborhood_query
+    neighborhood = neighborhood_query,
+    literature_expanded_subnetwork = literature_expanded_subnetwork_query
 )
 
 # Checks backend_capabilities(backend), then runs get_network() for every

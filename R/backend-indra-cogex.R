@@ -718,3 +718,59 @@ INDRA_REQUEST_PAUSE <- 0.1
     }
     list(statements = response, source_counts = list())
 }
+
+#' Statement hashes per request to the CoGEx hash endpoints
+#' @keywords internal
+#' @noRd
+INDRA_HASHES_PER_REQUEST <- 100L
+
+#' Split a vector into batches of at most a given size
+#' @param values vector to split
+#' @param batch_size largest batch
+#' @return unnamed list of batches, empty for no values
+#' @keywords internal
+#' @noRd
+.split_into_batches <- function(values, batch_size) {
+    if (length(values) == 0) {
+        return(list())
+    }
+    unname(split(values, ceiling(seq_along(values) / batch_size)))
+}
+
+#' Get the PubMed IDs of statements from CoGEx get_pmids_for_stmt_hashes
+#' @param statement_ids statement hashes
+#' @param cogex_url base URL of INDRA CoGEx
+#' @return named list: hash -> PubMed IDs
+#' @keywords internal
+#' @noRd
+.call_indra_cogex_pmids_for_stmt_hashes <- function(statement_ids,
+                                                    cogex_url) {
+    .post_indra_json(file.path(cogex_url, "api/get_pmids_for_stmt_hashes"),
+                     list(stmt_hashes = I(as.character(statement_ids))))
+}
+
+#' Get the statements of papers from CoGEx get_stmts_for_pmids
+#' @param pmids PubMed IDs
+#' @param cogex_url base URL of INDRA CoGEx
+#' @return list of INDRA statements
+#' @keywords internal
+#' @noRd
+.call_indra_cogex_stmts_for_pmids <- function(pmids, cogex_url) {
+    .post_indra_json(file.path(cogex_url, "api/get_stmts_for_pmids"),
+                     list(pmids = I(as.character(pmids))))
+}
+
+#' Get statement metadata from CoGEx get_stmts_meta_for_stmt_hashes
+#' @param statement_ids statement hashes
+#' @param cogex_url base URL of INDRA CoGEx
+#' @return list of records with \code{data$stmt_hash},
+#' \code{data$evidence_count}, \code{data$source_counts}, and
+#' \code{data$belief}
+#' @keywords internal
+#' @noRd
+.call_indra_cogex_stmts_meta_for_stmt_hashes <- function(statement_ids,
+                                                         cogex_url) {
+    .post_indra_json(
+        file.path(cogex_url, "api/get_stmts_meta_for_stmt_hashes"),
+        list(stmt_hashes = I(as.character(statement_ids))))
+}
