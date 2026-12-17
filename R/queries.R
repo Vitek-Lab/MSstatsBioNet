@@ -212,8 +212,16 @@ neighborhood_query <- function(measured_only = TRUE) {
 #' \code{query_type = "literature_expanded_subnetwork"}, so they join to
 #' the network's \code{provenance} row, and the logical edge column
 #' \code{literature_expansion} is \code{FALSE} for the subnetwork edges and
-#' \code{TRUE} for the added ones. \code{include_entities} is added to the
-#' subnetwork, as in \code{subnetwork_query()}.
+#' \code{TRUE} for the added ones.
+#'
+#' \code{include_entities} is added to the subnetwork, as in
+#' \code{subnetwork_query()}. An added entity that is a row of
+#' \code{entities} is selected, as with
+#' \code{select_entities(force_include = )}: it gets
+#' \code{node_role = "user_added"} and counts toward the limit of 15. One
+#' that is not in the input is a latent node (\code{measured = FALSE}) with
+#' \code{included_in_query = TRUE} and \code{node_role = "user_added"},
+#' and \code{measured_only = TRUE} keeps the papers' statements about it.
 #'
 #' @inheritParams neighborhood_query
 #' @param max_statements_per_pmid \code{NULL} (the default) for no limit,

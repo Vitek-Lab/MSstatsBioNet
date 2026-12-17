@@ -3,7 +3,9 @@
 # the statements of those papers, filtered to the entity table
 # (measured_only); and the union, with unselected rows as
 # "literature_neighbor" nodes. One round: the added edges' papers are not
-# fetched.
+# fetched. include_entities that are rows of the entity table are selected
+# (as with select_entities(force_include = )); the others are latent
+# "user_added" nodes, which measured_only lets through.
 #' @rdname get_network
 #' @export
 setMethod("get_network",
@@ -11,26 +13,32 @@ setMethod("get_network",
     function(backend, entities, query, interaction_types = NULL,
              min_evidence = 1, min_confidence = NULL,
              evidence_sources = NULL, include_entities = NULL, ...) {
+        .validate_entities(entities)
+        entities <- .select_included_entity_rows(
+            entities, data.frame(id = as.character(include_entities),
+                                 stringsAsFactors = FALSE))
+        outside <- setdiff(include_entities,
+                           .get_entity_grounding_keys(entities))
         .check_small_query_size(entities,
                                 "literature_expanded_subnetwork_query()")
         groundings <- .get_groundings_to_query(entities)
-        .validate_indra_network_input(groundings, evidence_sources,
-                                      include_entities)
+        .validate_indra_network_input(groundings, evidence_sources, outside)
         .check_min_confidence(min_confidence)
-        message(.describe_literature_question(entities, groundings,
-                                              include_entities,
+        message(.describe_literature_question(entities, groundings, outside,
                                               query@measured_only))
-        grounding_lookup <- .build_grounding_lookup(entities)
+        grounding_lookup <- .add_outside_groundings_to_lookup(
+            .build_grounding_lookup(entities), outside)
         filters <- list(interaction_types = interaction_types,
                         min_evidence = min_evidence,
                         min_confidence = min_confidence,
                         evidence_sources = evidence_sources)
+        query_type <- "literature_expanded_subnetwork"
 
-        base <- .build_literature_edges(
+        base <- .filter_relations_to_edges(
             .call_indra_cogex_subnetwork_relations(
                 groundings$namespace, groundings$entity_id,
-                include_entities, backend@cogex_url),
-            grounding_lookup, filters)
+                outside, backend@cogex_url),
+            grounding_lookup, query_type, filters)
         base$edges <- .filterEdgesDataFrame(base$edges)
         base_hashes <- unique(base$edges$statement_id)
 
@@ -38,15 +46,14 @@ setMethod("get_network",
         fetched <- .fetch_statements_for_pmids(
             pmids, backend@cogex_url, grounding_lookup,
             query@measured_only, query@max_statements_per_pmid)
-        statements <- fetched$statements[
-            !.get_statement_hashes(fetched$statements) %in% base_hashes]
         metadata <- .fetch_statement_metadata(
-            .get_statement_hashes(statements), backend@cogex_url)
+            .get_statement_hashes(fetched$statements), backend@cogex_url)
         retrieved_at <- .get_current_time()
-        added <- .build_literature_edges(
-            .convert_statements_to_relations(statements, grounding_lookup,
-                                             metadata),
-            grounding_lookup, filters)
+        added <- .filter_relations_to_edges(
+            .convert_statements_to_relations(fetched$statements,
+                                             grounding_lookup, metadata),
+            grounding_lookup, query_type, filters)
+        added$edges <- .drop_edges_in_base(added$edges, base$edges)
 
         base$edges$literature_expansion <- rep(FALSE, nrow(base$edges))
         added$edges$literature_expansion <- rep(TRUE, nrow(added$edges))
@@ -60,10 +67,10 @@ setMethod("get_network",
             .list_latent_backend_nodes(c(base$relations, added$relations),
                                        grounding_lookup),
             neighbor_role = "literature_neighbor",
-            include_entities = include_entities)
+            include_entities = outside)
         provenance <- .build_provenance(
             backend_database = "INDRA",
-            query_type = "literature_expanded_subnetwork",
+            query_type = query_type,
             backend_url = backend@cogex_url,
             organism = .get_column_or_default(
                 entities, "organism",
@@ -82,25 +89,26 @@ setMethod("get_network",
         network
     })
 
-#' Filter relations and build the edges of a literature-expanded subnetwork
-#' @param relations Relation-like records, from CoGEx
-#' indra_subnetwork_relations or \code{.convert_statements_to_relations()}
-#' @param grounding_lookup from \code{.build_grounding_lookup()}
-#' @param filters list of the \code{get_network()} filters
-#' \code{interaction_types}, \code{min_evidence}, \code{min_confidence},
-#' and \code{evidence_sources}
-#' @return list of the kept \code{relations} and their \code{edges}, which
-#' may have no rows
+#' Drop the added edges that the base subnetwork has already
+#'
+#' A fetched statement can be one whose projection is in the base: a
+#' Complex of RPA1, RPA2, and RPA3 whose RPA1-RPA2 pair the subnetwork
+#' returned. Its other pairs are new, so statements are compared by edge:
+#' the statement, its site, and its two nodes, in either order for an
+#' undirected edge.
+#' @param edges the added edges
+#' @param base_edges the edges of the base subnetwork
+#' @return \code{edges} without those the base has
 #' @keywords internal
 #' @noRd
-.build_literature_edges <- function(relations, grounding_lookup, filters) {
-    relations <- .filterIndraResponse(relations, filters$interaction_types,
-                                      filters$min_evidence,
-                                      filters$evidence_sources)
-    edges <- .constructEdgesDataFrame(relations, grounding_lookup,
-                                      "literature_expanded_subnetwork")
-    list(relations = relations,
-         edges = .filter_by_min_confidence(edges, filters$min_confidence))
+.drop_edges_in_base <- function(edges, base_edges) {
+    edge_keys <- function(table) {
+        swap <- !table$directed & table$source > table$target
+        first <- ifelse(swap, table$target, table$source)
+        second <- ifelse(swap, table$source, table$target)
+        paste(table$statement_id, table$site, first, second, sep = "|")
+    }
+    edges[!edge_keys(edges) %in% edge_keys(base_edges), , drop = FALSE]
 }
 
 #' Stop when a small-list query has too many selected rows
@@ -180,8 +188,9 @@ setMethod("get_network",
 #' @param measured_only the query's setting
 #' @param max_statements_per_pmid the query's setting, \code{Inf} for no
 #' limit
-#' @return list of \code{statements} (unique by \code{matches_hash}) and
-#' \code{too_large}, the PubMed IDs left out for their size
+#' @return list of \code{statements} (unique by \code{matches_hash}, see
+#' \code{.merge_duplicate_statements()}) and \code{too_large}, the PubMed
+#' IDs left out for their size
 #' @keywords internal
 #' @noRd
 .fetch_statements_for_pmids <- function(pmids, cogex_url, grounding_lookup,
@@ -228,10 +237,53 @@ setMethod("get_network",
                 "(max_statements_per_pmid): ",
                 .list_values_for_message(too_large), ".")
     }
-    statements <- statements[!duplicated(.get_statement_hashes(statements))]
+    statements <- .merge_duplicate_statements(statements)
     n_dropped <- length(unique(dropped_hashes))
     .message_unmeasured_statements(n_dropped, n_dropped + length(statements))
     list(statements = statements, too_large = too_large)
+}
+
+#' Keep one copy of each statement, with the evidence of every copy
+#'
+#' get_stmts_for_pmids gives a statement only the evidence from the paper
+#' asked for, so a statement that two fetched papers support comes back
+#' twice, once with each paper's evidence. The copy kept gets the distinct
+#' evidence of all of them, so that the evidence from the fetched papers
+#' counts both papers. Evidence entries are the same when their
+#' \code{source_hash} is, or, without one, when all their fields are.
+#' @param statements list of INDRA statements
+#' @return list of statements, unique by \code{matches_hash}, in the order
+#' their hashes first appear
+#' @keywords internal
+#' @noRd
+.merge_duplicate_statements <- function(statements) {
+    hashes <- .get_statement_hashes(statements)
+    lapply(unique(hashes), function(hash) {
+        copies <- statements[hashes == hash]
+        statement <- copies[[1]]
+        if (length(copies) > 1) {
+            evidence <- unlist(lapply(copies, function(copy) copy$evidence),
+                               recursive = FALSE)
+            statement$evidence <- evidence[
+                !duplicated(.get_evidence_keys(evidence))]
+        }
+        statement
+    })
+}
+
+#' The key that identifies each evidence entry
+#' @param evidence list of INDRA evidence entries
+#' @return character vector: the \code{source_hash}, or, without one, the
+#' entry as JSON
+#' @keywords internal
+#' @noRd
+.get_evidence_keys <- function(evidence) {
+    vapply(evidence, function(entry) {
+        if (!is.null(entry$source_hash)) {
+            return(paste0("source_hash:", entry$source_hash))
+        }
+        as.character(jsonlite::toJSON(entry, auto_unbox = TRUE, digits = NA))
+    }, character(1))
 }
 
 #' Get the evidence counts and sources of statements from CoGEx

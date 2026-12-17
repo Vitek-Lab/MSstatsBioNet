@@ -287,6 +287,129 @@ test_that("get_network() with literature_expanded_subnetwork_query() errors befo
         literature_expanded_subnetwork_query())), "No edges remain")
 })
 
+test_that("get_network() with literature_expanded_subnetwork_query() adds the new pairs of a Complex whose projection is in the subnetwork, without repeating the subnetwork edge", {
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("1")),
+        stmts_for_pmids = list("1" = list(
+            .complex_statement("100", list(.rpa_agents$RPA2,
+                                           .rpa_agents$RPA1,
+                                           .rpa_agents$RPA3)))))
+    network <- suppressMessages(get_network(
+        indra_backend(), .rpa_entities(),
+        literature_expanded_subnetwork_query()))
+    pairs <- apply(network$edges[, c("source", "target")], 1, function(x) {
+        paste(sort(x), collapse = "-")
+    })
+    expect_equal(pairs[!network$edges$literature_expansion], "RPA1-RPA2")
+    expect_setequal(pairs[network$edges$literature_expansion],
+                    c("RPA1-RPA3", "RPA2-RPA3"))
+    expect_true(all(network$edges$statement_id == "100"))
+    expect_true("RPA3" %in% network$nodes$id)
+})
+
+test_that("get_network() with literature_expanded_subnetwork_query() counts each fetched paper's evidence when two papers return the same statement and CoGEx has no metadata", {
+    statement_from <- function(pmid) {
+        statement <- .complex_statement("200", list(.rpa_agents$RPA3,
+                                                    .rpa_agents$RPA2))
+        statement$evidence <- list(list(source_api = "reach", pmid = pmid))
+        statement
+    }
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("1", "2", "3")),
+        stmts_for_pmids = list("1" = list(statement_from("1")),
+                               "2" = list(statement_from("2")),
+                               "3" = list(statement_from("2"))),
+        stmts_meta = list())
+    network <- suppressMessages(get_network(
+        indra_backend(), .rpa_entities(),
+        literature_expanded_subnetwork_query(),
+        min_evidence = 2))
+    added <- network$edges[network$edges$statement_id == "200", ]
+    expect_equal(nrow(added), 1)
+    expect_equal(added$evidence_count, 2L)
+    expect_equal(jsonlite::fromJSON(added$evidence_sources), list(reach = 2))
+})
+
+test_that(".merge_duplicate_statements() keeps one copy of each statement with the distinct evidence of all copies, by source_hash when present", {
+    copy_with <- function(hash, evidence) {
+        list(type = "Complex", matches_hash = hash, evidence = evidence)
+    }
+    statements <- list(
+        copy_with("200", list(list(source_hash = "-9", text = "a"))),
+        copy_with("300", list(list(source_api = "reach"))),
+        copy_with("200", list(list(source_hash = "-9", text = "a, again"),
+                              list(source_hash = "-8", text = "b"))))
+    merged <- .merge_duplicate_statements(statements)
+    expect_equal(.get_statement_hashes(merged), c("200", "300"))
+    expect_equal(vapply(merged[[1]]$evidence, `[[`, "", "source_hash"),
+                 c("-9", "-8"))
+    expect_identical(merged[[2]], statements[[2]])
+    expect_equal(.merge_duplicate_statements(list()), list())
+})
+
+# --- include_entities ---
+
+test_that("get_network() with literature_expanded_subnetwork_query(measured_only = TRUE) keeps the papers' statements about an include_entities protein outside the input, as a latent user_added node", {
+    brca1 <- .hgnc_agent("BRCA1", "1100")
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("1")),
+        stmts_for_pmids = list("1" = list(
+            .two_agent_statement("300", "Activation", .rpa_agents$RPA1,
+                                 brca1),
+            .two_agent_statement("400", "Activation", .rpa_agents$RPA1,
+                                 .cell_cycle))))
+    network <- suppressMessages(get_network(
+        indra_backend(), .rpa_entities(),
+        literature_expanded_subnetwork_query(),
+        include_entities = "HGNC:1100"))
+    expect_true("300" %in% network$edges$statement_id)
+    expect_false("400" %in% network$edges$statement_id)
+    node <- network$nodes[network$nodes$id == "BRCA1", ]
+    expect_false(node$measured)
+    expect_true(node$included_in_query)
+    expect_equal(node$node_role, "user_added")
+})
+
+test_that("get_network() with literature_expanded_subnetwork_query() selects an include_entities row of the input as a user_added query entity", {
+    .mock_literature_expansion(
+        pmids_for_hashes = list("100" = list("1")),
+        stmts_for_pmids = list("1" = list(
+            .complex_statement("200", list(.rpa_agents$RPA3,
+                                           .rpa_agents$RPA2)))))
+    sent <- new.env()
+    local_mocked_bindings(
+        .call_indra_cogex_subnetwork_relations = function(
+                namespaces, ids, force_include_other, cogex_url) {
+            sent$ids <- ids
+            sent$include <- force_include_other
+            list(.subnetwork_relation("100", "RPA1", "RPA2", "10289",
+                                      "10290"))
+        })
+    network <- suppressMessages(get_network(
+        indra_backend(), .rpa_entities(),
+        literature_expanded_subnetwork_query(),
+        include_entities = "HGNC:10291"))
+    expect_true("10291" %in% sent$ids)
+    expect_length(sent$include, 0)
+    rpa3 <- network$nodes[network$nodes$id == "RPA3", ]
+    expect_true(rpa3$measured)
+    expect_true(rpa3$included_in_query)
+    expect_equal(rpa3$node_role, "user_added")
+    expect_equal(rpa3$logFC, 0.4)
+})
+
+test_that("get_network() with literature_expanded_subnetwork_query() counts include_entities rows of the input toward the limit of 15", {
+    local_mocked_bindings(
+        .call_indra_cogex_subnetwork_relations = function(...) {
+            stop("request was sent")
+        }
+    )
+    expect_error(get_network(indra_backend(), .select_n_entities(15),
+                             literature_expanded_subnetwork_query(),
+                             include_entities = "HGNC:16"),
+                 "16 rows of entities have included_in_query = TRUE")
+})
+
 test_that("get_network() with literature_expanded_subnetwork_query() applies the interaction filter to the added statements", {
     .mock_literature_expansion(
         pmids_for_hashes = list("100" = list("1")),

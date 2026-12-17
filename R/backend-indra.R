@@ -586,17 +586,49 @@ NODE_COLUMN_ORDER <- c("id", "entity_type", "entity_name", "namespace",
                                  min_evidence, min_confidence,
                                  evidence_sources, include_entities = NULL,
                                  collapse = TRUE) {
-    relations <- .filterIndraResponse(relations, interaction_types,
-                                      min_evidence, evidence_sources)
-    edges <- .constructEdgesDataFrame(relations, grounding_lookup, query_type,
-                                      collapse = collapse)
-    edges <- .filterEdgesDataFrame(
-        .filter_by_min_confidence(edges, min_confidence))
+    filtered <- .filter_relations_to_edges(
+        relations, grounding_lookup, query_type,
+        list(interaction_types = interaction_types,
+             min_evidence = min_evidence, min_confidence = min_confidence,
+             evidence_sources = evidence_sources),
+        collapse = collapse)
+    edges <- .filterEdgesDataFrame(filtered$edges)
     nodes <- .build_network_nodes(
         grounding_lookup, edges,
-        .list_latent_backend_nodes(relations, grounding_lookup),
+        .list_latent_backend_nodes(filtered$relations, grounding_lookup),
         neighbor_role = neighbor_role, include_entities = include_entities)
     list(nodes = nodes, edges = edges)
+}
+
+#' Filter Relation-like records and build their edges
+#'
+#' Applies the interaction type, evidence count, and evidence source
+#' filters to the records, builds their edges, then applies the confidence
+#' filter. Unlike \code{.build_indra_network()}, it does not stop when no
+#' edges remain.
+#' @param relations from \code{.call_indra_cogex_subnetwork_relations()}
+#' or \code{.convert_statements_to_relations()}
+#' @param grounding_lookup from \code{.build_grounding_lookup()}
+#' @param query_type the edges' \code{query_type}
+#' @param filters list of the \code{get_network()} filters
+#' \code{interaction_types}, \code{min_evidence}, \code{min_confidence},
+#' and \code{evidence_sources}
+#' @param collapse \code{FALSE} keeps one edge per statement, see
+#' \code{.collapseDuplicateEdgesIntoEdgeToMetadataMapping()}
+#' @return list of the kept \code{relations} and their \code{edges},
+#' which may have no rows
+#' @keywords internal
+#' @noRd
+.filter_relations_to_edges <- function(relations, grounding_lookup,
+                                       query_type, filters,
+                                       collapse = TRUE) {
+    relations <- .filterIndraResponse(relations, filters$interaction_types,
+                                      filters$min_evidence,
+                                      filters$evidence_sources)
+    edges <- .constructEdgesDataFrame(relations, grounding_lookup, query_type,
+                                      collapse = collapse)
+    list(relations = relations,
+         edges = .filter_by_min_confidence(edges, filters$min_confidence))
 }
 
 #' Build the nodes of a subnetwork from the entity table
