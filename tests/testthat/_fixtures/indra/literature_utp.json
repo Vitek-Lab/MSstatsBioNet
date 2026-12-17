@@ -1,0 +1,1864 @@
+{
+ "recorded_at": "2026-12-01 16:05:32 UTC",
+ "entities": [
+  {
+   "id": "HEATR1",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "25517",
+   "entity_name": "HEATR1",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "UTP4",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "1983",
+   "entity_name": "UTP4",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "WDR43",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "28945",
+   "entity_name": "WDR43",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "UTP15",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "25758",
+   "entity_name": "UTP15",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "WDR75",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "25725",
+   "entity_name": "WDR75",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "NOL11",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "24557",
+   "entity_name": "NOL11",
+   "logFC": 2,
+   "adj.pvalue": 0.001,
+   "included_in_query": true,
+   "user_added": false
+  },
+  {
+   "id": "WDR36",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "30696",
+   "entity_name": "WDR36",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "UTP6",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "18279",
+   "entity_name": "UTP6",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "UTP18",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "24274",
+   "entity_name": "UTP18",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "PWP2",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "9711",
+   "entity_name": "PWP2",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "WDR3",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "12755",
+   "entity_name": "WDR3",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  },
+  {
+   "id": "TBL3",
+   "entity_type": "protein",
+   "id_type": "hgnc_symbol",
+   "namespace": "HGNC",
+   "entity_id": "11587",
+   "entity_name": "TBL3",
+   "logFC": 0.2,
+   "adj.pvalue": 0.6,
+   "included_in_query": false,
+   "user_added": false
+  }
+ ],
+ "subnetwork": [
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"19180927041454110\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16109293105972515\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.762252382759983,
+    "evidence_count": 6,
+    "source_counts": "{\"reach\": 3, \"sparser\": 2, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-3496246828411875\",\"belief\":0.762252382759983}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-21272907850891764\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"12561198157837858\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25725",
+   "source_name": "WDR75",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"4889501806605113\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1141154114215253\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-13483263403605904\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.421011337224649,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 6, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11101550637036069\",\"belief\":0.421011337224649}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.852260965057679,
+    "evidence_count": 17,
+    "source_counts": "{\"reach\": 3, \"sparser\": 9, \"biogrid\": 5}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-351866017136664\",\"belief\":0.852260965057679}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.421011337224649,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 6, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11101550637036069\",\"belief\":0.421011337224649}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16109293105972515\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"4889501806605113\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "28945",
+   "target_name": "WDR43",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"4889501806605113\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1141154114215253\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1793999728480358\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-5332967897784917\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.727100905611974,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 5, \"reach\": 1, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-26833212347795968\",\"belief\":0.727100905611974}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25725",
+   "source_name": "WDR75",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16095583087464577\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"4889501806605113\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.775894166077112,
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 1, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-32597133268297751\",\"belief\":0.775894166077112}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "25517",
+   "target_name": "HEATR1",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16109293105972515\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.762252382759983,
+    "evidence_count": 6,
+    "source_counts": "{\"reach\": 3, \"sparser\": 2, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-3496246828411875\",\"belief\":0.762252382759983}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-21272907850891764\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"19180927041454110\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"7631804593986335\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25725",
+   "source_name": "WDR75",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"1793999728480358\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-5332967897784917\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-34455048803707198\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16109293105972515\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.822125601111447,
+    "evidence_count": 4,
+    "source_counts": "{\"biogrid\": 4}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-28196451509770047\",\"belief\":0.822125601111447}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "25758",
+   "target_name": "UTP15",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.852260965057679,
+    "evidence_count": 17,
+    "source_counts": "{\"reach\": 3, \"sparser\": 9, \"biogrid\": 5}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-351866017136664\",\"belief\":0.852260965057679}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16109293105972515\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.421011337224649,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 6, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11101550637036069\",\"belief\":0.421011337224649}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"4889501806605113\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16109293105972515\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.822125601111447,
+    "evidence_count": 4,
+    "source_counts": "{\"biogrid\": 4}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-28196451509770047\",\"belief\":0.822125601111447}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.787854352711092,
+    "evidence_count": 5,
+    "source_counts": "{\"sparser\": 2, \"biogrid\": 3}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"9307599080202564\",\"belief\":0.787854352711092}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25725",
+   "source_name": "WDR75",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.775894166077112,
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 1, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-32597133268297751\",\"belief\":0.775894166077112}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.426161600171276,
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"4889501806605113\",\"belief\":0.426161600171276}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.808582905353178,
+    "evidence_count": 19,
+    "source_counts": "{\"reach\": 12, \"sparser\": 2, \"biogrid\": 5}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"14807908999472541\",\"belief\":0.808582905353178}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.421011337224649,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 6, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11101550637036069\",\"belief\":0.421011337224649}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "1983",
+   "target_name": "UTP4",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"12561198157837858\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "25725",
+   "target_name": "WDR75",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"7631804593986335\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "25725",
+   "target_name": "WDR75",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.727100905611974,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 5, \"reach\": 1, \"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-26833212347795968\",\"belief\":0.727100905611974}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "25725",
+   "target_name": "WDR75",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-29641298840794064\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "24557",
+   "source_name": "NOL11",
+   "source_ns": "HGNC",
+   "target_id": "25725",
+   "target_name": "WDR75",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.787854352711092,
+    "evidence_count": 5,
+    "source_counts": "{\"sparser\": 2, \"biogrid\": 3}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"9307599080202564\",\"belief\":0.787854352711092}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "25725",
+   "target_name": "WDR75",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-13483263403605904\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.421011337224649,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 6, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11101550637036069\",\"belief\":0.421011337224649}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "28945",
+   "source_name": "WDR43",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.832915456183911,
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-34455048803707198\",\"belief\":0.832915456183911}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25758",
+   "source_name": "UTP15",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-29641298840794064\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25725",
+   "source_name": "WDR75",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.830206672594124,
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-16095583087464577\",\"belief\":0.830206672594124}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "25517",
+   "source_name": "HEATR1",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.421011337224649,
+    "evidence_count": 7,
+    "source_counts": "{\"sparser\": 6, \"reach\": 1}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"-11101550637036069\",\"belief\":0.421011337224649}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  },
+  {
+   "data": {
+    "stmt_type": "Complex",
+    "belief": 0.808582905353178,
+    "evidence_count": 19,
+    "source_counts": "{\"reach\": 12, \"sparser\": 2, \"biogrid\": 5}",
+    "stmt_json": "{\"type\":\"Complex\",\"matches_hash\":\"14807908999472541\",\"belief\":0.808582905353178}"
+   },
+   "rel_type": "indra_rel",
+   "source_id": "1983",
+   "source_name": "UTP4",
+   "source_ns": "HGNC",
+   "target_id": "24557",
+   "target_name": "NOL11",
+   "target_ns": "HGNC"
+  }
+ ],
+ "pmids_for_hashes": {
+  "-34455048803707198": [
+   "26344197",
+   "35271311"
+  ],
+  "-32597133268297751": [
+   "34079125",
+   "28244370"
+  ],
+  "-29641298840794064": [
+   "35271311"
+  ],
+  "-28196451509770047": [
+   "22939629",
+   "28514442",
+   "34079125",
+   "33961781"
+  ],
+  "-26833212347795968": [
+   "35271311",
+   "20385600",
+   "27354316",
+   "29054886",
+   "27419870"
+  ],
+  "-21272907850891764": [
+   "28244370"
+  ],
+  "-16109293105972515": [
+   "25501974"
+  ],
+  "-16095583087464577": [
+   "35271311"
+  ],
+  "-13483263403605904": [
+   "33961781",
+   "35271311"
+  ],
+  "-11101550637036069": [
+   "32479628",
+   "34497629"
+  ],
+  "-5332967897784917": [
+   "20385600"
+  ],
+  "-3496246828411875": [
+   "33961781",
+   "20385600",
+   "25501974"
+  ],
+  "-351866017136664": [
+   "26344197",
+   "28514442",
+   "34079125",
+   "33961781",
+   "35271311",
+   "20385600",
+   "28575120",
+   "25501974",
+   "32479628"
+  ],
+  "1141154114215253": [
+   "20385600"
+  ],
+  "1793999728480358": [
+   "26344197"
+  ],
+  "4889501806605113": [
+   "31745560"
+  ],
+  "7631804593986335": [
+   "35271311"
+  ],
+  "9307599080202564": [
+   "28514442",
+   "34079125",
+   "33961781",
+   "34516797",
+   "39932919"
+  ],
+  "12561198157837858": [
+   "33961781",
+   "35271311"
+  ],
+  "14807908999472541": [
+   "28514442",
+   "34079125",
+   "33961781",
+   "35271311",
+   "22916032"
+  ],
+  "19180927041454110": [
+   "24219289"
+  ]
+ },
+ "stmts_for_pmids": {
+  "26344197": [
+   {
+    "type": "Complex",
+    "matches_hash": "-35225550475173581",
+    "belief": 0.830206672594124,
+    "members": [
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     },
+     {
+      "name": "UTP15",
+      "db_refs": {
+       "EGID": "84135",
+       "HGNC": "25758",
+       "UP": "Q8TED0"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-9745997707121989",
+    "belief": 0.832915456183911,
+    "members": [
+     {
+      "name": "PWP2",
+      "db_refs": {
+       "EGID": "5822",
+       "HGNC": "9711",
+       "UP": "Q15269"
+      }
+     },
+     {
+      "name": "TBL3",
+      "db_refs": {
+       "EGID": "10607",
+       "HGNC": "11587",
+       "UP": "Q12788"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-30926569204379978",
+    "belief": 0.832915456183911,
+    "members": [
+     {
+      "name": "WDR3",
+      "db_refs": {
+       "EGID": "10885",
+       "HGNC": "12755",
+       "UP": "Q9UNX4"
+      }
+     },
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "33702582511283581",
+    "belief": 0.785382121896066,
+    "members": [
+     {
+      "name": "PWP2",
+      "db_refs": {
+       "EGID": "5822",
+       "HGNC": "9711",
+       "UP": "Q15269"
+      }
+     },
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-17019290829383131",
+    "belief": 0.832915456183911,
+    "members": [
+     {
+      "name": "WDR3",
+      "db_refs": {
+       "EGID": "10885",
+       "HGNC": "12755",
+       "UP": "Q9UNX4"
+      }
+     },
+     {
+      "name": "PWP2",
+      "db_refs": {
+       "EGID": "5822",
+       "HGNC": "9711",
+       "UP": "Q15269"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "28323239701645309",
+    "belief": 0.830206672594124,
+    "members": [
+     {
+      "name": "UTP15",
+      "db_refs": {
+       "EGID": "84135",
+       "HGNC": "25758",
+       "UP": "Q8TED0"
+      }
+     },
+     {
+      "name": "TBL3",
+      "db_refs": {
+       "EGID": "10607",
+       "HGNC": "11587",
+       "UP": "Q12788"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "17578835491444249",
+    "belief": 0.821625601111447,
+    "members": [
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     },
+     {
+      "name": "TBL3",
+      "db_refs": {
+       "EGID": "10607",
+       "HGNC": "11587",
+       "UP": "Q12788"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "31892802629312677",
+    "belief": 0.821625601111447,
+    "members": [
+     {
+      "name": "WDR3",
+      "db_refs": {
+       "EGID": "10885",
+       "HGNC": "12755",
+       "UP": "Q9UNX4"
+      }
+     },
+     {
+      "name": "TBL3",
+      "db_refs": {
+       "EGID": "10607",
+       "HGNC": "11587",
+       "UP": "Q12788"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   }
+  ],
+  "35271311": [
+   {
+    "type": "Complex",
+    "matches_hash": "-13483263403605904",
+    "belief": 0.832915456183911,
+    "members": [
+     {
+      "name": "WDR43",
+      "db_refs": {
+       "EGID": "23160",
+       "HGNC": "28945",
+       "UP": "Q15061"
+      }
+     },
+     {
+      "name": "NOL11",
+      "db_refs": {
+       "EGID": "25926",
+       "HGNC": "24557",
+       "UP": "Q9H8H0"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "26922973614386345",
+    "belief": 0.801453355820981,
+    "members": [
+     {
+      "name": "UTP4",
+      "db_refs": {
+       "EGID": "84916",
+       "HGNC": "1983",
+       "UP": "Q969X6"
+      }
+     },
+     {
+      "name": "UTP4",
+      "db_refs": {
+       "EGID": "84916",
+       "HGNC": "1983",
+       "UP": "Q969X6"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   }
+  ],
+  "34079125": [
+   {
+    "type": "Complex",
+    "matches_hash": "-10122898820028975",
+    "belief": 0.775894166077112,
+    "members": [
+     {
+      "name": "UTP4",
+      "db_refs": {
+       "EGID": "84916",
+       "HGNC": "1983",
+       "UP": "Q969X6"
+      }
+     },
+     {
+      "name": "UTP18",
+      "db_refs": {
+       "EGID": "51096",
+       "HGNC": "24274",
+       "UP": "Q9Y5J1"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-30836660866270421",
+    "belief": 0.830206672594124,
+    "members": [
+     {
+      "name": "UTP4",
+      "db_refs": {
+       "EGID": "84916",
+       "HGNC": "1983",
+       "UP": "Q969X6"
+      }
+     },
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "biogrid"
+     }
+    ]
+   }
+  ],
+  "28244370": [
+   {
+    "type": "Complex",
+    "matches_hash": "-32908300172388609",
+    "belief": 0.424473743512952,
+    "members": [
+     {
+      "name": "PWP2",
+      "db_refs": {
+       "EGID": "5822",
+       "HGNC": "9711",
+       "UP": "Q15269"
+      }
+     },
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     },
+     {
+      "name": "UTP18",
+      "db_refs": {
+       "EGID": "51096",
+       "HGNC": "24274",
+       "UP": "Q9Y5J1"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-31937486051707949",
+    "belief": 0.73887097025255,
+    "members": [
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     },
+     {
+      "name": "UTP18",
+      "db_refs": {
+       "EGID": "51096",
+       "HGNC": "24274",
+       "UP": "Q9Y5J1"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "34798021887709606",
+    "belief": 0.71026036529532,
+    "members": [
+     {
+      "name": "UTP6",
+      "db_refs": {
+       "EGID": "55813",
+       "HGNC": "18279",
+       "UP": "Q9NYH9"
+      }
+     },
+     {
+      "name": "UTP18",
+      "db_refs": {
+       "EGID": "51096",
+       "HGNC": "24274",
+       "UP": "Q9Y5J1"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   }
+  ],
+  "20385600": [
+   {
+    "type": "Complex",
+    "matches_hash": "1141154114215253",
+    "belief": 0.426161600171276,
+    "members": [
+     {
+      "name": "WDR43",
+      "db_refs": {
+       "EGID": "23160",
+       "HGNC": "28945",
+       "UP": "Q15061"
+      }
+     },
+     {
+      "name": "HEATR1",
+      "db_refs": {
+       "EGID": "55127",
+       "HGNC": "25517",
+       "UP": "Q9H583"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   }
+  ],
+  "27354316": [
+   {
+    "type": "Complex",
+    "matches_hash": "-25301513965280359",
+    "belief": 0.422856899694916,
+    "members": [
+     {
+      "name": "TBL3",
+      "db_refs": {
+       "EGID": "10607",
+       "HGNC": "11587",
+       "UP": "Q12788"
+      }
+     },
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     },
+     {
+      "name": "PWP2",
+      "db_refs": {
+       "EGID": "5822",
+       "HGNC": "9711",
+       "UP": "Q15269"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   }
+  ],
+  "25501974": [
+   {
+    "type": "Complex",
+    "matches_hash": "-16852396444770337",
+    "belief": 0.426161600171276,
+    "members": [
+     {
+      "name": "PWP2",
+      "db_refs": {
+       "EGID": "5822",
+       "HGNC": "9711",
+       "UP": "Q15269"
+      }
+     },
+     {
+      "name": "UTP18",
+      "db_refs": {
+       "EGID": "51096",
+       "HGNC": "24274",
+       "UP": "Q9Y5J1"
+      }
+     },
+     {
+      "name": "UTP6",
+      "db_refs": {
+       "EGID": "55813",
+       "HGNC": "18279",
+       "UP": "Q9NYH9"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-19094259002070405",
+    "belief": 0.424473743512952,
+    "members": [
+     {
+      "name": "UTP18",
+      "db_refs": {
+       "EGID": "51096",
+       "HGNC": "24274",
+       "UP": "Q9Y5J1"
+      }
+     },
+     {
+      "name": "UTP6",
+      "db_refs": {
+       "EGID": "55813",
+       "HGNC": "18279",
+       "UP": "Q9NYH9"
+      }
+     },
+     {
+      "name": "WDR36",
+      "db_refs": {
+       "EGID": "134430",
+       "HGNC": "30696",
+       "UP": "Q8NI36"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   },
+   {
+    "type": "Complex",
+    "matches_hash": "-16109293105972515",
+    "belief": 0.426161600171276,
+    "members": [
+     {
+      "name": "UTP4",
+      "db_refs": {
+       "EGID": "84916",
+       "HGNC": "1983",
+       "UP": "Q969X6"
+      }
+     },
+     {
+      "name": "WDR43",
+      "db_refs": {
+       "EGID": "23160",
+       "HGNC": "28945",
+       "UP": "Q15061"
+      }
+     },
+     {
+      "name": "UTP15",
+      "db_refs": {
+       "EGID": "84135",
+       "HGNC": "25758",
+       "UP": "Q8TED0"
+      }
+     }
+    ],
+    "evidence": [
+     {
+      "source_api": "sparser"
+     }
+    ]
+   }
+  ]
+ },
+ "stmts_meta": [
+  {
+   "data": {
+    "stmt_hash": "-31937486051707949",
+    "evidence_count": 9,
+    "source_counts": "{\"sparser\": 8, \"biogrid\": 1}",
+    "belief": 0.73887097025255
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-16852396444770337",
+    "evidence_count": 1,
+    "source_counts": "{\"sparser\": 1}",
+    "belief": 0.426161600171276
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-19094259002070405",
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 2}",
+    "belief": 0.424473743512952
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-35225550475173581",
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "belief": 0.830206672594124
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-9745997707121989",
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "belief": 0.832915456183911
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-30926569204379978",
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "belief": 0.832915456183911
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "33702582511283581",
+    "evidence_count": 5,
+    "source_counts": "{\"sparser\": 1, \"biogrid\": 4}",
+    "belief": 0.785382121896066
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-17019290829383131",
+    "evidence_count": 2,
+    "source_counts": "{\"biogrid\": 2}",
+    "belief": 0.832915456183911
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "28323239701645309",
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "belief": 0.830206672594124
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "17578835491444249",
+    "evidence_count": 3,
+    "source_counts": "{\"biogrid\": 3}",
+    "belief": 0.821625601111447
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-32908300172388609",
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 2}",
+    "belief": 0.424473743512952
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "26922973614386345",
+    "evidence_count": 2,
+    "source_counts": "{\"reach\": 1, \"biogrid\": 1}",
+    "belief": 0.801453355820981
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "31892802629312677",
+    "evidence_count": 3,
+    "source_counts": "{\"biogrid\": 3}",
+    "belief": 0.821625601111447
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "34798021887709606",
+    "evidence_count": 11,
+    "source_counts": "{\"reach\": 5, \"sparser\": 6}",
+    "belief": 0.71026036529532
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-25301513965280359",
+    "evidence_count": 3,
+    "source_counts": "{\"sparser\": 3}",
+    "belief": 0.422856899694916
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-10122898820028975",
+    "evidence_count": 2,
+    "source_counts": "{\"sparser\": 1, \"biogrid\": 1}",
+    "belief": 0.775894166077112
+   }
+  },
+  {
+   "data": {
+    "stmt_hash": "-30836660866270421",
+    "evidence_count": 1,
+    "source_counts": "{\"biogrid\": 1}",
+    "belief": 0.830206672594124
+   }
+  }
+ ]
+}

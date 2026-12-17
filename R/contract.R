@@ -135,8 +135,8 @@ OPTIONAL_NODE_COLUMNS <- c(
 #' \code{\link{add_entity_values}()} that did not pass),
 #' \code{"neighbor"} or \code{"literature_neighbor"} (not selected, but
 #' found linked to the selected entities by
-#' \code{\link{neighborhood_query}()} or by a query through the papers
-#' behind their edges), or
+#' \code{\link{neighborhood_query}()} or
+#' \code{\link{literature_expanded_subnetwork_query}()}), or
 #' several joined by
 #' \code{";"} after \code{\link{merge_networks}()}). An \code{id} can repeat,
 #' once per PTM site row of the same protein. When present, \code{site},

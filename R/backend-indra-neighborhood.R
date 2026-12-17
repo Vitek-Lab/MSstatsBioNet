@@ -166,9 +166,11 @@ NEIGHBORHOOD_INCLUDE_NAMESPACES <- "HGNC"
 #' An added grounding that a row of the entity table has is in the input:
 #' the row is selected and \code{user_added}, as with
 #' \code{select_entities(force_include = )}, so that it gets its
-#' statistics.
+#' statistics. Used by the neighborhood and literature-expanded queries.
 #' @param entities entity table
-#' @param added from \code{.parse_neighborhood_include_entities()}
+#' @param added data.frame whose \code{id} column holds the
+#' \code{"namespace:identifier"} groundings, e.g. from
+#' \code{.parse_neighborhood_include_entities()}
 #' @return \code{entities}, with those rows selected
 #' @keywords internal
 #' @noRd

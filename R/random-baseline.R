@@ -159,11 +159,6 @@ random_subnetwork_baseline <- function(backend, entities, network,
          summary = .summarize_baseline(simulations, observed))
 }
 
-#' Most rows with included_in_query = TRUE that a small query takes
-#' @keywords internal
-#' @noRd
-SMALL_QUERY_MAX_SELECTED <- 15L
-
 #' Metrics of a random baseline
 #' @keywords internal
 #' @noRd

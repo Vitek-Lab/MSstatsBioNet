@@ -4,6 +4,7 @@
 \alias{NetworkQuery-class}
 \alias{SubnetworkQuery-class}
 \alias{NeighborhoodQuery-class}
+\alias{LiteratureExpandedSubnetworkQuery-class}
 \title{Network query classes}
 \description{
 A query says which question \code{\link{get_network}()} asks of the
@@ -12,7 +13,10 @@ constructor such as \code{\link{subnetwork_query}()}. See
 \code{\link{network_queries}} for the questions each query answers.
 }
 \details{
-\code{NeighborhoodQuery} has the slot \code{measured_only}:
+\code{NeighborhoodQuery} and \code{LiteratureExpandedSubnetworkQuery}
+have the slot \code{measured_only};
+\code{LiteratureExpandedSubnetworkQuery} also has
+\code{max_statements_per_pmid}:
 }
 \section{Slots}{
 
@@ -20,6 +24,9 @@ constructor such as \code{\link{subnetwork_query}()}. See
 \item{\code{measured_only}}{\code{TRUE} returns only measured nodes, by keeping
 only the statements whose entities are all rows of the entity table;
 \code{FALSE} adds the others as latent nodes}
+
+\item{\code{max_statements_per_pmid}}{papers with more statements than this are
+left out of the expansion; \code{Inf} for no limit}
 }}
 
 \seealso{

@@ -81,5 +81,6 @@ atr$nodes[, c("id", "measured", "node_role")]
 }
 }
 \seealso{
-\code{\link{network_queries}} for the other questions
+\code{\link{network_queries}} for the other questions,
+\code{\link{literature_expanded_subnetwork_query}()}
 }
