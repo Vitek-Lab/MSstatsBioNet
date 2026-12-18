@@ -65,7 +65,11 @@ defaults (e.g. \code{list(rankDir = "LR")}).}
 }
 \value{
 An \code{htmlwidget} object that renders in R Markdown, Shiny, or
-  the RStudio Viewer pane.
+  the RStudio Viewer pane. Its \emph{Export PNG} button saves the
+  network and, outside R Markdown, the legend. In R Markdown documents the
+  widget leaves out the library that draws the legend image (html2canvas,
+  about 200 KB) to keep the rendered HTML small, so the button saves only
+  the network there.
 }
 \description{
 Creates an interactive network diagram powered by Cytoscape.js and the dagre

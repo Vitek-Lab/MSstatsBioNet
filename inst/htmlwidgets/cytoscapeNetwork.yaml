@@ -1,47 +1,30 @@
 # inst/htmlwidgets/cytoscapeNetwork.yaml
 #
-# Declares the JavaScript (and optional CSS) dependencies for the
-# cytoscapeNetwork htmlwidget.
+# Declares the JavaScript dependencies for the cytoscapeNetwork htmlwidget.
 #
-# All libraries are loaded from CDN via the `url` field so no local copies
-# are needed.  If you want to vendor them locally, download the files into
-# inst/htmlwidgets/lib/ and replace the `url` entries with `script` entries
-# pointing at the local paths.
+# The libraries are vendored in inst/htmlwidgets/lib/ so that the widget
+# (and the vignettes that embed it) render without network access.
+# Licenses are listed in inst/htmlwidgets/lib/LICENSES.md.
 #
-# Load order matters: graphlib → dagre → cytoscape → cytoscape-dagre
+# Load order matters: dagre → cytoscape → cytoscape-dagre. dagre.min.js
+# bundles graphlib, so graphlib is not loaded separately.
+#
+# html2canvas (lib/html2canvas-1.4.1, for the legend PNG) is not listed
+# here: cytoscapeNetwork() adds it, except while knitting, through
+# .html2canvas_dependency() in R/utils_cytoscapeNetwork.R.
 
 dependencies:
-  - name: graphlib
-    version: 2.1.8
-    src: 
-        href: https://cdnjs.cloudflare.com/ajax/libs/graphlib/2.1.8/graphlib.min.js
-    head: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/graphlib/2.1.8/graphlib.min.js"></script>
-
   - name: dagre
     version: 0.8.5
-    src: 
-        href: https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js
-    head: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+    src: htmlwidgets/lib/dagre-0.8.5
+    script: dagre.min.js
 
   - name: cytoscape
     version: 3.32.0
-    src: 
-        href: https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.32.0/cytoscape.min.js
-    head: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.32.0/cytoscape.min.js"></script>
+    src: htmlwidgets/lib/cytoscape-3.32.0
+    script: cytoscape.min.js
 
   - name: cytoscape-dagre
     version: 2.3.0
-    src: 
-        href: https://unpkg.com/cytoscape-dagre@2.3.0/cytoscape-dagre.js
-    head: >
-      <script src="https://unpkg.com/cytoscape-dagre@2.3.0/cytoscape-dagre.js"></script>
-
-  - name: html2canvas
-    version: 1.4.1
-    src: 
-        href: https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js
-    head: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    src: htmlwidgets/lib/cytoscape-dagre-2.3.0
+    script: cytoscape-dagre.js

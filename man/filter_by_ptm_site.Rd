@@ -38,11 +38,11 @@ Node sites are split on \code{"_"} (several sites of one peptide, e.g.
 edge sites on \code{";"}.
 }
 \examples{
-# A phosphorylation network of CPTAC CCRCC sites and ten kinases, saved
-# by inst/script/cptac-ccrcc-network.R
-saved <- readRDS(system.file("extdata/cptac-ccrcc-network.rds",
+# A phosphorylation network of the down-regulated sites of the IFNG
+# case study, saved by inst/script/boshart-2026-network.R
+saved <- readRDS(system.file("extdata/boshart-2026-network.rds",
                              package = "MSstatsBioNet"))
-network <- filter_by_ptm_site(saved$network)
+network <- filter_by_ptm_site(saved$network_site_raw)
 head(network$edges[, c("source", "target", "site")])
 }
 \seealso{

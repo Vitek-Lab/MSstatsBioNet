@@ -165,11 +165,28 @@ evidence comes from the backend named in its `backend_database` column, so a
 network subset or rebuilt with `list(nodes =, edges =)` still works. Pass
 `backend` to use one built with non-default settings, such as
 `indra_backend(cogex_url = )`.
-* The PTM-Analysis vignette is rewritten for the new API, with a CPTAC
-clear cell renal cell carcinoma dataset that has both a phosphoproteomics
-and a global profiling experiment (`extdata/cptac-ccrcc-ptm-adjusted.csv`,
-`extdata/cptac-ccrcc-protein.csv`). `extdata/garrido-2024.csv`, used only
-by the old vignette, is removed.
+* The introduction vignette (MSstatsBioNet) is rewritten as a quick start
+with the new API: `prepare_entities()`, `convert_ids()`,
+`select_entities()`, `get_network()`, and `cytoscapeNetwork()` on
+`extdata/groupComparisonModel.csv`, ending with a guide to the other
+vignettes. It no longer runs MSstatsConvert and MSstats, and builds without
+network access: the INDRA results it shows are saved by
+`inst/script/quickstart-network.R` in `extdata/quickstart-network.rds`.
+* The PTM-Analysis vignette is removed; the IFNG case study covers PTM
+sites and global profiling. `extdata/garrido-2024.csv`, used only by it,
+is removed.
+* Two case-study vignettes reanalyze the studies of the MSstatsBioNet
+paper end to end. CHEK1-Case-Study (THP-1 cells treated with the CHEK1
+inhibitor PF477736, `extdata/thp1-pf477736.csv`) covers ID conversion, the
+subnetwork search, coverage metrics from `neighborhood_query()`, the
+`random_subnetwork_baseline()` histograms, and the
+`literature_expanded_subnetwork_query()` network. IFNG-Case-Study (IFN-gamma
+stimulation of glomerular endothelial cells, Boshart et al. 2026,
+`extdata/boshart-2026-ptm-adjusted.csv`, `extdata/boshart-2026-protein.csv`)
+covers protein-level and site-specific subnetworks with infinite fold
+changes, global profiling values, and a follow-up on IFNG, LGALS1, STAT1,
+and STAT3. The INDRA results they load are saved by
+`inst/script/thp1-chek1-network.R` and `inst/script/boshart-2026-network.R`.
 
 ## Breaking changes
 
@@ -279,6 +296,16 @@ release and be removed in the one after.
 
 ## Internal changes
 
+* The JavaScript libraries of the `cytoscapeNetwork()` widget (Cytoscape.js,
+cytoscape-dagre, dagre, html2canvas) are now bundled in
+`inst/htmlwidgets/lib/` in place of being loaded from unpkg.com and
+cdnjs.cloudflare.com, so the widget and the vignettes render without
+network access. Their MIT licenses are listed in
+`inst/htmlwidgets/lib/LICENSES.md`. The widget no longer loads graphlib
+separately, since the dagre bundle includes it, and leaves out html2canvas
+while knitr renders a document. Each vignette page with a widget is about
+370 KB smaller as a result; in R Markdown output, the *Export PNG* button
+saves the network but not the legend. htmltools is a new import.
 * `getSubnetworkFromIndra()` now runs through an internal INDRA backend
 object and the S4 generic `get_network()`, the first step toward supporting
 network databases other than INDRA.

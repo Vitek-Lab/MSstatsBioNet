@@ -48,7 +48,11 @@
 #' @param elementId   Optional explicit HTML element id.
 #'
 #' @return An \code{htmlwidget} object that renders in R Markdown, Shiny, or
-#'   the RStudio Viewer pane.
+#'   the RStudio Viewer pane. Its \emph{Export PNG} button saves the
+#'   network and, outside R Markdown, the legend. In R Markdown documents the
+#'   widget leaves out the library that draws the legend image (html2canvas,
+#'   about 200 KB) to keep the rendered HTML small, so the button saves only
+#'   the network there.
 #'
 #' @examples
 #' \dontrun{
@@ -67,6 +71,7 @@
 #' }
 #'
 #' @importFrom htmlwidgets createWidget
+#' @importFrom htmltools htmlDependency
 #' @importFrom grDevices colorRamp rgb
 #' @export
 cytoscapeNetwork <- function(nodes,
@@ -125,7 +130,8 @@ cytoscapeNetwork <- function(nodes,
         width     = width,
         height    = height,
         package   = "MSstatsBioNet",
-        elementId = elementId
+        elementId = elementId,
+        dependencies = .html2canvas_dependency()
     )
 }
 

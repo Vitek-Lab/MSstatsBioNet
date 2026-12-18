@@ -542,3 +542,24 @@ NODE_SHAPES <- c(protein    = "round-rectangle",
     }
     display_label_type
 }
+
+#' html2canvas dependency of the cytoscapeNetwork widget
+#'
+#' html2canvas draws the legend PNG of the widget's Export PNG button. It is
+#' left out while knitr renders a document, where it would add about 200 KB
+#' to every page that holds a widget.
+#' @return An \code{htmlDependency}, or \code{NULL} while knitting.
+#' @keywords internal
+#' @noRd
+.html2canvas_dependency <- function() {
+    if (isTRUE(getOption("knitr.in.progress"))) {
+        return(NULL)
+    }
+    htmltools::htmlDependency(
+        name    = "html2canvas",
+        version = "1.4.1",
+        src     = "htmlwidgets/lib/html2canvas-1.4.1",
+        script  = "html2canvas.min.js",
+        package = "MSstatsBioNet"
+    )
+}
