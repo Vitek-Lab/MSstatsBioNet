@@ -141,11 +141,11 @@ filter_by_curation <- function(network, min_evidence = 1, backend = NULL) {
 #' @seealso \code{\link{add_entity_values}()}
 #' @export
 #' @examples
-#' # A phosphorylation network of CPTAC CCRCC sites and ten kinases, saved
-#' # by inst/script/cptac-ccrcc-network.R
-#' saved <- readRDS(system.file("extdata/cptac-ccrcc-network.rds",
+#' # A phosphorylation network of the down-regulated sites of the IFNG
+#' # case study, saved by inst/script/boshart-2026-network.R
+#' saved <- readRDS(system.file("extdata/boshart-2026-network.rds",
 #'                              package = "MSstatsBioNet"))
-#' network <- filter_by_ptm_site(saved$network)
+#' network <- filter_by_ptm_site(saved$network_site_raw)
 #' head(network$edges[, c("source", "target", "site")])
 filter_by_ptm_site <- function(network) {
     validate_network(network)

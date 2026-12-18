@@ -118,7 +118,8 @@ with `get_network(include_entities = )`.
 - [MSstatsBioNet overview](vignettes/MSstatsBioNet.Rmd) — getting started
 - [Cytoscape visualization](vignettes/Cytoscape-Visualization.Rmd)
 - [Filter by context](vignettes/Filter-By-Context.Rmd)
-- [PTM analysis](vignettes/PTM-Analysis.Rmd)
+- [Case study: CHEK1 inhibition](vignettes/CHEK1-Case-Study.Rmd)
+- [Case study: IFN-gamma stimulation (PTM sites and global profiling)](vignettes/IFNG-Case-Study.Rmd)
 - [Metabolomics analysis](vignettes/Metabolomics-Analysis.Rmd)
 - [Official website: msstats.org](http://msstats.org)
 - [Bioconductor package page and reference manual](https://bioconductor.org/packages/MSstatsBioNet)

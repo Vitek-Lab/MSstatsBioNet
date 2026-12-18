@@ -16,7 +16,6 @@ knitr::opts_chunk$set(
 )
 ```
 
-
 # Installation
 
 Run this code below to install MSstatsBioNet from bioconductor
@@ -31,107 +30,130 @@ BiocManager::install("MSstatsBioNet")
 
 # Purpose of MSstatsBioNet
 
-The `MSstatsBioNet` package is a member of the `MSstats` family of packages.
-It contains a set of functions for interpretation of mass spectrometry (MS) 
-statistical analysis results in the context of protein-protein interaction 
-networks. The package is designed to be used in conjunction with the 
-`MSstats` package.
+The `MSstatsBioNet` package is a member of the `MSstats` family of packages. It interprets the results of a differential abundance analysis of mass spectrometry data in the context of prior knowledge networks: it asks a network database, currently [INDRA](https://www.indra.bio/), how the analytes that changed are connected, and draws the answer.
+
+This vignette is a quick start. It runs the four steps of every analysis on a small example:
+
+1.  describe the analytes and convert their identifiers (`prepare_entities`, `convert_ids`),
+2.  select the analytes to query (`select_entities`),
+3.  ask the network database how they are connected (`get_network`), and
+4.  draw the network (`cytoscapeNetwork`).
+
+The other vignettes, listed at the end, show each step in more depth.
 
 # Dataset
 
-We will be taking a subset of the dataset found in this [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7331093/).  
+MSstatsBioNet starts from differential abundance results, with one row per analyte and comparison: the `ComparisonResult` table of `groupComparison` in MSstats, `groupComparisonTMT` in MSstatsTMT, or `groupComparisonPTM` in MSstatsPTM. Any table in the same format works.
+
+The example contains 10 proteins from the comparison of normal adjacent tissue (`NAT`) with tumor (`T`), a subset of the dataset of this [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7331093/). The proteins were identified with FragPipe and analyzed with MSstats; `inst/script/groupComparisonModel.R` records the steps:
+
+```{r, eval = FALSE}
+library(MSstatsConvert)
+library(MSstats)
+msstats_input <- FragPipetoMSstatsFormat(fragpipe_output)
+processed <- dataProcess(msstats_input)
+model <- groupComparison(contrast.matrix = "pairwise", data = processed)
+input <- model$ComparisonResult
+```
+
+The results are shipped with the package:
 
 ```{r}
 input = data.table::fread(system.file(
-    "extdata/msstats.csv",
+    "extdata/groupComparisonModel.csv",
+    package = "MSstatsBioNet"
+))
+knitr::kable(head(input[, c("Protein", "Label", "log2FC", "adj.pvalue")], 3))
+```
+
+# ID Conversion
+
+`prepare_entities` builds the entity table, with one row per analyte. It records what each analyte is (`entity_type`) and which identifier it is given by (`id_type`); here UniProt accessions of proteins. For PTM sites use `entity_type = "ptm_site"`, and for metabolites `entity_type = "metabolite"` with `id_type = "chemical_name"`.
+
+```{r, message = FALSE, warning = FALSE}
+library(MSstatsBioNet)
+entities <- prepare_entities(input, entity_type = "protein",
+                             id_type = "uniprot")
+```
+
+`convert_ids` maps each identifier to the namespace the database uses, here HGNC genes for INDRA.
+
+So that this vignette builds without network access, the chunks that call INDRA (`convert_ids` and `get_network`) are not run when the vignette is built. Their results were saved with `inst/script/quickstart-network.R` and are loaded from `extdata/quickstart-network.rds` instead. The output below comes from those saved results.
+
+```{r, include = FALSE}
+saved <- readRDS(system.file(
+    "extdata/quickstart-network.rds",
     package = "MSstatsBioNet"
 ))
 ```
 
-# MSstats Convert from Upstream Dataset
-
-```{r}
-library(MSstatsConvert)
-msstats_imported = FragPipetoMSstatsFormat(input, use_log_file = FALSE)
-head(msstats_imported)
+```{r, eval = FALSE}
+indra <- indra_backend()
+entities <- convert_ids(indra, entities)
 ```
 
-We will first convert the input data to a format that can be processed by 
-MSstats.  In this example, the `MetamorpheusToMSstatsFormat` function is used 
-to convert the input data from Metamorpheus to MSstats format.  The MSstats
-format will contain the necessary information for downstream analysis, such
-as peptide information, abundance values, run ID, and experimental annotation
-information.
-
-# MSstats Process and GroupComparison
-
-```{r}
-library(MSstats)
-QuantData <- dataProcess(msstats_imported, use_log_file = FALSE)
-model <- groupComparison(
-    contrast.matrix = "pairwise",
-    data = QuantData,
-    use_log_file = FALSE
-)
-head(model$ComparisonResult)
+```{r, include = FALSE}
+entities <- saved$entities
 ```
 
-Next, we will preprocess the data using the `dataProcess` function and perform
-a statistical analysis using the `groupComparison` function.  The output of 
-`groupComparison` is a table containing a list of differentially abundant 
-proteins with their associated p-values and log fold changes.  
-
-# MSstatsBioNet Analysis
-
-## ID Conversion
-
-First, we need to convert the group comparison results to a format that can be
-processed by INDRA.  The `getSubnetworkFromIndra` function requires a table 
-containing HGNC IDs.  We can use the `annotateProteinInfoFromIndra` function
-to obtain these mappings.
-
-In the below example, we convert uniprot IDs to their corresponding Hgnc IDs. We
-can also extract other information, such as hgnc gene name and protein function.
-
 ```{r}
-library(MSstatsBioNet)
-annotated_df = annotateProteinInfoFromIndra(model$ComparisonResult, "Uniprot")
-head(annotated_df)
+knitr::kable(head(entities[, c("id", "namespace", "entity_id",
+                               "entity_name", "logFC", "adj.pvalue")], 3))
 ```
 
-## Subnetwork Query
+# Subnetwork search
 
-The package provides a function `getSubnetworkFromIndra` that retrieves a
-subnetwork of proteins from the INDRA database based on differential abundance
-analysis results.  
+`select_entities` flags the analytes to send to the database. Here we keep those with an adjusted p-value below 0.05, which is all 10. It can also filter by fold change (`logfc_cutoff`) and direction (`direction`).
 
 ```{r}
-subnetwork <- getSubnetworkFromIndra(
-    annotated_df, 
-    pvalueCutoff = 0.05, 
-    statement_types = c("Complex", "IncreaseAmount", "DecreaseAmount", "Inhibition", "Activation", "Phosphorylation")
-)
-head(subnetwork$nodes)
-head(subnetwork$edges)
+selected <- select_entities(entities, pvalue_cutoff = 0.05)
+sum(selected$included_in_query)
 ```
 
-This package is distributed under the [Artistic-2.0](https://opensource.org/licenses/Artistic-2.0) license.  However, its dependencies may have different licenses.  In this example, getSubnetworkFromIndra depends on INDRA, which is distributed under the [BSD 2-Clause](https://opensource.org/license/bsd-2-clause) license.  Furthermore, INDRA's knowledge sources may have different licenses for commercial applications.  Please refer to the [INDRA README](https://github.com/sorgerlab/indra?tab=readme-ov-file#indra-modules) for more information on its knowledge sources and their associated licenses.
+`get_network` with `subnetwork_query()` asks INDRA how the selected proteins are connected to each other. Other queries add neighbors that were not measured (`neighborhood_query()`) or the other statements of the papers behind the edges (`literature_expanded_subnetwork_query()`), and arguments such as `interaction_types` and `min_evidence` narrow the search.
 
+```{r, eval = FALSE}
+network <- get_network(indra, selected, subnetwork_query())
+#> INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?
+```
 
-## Visualize Networks
+```{r, include = FALSE}
+network <- saved$network
+```
 
-The function `previewNetworkInBrowser` then takes the output of 
-`getSubnetworkFromIndra` and visualizes the subnetwork. The function requires
-an internet browser to view the subnetwork
+The result has a table of nodes and a table of edges. Each edge is one INDRA statement, with the number of pieces of evidence supporting it.
 
 ```{r}
-previewNetworkInBrowser(subnetwork$nodes, subnetwork$edges, displayLabelType = "entity_name")
+knitr::kable(head(network$nodes[, c("id", "entity_name", "logFC",
+                                    "adj.pvalue")], 3))
+knitr::kable(head(network$edges[order(-network$edges$evidence_count),
+                                c("source", "target", "interaction",
+                                  "evidence_count")], 5),
+             row.names = FALSE)
 ```
 
-In the network diagram displayed using CytoscapeJS, you should see three arrows
-connecting two nodes, APP and APOD.  These arrows represent the 
-interactions between these two proteins, notably Activation, IncreaseAmount
-(e.g. via transcriptional regulation), and forming a protein complex.
+This package is distributed under the [Artistic-2.0](https://opensource.org/licenses/Artistic-2.0) license. However, its dependencies may have different licenses. In this example, `get_network` depends on INDRA, which is distributed under the [BSD 2-Clause](https://opensource.org/license/bsd-2-clause) license. Furthermore, INDRA's knowledge sources may have different licenses for commercial applications. Please refer to the [INDRA README](https://github.com/sorgerlab/indra?tab=readme-ov-file#indra-modules) for more information on its knowledge sources and their associated licenses.
+
+# Network visualization
+
+`cytoscapeNetwork` draws the network. It embeds in R Markdown documents, and also renders in the RStudio Viewer and in Shiny. Nodes are colored by `logFC`, from blue (lower in `NAT`) to red (higher in `NAT`). Click an edge to read the evidence behind it.
+
+```{r}
+cytoscapeNetwork(network$nodes, network$edges,
+                 displayLabelType = "entity_name")
+```
+
+Two of the 10 proteins, PDHX and DIAPH2, have no statement connecting them to the others, so they are not in the network. APP and NDUFS2 are each connected to four of the others.
+
+`exportNetworkToHTML` saves the same view to a standalone HTML file, and `previewNetworkInBrowser` opens it in a web browser.
+
+# Where to go next
+
+- **Case Study: CHEK1 Inhibition in THP-1 Cells**: adding a drug target to the query, curating edges, coverage metrics from a neighborhood query, comparing the subnetwork with random sets of proteins, and expanding it with the literature.
+- **Case Study: IFN-gamma Stimulation of Glomerular Endothelial Cells**: PTM sites, sites detected in one condition only, keeping edges that act on a measured site, adding global profiling, and following up on proteins that were not measured.
+- **Metabolomics Analysis**: metabolites, and networks that mix compounds and proteins.
+- **Filtering Subnetworks by Biological Context**: keeping the edges whose evidence matches a biological context, and grouping them into topics.
+- **Visualization Engine with CytoscapeJS**: every option of `cytoscapeNetwork`, Shiny integration, and HTML export.
 
 # Session info
 
