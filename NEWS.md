@@ -291,6 +291,12 @@ release and be removed in the one after.
 
 ## Internal changes
 
+* The JavaScript libraries of the `cytoscapeNetwork()` widget (Cytoscape.js,
+cytoscape-dagre, dagre, graphlib, html2canvas) are now bundled in
+`inst/htmlwidgets/lib/` in place of being loaded from unpkg.com and
+cdnjs.cloudflare.com, so the widget and the vignettes render without
+network access. Their MIT licenses are listed in
+`inst/htmlwidgets/lib/LICENSES.md`.
 * `getSubnetworkFromIndra()` now runs through an internal INDRA backend
 object and the S4 generic `get_network()`, the first step toward supporting
 network databases other than INDRA.
