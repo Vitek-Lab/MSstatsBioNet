@@ -77,7 +77,10 @@ cytoscapeNetwork(
 ## Value
 
 An `htmlwidget` object that renders in R Markdown, Shiny, or the RStudio
-Viewer pane.
+Viewer pane. Its *Export PNG* button saves the network and, outside R
+Markdown, the legend. In R Markdown documents the widget leaves out the
+library that draws the legend image (html2canvas, about 200 KB) to keep
+the rendered HTML small, so the button saves only the network there.
 
 ## Examples
 

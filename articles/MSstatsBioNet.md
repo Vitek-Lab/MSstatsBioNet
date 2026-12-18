@@ -16,281 +16,213 @@ BiocManager::install("MSstatsBioNet")
 ## Purpose of MSstatsBioNet
 
 The `MSstatsBioNet` package is a member of the `MSstats` family of
-packages. It contains a set of functions for interpretation of mass
-spectrometry (MS) statistical analysis results in the context of
-protein-protein interaction networks. The package is designed to be used
-in conjunction with the `MSstats` package.
+packages. It interprets the results of a differential abundance analysis
+of mass spectrometry data in the context of prior knowledge networks: it
+asks a network database, currently [INDRA](https://www.indra.bio/), how
+the analytes that changed are connected, and draws the answer.
+
+This vignette is a quick start. It runs the four steps of every analysis
+on a small example:
+
+1.  describe the analytes and convert their identifiers
+    (`prepare_entities`, `convert_ids`),
+2.  select the analytes to query (`select_entities`),
+3.  ask the network database how they are connected (`get_network`), and
+4.  draw the network (`cytoscapeNetwork`).
+
+The other vignettes, listed at the end, show each step in more depth.
 
 ## Dataset
 
-We will be taking a subset of the dataset found in this
-[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7331093/).
+MSstatsBioNet starts from differential abundance results, with one row
+per analyte and comparison: the `ComparisonResult` table of
+`groupComparison` in MSstats, `groupComparisonTMT` in MSstatsTMT, or
+`groupComparisonPTM` in MSstatsPTM. Any table in the same format works.
 
-``` r
-
-input = data.table::fread(system.file(
-    "extdata/msstats.csv",
-    package = "MSstatsBioNet"
-))
-```
-
-## MSstats Convert from Upstream Dataset
+The example contains 10 proteins from the comparison of normal adjacent
+tissue (`NAT`) with tumor (`T`), a subset of the dataset of this
+[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7331093/). The proteins
+were identified with FragPipe and analyzed with MSstats;
+`inst/script/groupComparisonModel.R` records the steps:
 
 ``` r
 
 library(MSstatsConvert)
-msstats_imported = FragPipetoMSstatsFormat(input, use_log_file = FALSE)
-#> INFO  [2026-12-17 21:25:02] ** Raw data from FragPipe imported successfully.
-#> INFO  [2026-12-17 21:25:02] ** Using annotation extracted from quantification data.
-#> INFO  [2026-12-17 21:25:02] ** Run labels were standardized to remove symbols such as '.' or '%'.
-#> INFO  [2026-12-17 21:25:02] ** The following options are used:
-#>   - Features will be defined by the columns: PeptideSequence, PrecursorCharge, FragmentIon, ProductCharge
-#>   - Shared peptides will be removed.
-#>   - Proteins with single feature will not be removed.
-#>   - Features with less than 3 measurements across runs will be removed.
-#> INFO  [2026-12-17 21:25:02] ** Features with all missing measurements across runs are removed.
-#> INFO  [2026-12-17 21:25:02] ** Shared peptides are removed.
-#> INFO  [2026-12-17 21:25:02] ** Multiple measurements in a feature and a run are summarized by summaryforMultipleRows: max
-#> INFO  [2026-12-17 21:25:02] ** Features with one or two measurements across runs are removed.
-#> INFO  [2026-12-17 21:25:02] ** Run annotation merged with quantification data.
-#> INFO  [2026-12-17 21:25:02] ** Features with one or two measurements across runs are removed.
-#> INFO  [2026-12-17 21:25:02] ** Fractionation handled.
-#> INFO  [2026-12-17 21:25:02] ** Updated quantification data to make balanced design. Missing values are marked by NA
-#> INFO  [2026-12-17 21:25:02] ** Finished preprocessing. The dataset is ready to be processed by the dataProcess function.
-head(msstats_imported)
-#>   ProteinName PeptideSequence PrecursorCharge FragmentIon ProductCharge
-#> 1      P05023   AVAGDASESALLK               2         b12             1
-#> 2      P05023   AVAGDASESALLK               2         b12             1
-#> 3      P05023   AVAGDASESALLK               2         b12             1
-#> 4      P05023   AVAGDASESALLK               2         b12             1
-#> 5      P05023   AVAGDASESALLK               2         b12             1
-#> 6      P05023   AVAGDASESALLK               2         b12             1
-#>   IsotopeLabelType Condition BioReplicate
-#> 1                L       NAT            1
-#> 2                L         T            1
-#> 3                L       NAT            2
-#> 4                L         T            2
-#> 5                L       NAT            3
-#> 6                L         T            3
-#>                                              Run Fraction Intensity
-#> 1 CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00418_NAT        1  69915.91
-#> 2   CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00418_T        1 101726.53
-#> 3 CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00606_NAT        1  36215.18
-#> 4   CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00606_T        1  24927.36
-#> 5 CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-01882_NAT        1        NA
-#> 6   CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-01882_T        1        NA
+library(MSstats)
+msstats_input <- FragPipetoMSstatsFormat(fragpipe_output)
+processed <- dataProcess(msstats_input)
+model <- groupComparison(contrast.matrix = "pairwise", data = processed)
+input <- model$ComparisonResult
 ```
 
-We will first convert the input data to a format that can be processed
-by MSstats. In this example, the `MetamorpheusToMSstatsFormat` function
-is used to convert the input data from Metamorpheus to MSstats format.
-The MSstats format will contain the necessary information for downstream
-analysis, such as peptide information, abundance values, run ID, and
-experimental annotation information.
-
-## MSstats Process and GroupComparison
+The results are shipped with the package:
 
 ``` r
 
-library(MSstats)
-#> 
-#> Attaching package: 'MSstats'
-#> The following object is masked from 'package:grDevices':
-#> 
-#>     savePlot
-QuantData <- dataProcess(msstats_imported, use_log_file = FALSE)
-#> INFO  [2026-12-17 21:25:04] ** Log2 intensities under cutoff = 9.2885  were considered as censored missing values.
-#> INFO  [2026-12-17 21:25:04] ** Log2 intensities = NA were considered as censored missing values.
-#> INFO  [2026-12-17 21:25:04] ** Use top100 features that have highest average of log2(intensity) across runs.
-#> INFO  [2026-12-17 21:25:04] 
-#>  # proteins: 10
-#>  # peptides per protein: 1-8
-#>  # features per peptide: 7-12
-#> INFO  [2026-12-17 21:25:04] 
-#>                     NAT T
-#>              # runs   5 5
-#>     # bioreplicates   5 5
-#>  # tech. replicates   1 1
-#> INFO  [2026-12-17 21:25:04] Some features are completely missing in at least one condition:  
-#>  ELEAEIQQLR_2_b5_1,
-#>  ELEAEIQQLR_2_b8_1,
-#>  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b13_2,
-#>  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b3_1,
-#>  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b4_1 ...
-#> INFO  [2026-12-17 21:25:04]  == Start the summarization per subplot...
-#>   |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%
-#> INFO  [2026-12-17 21:25:05]  == Summarization is done.
-model <- groupComparison(
-    contrast.matrix = "pairwise",
-    data = QuantData,
-    use_log_file = FALSE
-)
-#> INFO  [2026-12-17 21:25:05]  == Start to test and get inference in whole plot ...
-#>   |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%
-#> INFO  [2026-12-17 21:25:05]  == Comparisons for all proteins are done.
-head(model$ComparisonResult)
-#>   Protein    Label     log2FC        SE     Tvalue DF       pvalue  adj.pvalue
-#> 1  O00217 NAT vs T  2.0285031 0.4364177   4.648077  4 0.0096753522 0.013821932
-#> 2  O00330 NAT vs T  1.3000941 0.1320659   9.844285  3 0.0022285170 0.004457034
-#> 3  O60313 NAT vs T  0.9299641 0.2387992   3.894336  4 0.0176257617 0.019584180
-#> 4  O60879 NAT vs T -1.9484511 0.1695323 -11.493098  4 0.0003271868 0.001635934
-#> 5  O75306 NAT vs T  2.4745040 0.3530857   7.008225  4 0.0021825029 0.004457034
-#> 6  P05023 NAT vs T  1.8391155 0.2122058   8.666660  4 0.0009753219 0.003251073
-#>   issue MissingPercentage ImputationPercentage
-#> 1    NA        0.14166667           0.14166667
-#> 2    NA        0.20833333           0.10833333
-#> 3    NA        0.29756098           0.29756098
-#> 4    NA        0.09583333           0.09583333
-#> 5    NA        0.16111111           0.16111111
-#> 6    NA        0.11702128           0.11702128
+input = data.table::fread(system.file(
+    "extdata/groupComparisonModel.csv",
+    package = "MSstatsBioNet"
+))
+knitr::kable(head(input[, c("Protein", "Label", "log2FC", "adj.pvalue")], 3))
 ```
 
-Next, we will preprocess the data using the `dataProcess` function and
-perform a statistical analysis using the `groupComparison` function. The
-output of `groupComparison` is a table containing a list of
-differentially abundant proteins with their associated p-values and log
-fold changes.
+| Protein | Label    |    log2FC | adj.pvalue |
+|:--------|:---------|----------:|-----------:|
+| O00217  | NAT vs T | 2.0285031 |  0.0138219 |
+| O00330  | NAT vs T | 1.3000941 |  0.0044570 |
+| O60313  | NAT vs T | 0.9299641 |  0.0195842 |
 
-## MSstatsBioNet Analysis
+## ID Conversion
 
-### ID Conversion
-
-First, we need to convert the group comparison results to a format that
-can be processed by INDRA. The `getSubnetworkFromIndra` function
-requires a table containing HGNC IDs. We can use the
-`annotateProteinInfoFromIndra` function to obtain these mappings.
-
-In the below example, we convert uniprot IDs to their corresponding Hgnc
-IDs. We can also extract other information, such as hgnc gene name and
-protein function.
+`prepare_entities` builds the entity table, with one row per analyte. It
+records what each analyte is (`entity_type`) and which identifier it is
+given by (`id_type`); here UniProt accessions of proteins. For PTM sites
+use `entity_type = "ptm_site"`, and for metabolites
+`entity_type = "metabolite"` with `id_type = "chemical_name"`.
 
 ``` r
 
 library(MSstatsBioNet)
-annotated_df = annotateProteinInfoFromIndra(model$ComparisonResult, "Uniprot")
-head(annotated_df)
-#>   Protein    Label     log2FC        SE     Tvalue DF       pvalue  adj.pvalue
-#> 1  O00217 NAT vs T  2.0285031 0.4364177   4.648077  4 0.0096753522 0.013821932
-#> 2  O00330 NAT vs T  1.3000941 0.1320659   9.844285  3 0.0022285170 0.004457034
-#> 3  O60313 NAT vs T  0.9299641 0.2387992   3.894336  4 0.0176257617 0.019584180
-#> 4  O60879 NAT vs T -1.9484511 0.1695323 -11.493098  4 0.0003271868 0.001635934
-#> 5  O75306 NAT vs T  2.4745040 0.3530857   7.008225  4 0.0021825029 0.004457034
-#> 6  P05023 NAT vs T  1.8391155 0.2122058   8.666660  4 0.0009753219 0.003251073
-#>   issue MissingPercentage ImputationPercentage GlobalProtein UniprotId
-#> 1    NA        0.14166667           0.14166667        O00217    O00217
-#> 2    NA        0.20833333           0.10833333        O00330    O00330
-#> 3    NA        0.29756098           0.29756098        O60313    O60313
-#> 4    NA        0.09583333           0.09583333        O60879    O60879
-#> 5    NA        0.16111111           0.16111111        O75306    O75306
-#> 6    NA        0.11702128           0.11702128        P05023    P05023
-#>   EntityNamespace EntityId EntityName IsTranscriptionFactor IsKinase
-#> 1            HGNC     7715     NDUFS8                 FALSE    FALSE
-#> 2            HGNC    21350       PDHX                 FALSE    FALSE
-#> 3            HGNC     8140       OPA1                 FALSE    FALSE
-#> 4            HGNC     2877     DIAPH2                 FALSE    FALSE
-#> 5            HGNC     7708     NDUFS2                 FALSE    FALSE
-#> 6            HGNC      799     ATP1A1                 FALSE    FALSE
-#>   IsPhosphatase
-#> 1         FALSE
-#> 2         FALSE
-#> 3         FALSE
-#> 4         FALSE
-#> 5         FALSE
-#> 6         FALSE
+entities <- prepare_entities(input, entity_type = "protein",
+                             id_type = "uniprot")
 ```
 
-### Subnetwork Query
+`convert_ids` maps each identifier to the namespace the database uses,
+here HGNC genes for INDRA.
 
-The package provides a function `getSubnetworkFromIndra` that retrieves
-a subnetwork of proteins from the INDRA database based on differential
-abundance analysis results.
+So that this vignette builds without network access, the chunks that
+call INDRA (`convert_ids` and `get_network`) are not run when the
+vignette is built. Their results were saved with
+`inst/script/quickstart-network.R` and are loaded from
+`extdata/quickstart-network.rds` instead. The output below comes from
+those saved results.
 
 ``` r
 
-subnetwork <- getSubnetworkFromIndra(
-    annotated_df, 
-    pvalueCutoff = 0.05, 
-    statement_types = c("Complex", "IncreaseAmount", "DecreaseAmount", "Inhibition", "Activation", "Phosphorylation")
-)
-#> INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?
-#> Warning in getSubnetworkFromIndra(annotated_df, pvalueCutoff = 0.05, statement_types = c("Complex", : NOTICE: This function includes third-party software components
-#>         that are licensed under the BSD 2-Clause License. Please ensure to
-#>         include the third-party licensing agreements if redistributing this
-#>         package or utilizing the results based on this package.
-#>         See the LICENSE file for more details.
-head(subnetwork$nodes)
-#>       id entity_type entity_name namespace entity_id measured included_in_query
-#> 1 O00217     protein      NDUFS8      HGNC      7715     TRUE              TRUE
-#> 2 O60313     protein        OPA1      HGNC      8140     TRUE              TRUE
-#> 3 O75306     protein      NDUFS2      HGNC      7708     TRUE              TRUE
-#> 4 P05023     protein      ATP1A1      HGNC       799     TRUE              TRUE
-#> 5 P05067     protein         APP      HGNC       620     TRUE              TRUE
-#> 6 P05090     protein        APOD      HGNC       612     TRUE              TRUE
-#>        node_role site has_measured_sites     logFC  adj.pvalue
-#> 1 passed_cutoffs <NA>              FALSE 2.0285031 0.013821932
-#> 2 passed_cutoffs <NA>              FALSE 0.9299641 0.019584180
-#> 3 passed_cutoffs <NA>              FALSE 2.4745040 0.004457034
-#> 4 passed_cutoffs <NA>              FALSE 1.8391155 0.003251073
-#> 5 passed_cutoffs <NA>              FALSE 0.7360012 0.020306662
-#> 6 passed_cutoffs <NA>              FALSE 0.5683951 0.013715050
-head(subnetwork$edges)
-#>   source target    interaction directed site confidence evidence_count
-#> 1 P05090 P05067        Complex    FALSE <NA>  0.4261616              1
-#> 2 P05067 O75306        Complex    FALSE <NA>  0.8302067              1
-#> 3 P05067 O60313        Complex    FALSE <NA>  0.6896123             23
-#> 4 P05067 P05090        Complex    FALSE <NA>  0.4261616              1
-#> 5 P05067 O60313 IncreaseAmount     TRUE <NA>  0.4844527              1
-#> 6 P05067 P05362 IncreaseAmount     TRUE <NA>  0.5028536              3
-#>                                                               evidence_url
-#> 1 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html
-#> 2  https://db.indra.bio/statements/from_hash/22463147519060585?format=html
-#> 3 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html
-#> 4 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html
-#> 5 https://db.indra.bio/statements/from_hash/-22980781739692673?format=html
-#> 6  https://db.indra.bio/statements/from_hash/29503060009374668?format=html
-#>         statement_id backend_database query_type              evidence_sources
-#> 1 -12767134142318095            INDRA subnetwork                {"sparser": 1}
-#> 2  22463147519060585            INDRA subnetwork                {"biogrid": 1}
-#> 3 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}
-#> 4 -12767134142318095            INDRA subnetwork                {"sparser": 1}
-#> 5 -22980781739692673            INDRA subnetwork                  {"reach": 1}
-#> 6  29503060009374668            INDRA subnetwork                  {"reach": 3}
-#>   paperCount
-#> 1          1
-#> 2          1
-#> 3          1
-#> 4          1
-#> 5          1
-#> 6          1
+indra <- indra_backend()
+entities <- convert_ids(indra, entities)
 ```
+
+``` r
+
+knitr::kable(head(entities[, c("id", "namespace", "entity_id",
+                               "entity_name", "logFC", "adj.pvalue")], 3))
+```
+
+| id     | namespace | entity_id | entity_name |     logFC | adj.pvalue |
+|:-------|:----------|:----------|:------------|----------:|-----------:|
+| O00217 | HGNC      | 7715      | NDUFS8      | 2.0285031 |  0.0138219 |
+| O00330 | HGNC      | 21350     | PDHX        | 1.3000941 |  0.0044570 |
+| O60313 | HGNC      | 8140      | OPA1        | 0.9299641 |  0.0195842 |
+
+## Subnetwork search
+
+`select_entities` flags the analytes to send to the database. Here we
+keep those with an adjusted p-value below 0.05, which is all 10. It can
+also filter by fold change (`logfc_cutoff`) and direction (`direction`).
+
+``` r
+
+selected <- select_entities(entities, pvalue_cutoff = 0.05)
+sum(selected$included_in_query)
+#> [1] 10
+```
+
+`get_network` with
+[`subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/subnetwork_query.md)
+asks INDRA how the selected proteins are connected to each other. Other
+queries add neighbors that were not measured
+([`neighborhood_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/neighborhood_query.md))
+or the other statements of the papers behind the edges
+([`literature_expanded_subnetwork_query()`](https://vitek-lab.github.io/MSstatsBioNet/reference/literature_expanded_subnetwork_query.md)),
+and arguments such as `interaction_types` and `min_evidence` narrow the
+search.
+
+``` r
+
+network <- get_network(indra, selected, subnetwork_query())
+#> INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?
+```
+
+The result has a table of nodes and a table of edges. Each edge is one
+INDRA statement, with the number of pieces of evidence supporting it.
+
+``` r
+
+knitr::kable(head(network$nodes[, c("id", "entity_name", "logFC",
+                                    "adj.pvalue")], 3))
+```
+
+| id     | entity_name |     logFC | adj.pvalue |
+|:-------|:------------|----------:|-----------:|
+| O00217 | NDUFS8      | 2.0285031 |  0.0138219 |
+| O60313 | OPA1        | 0.9299641 |  0.0195842 |
+| O75306 | NDUFS2      | 2.4745040 |  0.0044570 |
+
+``` r
+
+knitr::kable(head(network$edges[order(-network$edges$evidence_count),
+                                c("source", "target", "interaction",
+                                  "evidence_count")], 5),
+             row.names = FALSE)
+```
+
+| source | target | interaction    | evidence_count |
+|:-------|:-------|:---------------|---------------:|
+| P05067 | O60313 | Complex        |             23 |
+| O60313 | P05067 | Complex        |             23 |
+| P05067 | P05362 | Complex        |             13 |
+| P05362 | P05067 | Complex        |             13 |
+| P05067 | P05362 | IncreaseAmount |              3 |
 
 This package is distributed under the
 [Artistic-2.0](https://opensource.org/licenses/Artistic-2.0) license.
 However, its dependencies may have different licenses. In this example,
-getSubnetworkFromIndra depends on INDRA, which is distributed under the
-[BSD 2-Clause](https://opensource.org/license/bsd-2-clause) license.
+`get_network` depends on INDRA, which is distributed under the [BSD
+2-Clause](https://opensource.org/license/bsd-2-clause) license.
 Furthermore, INDRA’s knowledge sources may have different licenses for
 commercial applications. Please refer to the [INDRA
 README](https://github.com/sorgerlab/indra?tab=readme-ov-file#indra-modules)
 for more information on its knowledge sources and their associated
 licenses.
 
-### Visualize Networks
+## Network visualization
 
-The function `previewNetworkInBrowser` then takes the output of
-`getSubnetworkFromIndra` and visualizes the subnetwork. The function
-requires an internet browser to view the subnetwork
+`cytoscapeNetwork` draws the network. It embeds in R Markdown documents,
+and also renders in the RStudio Viewer and in Shiny. Nodes are colored
+by `logFC`, from blue (lower in `NAT`) to red (higher in `NAT`). Click
+an edge to read the evidence behind it.
 
 ``` r
 
-previewNetworkInBrowser(subnetwork$nodes, subnetwork$edges, displayLabelType = "entity_name")
+cytoscapeNetwork(network$nodes, network$edges,
+                 displayLabelType = "entity_name")
 ```
 
-In the network diagram displayed using CytoscapeJS, you should see three
-arrows connecting two nodes, APP and APOD. These arrows represent the
-interactions between these two proteins, notably Activation,
-IncreaseAmount (e.g. via transcriptional regulation), and forming a
-protein complex.
+Two of the 10 proteins, PDHX and DIAPH2, have no statement connecting
+them to the others, so they are not in the network. APP and NDUFS2 are
+each connected to four of the others.
+
+`exportNetworkToHTML` saves the same view to a standalone HTML file, and
+`previewNetworkInBrowser` opens it in a web browser.
+
+## Where to go next
+
+- **Case Study: CHEK1 Inhibition in THP-1 Cells**: adding a drug target
+  to the query, curating edges, coverage metrics from a neighborhood
+  query, comparing the subnetwork with random sets of proteins, and
+  expanding it with the literature.
+- **Case Study: IFN-gamma Stimulation of Glomerular Endothelial Cells**:
+  PTM sites, sites detected in one condition only, keeping edges that
+  act on a measured site, adding global profiling, and following up on
+  proteins that were not measured.
+- **Metabolomics Analysis**: metabolites, and networks that mix
+  compounds and proteins.
+- **Filtering Subnetworks by Biological Context**: keeping the edges
+  whose evidence matches a biological context, and grouping them into
+  topics.
+- **Visualization Engine with CytoscapeJS**: every option of
+  `cytoscapeNetwork`, Shiny integration, and HTML export.
 
 ## Session info
 
@@ -318,8 +250,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] MSstatsBioNet_1.7.0   MSstats_4.20.0        MSstatsConvert_1.22.1
-#> [4] BiocStyle_2.40.0     
+#> [1] MSstatsBioNet_1.7.0 MSstats_4.20.0      BiocStyle_2.40.0   
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
@@ -329,7 +260,7 @@ sessionInfo()
 #> [13] magrittr_2.0.5        compiler_4.6.2        rlang_1.3.0          
 #> [16] sass_0.5.0            tools_4.6.2           yaml_2.3.12          
 #> [19] data.table_1.18.6.1   knitr_1.52            stopwords_2.3        
-#> [22] htmlwidgets_1.6.4     curl_8.3.0            marray_1.90.0        
+#> [22] htmlwidgets_1.6.4     MSstatsConvert_1.22.1 marray_1.90.0        
 #> [25] xml2_1.6.0            RColorBrewer_1.1-3    KernSmooth_2.23-27   
 #> [28] purrr_1.3.0           desc_1.4.3            grid_4.6.2           
 #> [31] preprocessCore_1.74.0 caTools_1.18.5        ggplot2_4.0.5        
@@ -341,16 +272,15 @@ sessionInfo()
 #> [49] BiocManager_1.30.27   vctrs_0.7.4           boot_1.3-32          
 #> [52] Matrix_1.7-6          jsonlite_2.0.0        bookdown_0.48        
 #> [55] ggrepel_0.9.8         systemfonts_1.3.6     limma_3.68.5         
-#> [58] plotly_4.12.1         lgr_0.5.2             jquerylib_0.1.4      
-#> [61] tidyr_1.3.2           glue_1.8.1            nloptr_2.2.1         
-#> [64] pkgdown_2.2.1         stringi_1.8.9         gtable_0.3.6         
-#> [67] lme4_2.1-0            mlapi_0.1.1           tibble_3.3.1         
-#> [70] pillar_1.11.1         htmltools_0.5.9       gplots_3.3.0         
-#> [73] float_0.3-4           rsparse_0.5.3         R6_2.6.1             
-#> [76] textshaping_1.1.0     Rdpack_2.6.6          evaluate_1.0.5       
-#> [79] lattice_0.23-1        rentrez_1.3.0         rbibutils_2.4.1      
-#> [82] backports_1.5.1       RhpcBLASctl_0.23-42   bslib_0.12.0         
-#> [85] text2vec_0.6.6        Rcpp_1.1.2            nlme_3.1-171         
-#> [88] checkmate_2.3.4       xfun_0.63             fs_2.1.0             
-#> [91] pkgconfig_2.0.3
+#> [58] plotly_4.12.1         lgr_0.5.2             tidyr_1.3.2          
+#> [61] jquerylib_0.1.4       glue_1.8.1            nloptr_2.2.1         
+#> [64] pkgdown_2.2.1         gtable_0.3.6          lme4_2.1-0           
+#> [67] mlapi_0.1.1           tibble_3.3.1          pillar_1.11.1        
+#> [70] htmltools_0.5.9       gplots_3.3.0          float_0.3-4          
+#> [73] rsparse_0.5.3         R6_2.6.1              textshaping_1.1.0    
+#> [76] Rdpack_2.6.6          evaluate_1.0.5        lattice_0.23-1       
+#> [79] rentrez_1.3.0         rbibutils_2.4.1       backports_1.5.1      
+#> [82] RhpcBLASctl_0.23-42   bslib_0.12.0          text2vec_0.6.6       
+#> [85] Rcpp_1.1.2            nlme_3.1-171          checkmate_2.3.4      
+#> [88] xfun_0.63             fs_2.1.0              pkgconfig_2.0.3
 ```

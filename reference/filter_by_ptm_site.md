@@ -51,18 +51,18 @@ Node sites are split on `"_"` (several sites of one peptide, e.g.
 ## Examples
 
 ``` r
-# A phosphorylation network of CPTAC CCRCC sites and ten kinases, saved
-# by inst/script/cptac-ccrcc-network.R
-saved <- readRDS(system.file("extdata/cptac-ccrcc-network.rds",
+# A phosphorylation network of the down-regulated sites of the IFNG
+# case study, saved by inst/script/boshart-2026-network.R
+saved <- readRDS(system.file("extdata/boshart-2026-network.rds",
                              package = "MSstatsBioNet"))
-network <- filter_by_ptm_site(saved$network)
-#> Dropping 580 edge(s) whose site is not a PTM site of their target in the network.
+network <- filter_by_ptm_site(saved$network_site_raw)
+#> Dropping 119 edge(s) whose site is not a PTM site of their target in the network.
 head(network$edges[, c("source", "target", "site")])
-#>     source                target site
-#> 31   PRKCA  sp|P29353|SHC1_HUMAN S139
-#> 144  MAPK1   sp|P29590|PML_HUMAN  S36
-#> 147  MAPK1   sp|P29590|PML_HUMAN  S38
-#> 148  MAPK1 sp|P78536|ADA17_HUMAN T735
-#> 157  MAPK1   sp|P29590|PML_HUMAN  S40
-#> 213  PRKCA sp|P78536|ADA17_HUMAN T735
+#>    source target site
+#> 1  Q9Y624 P27361 Y204
+#> 2  Q9Y624 P27361 T202
+#> 11 P23588 P62753 S244
+#> 14 P23588 P62753 S240
+#> 31 Q8IVT5 P27361 Y204
+#> 32 Q8IVT5 P27361 T202
 ```

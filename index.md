@@ -130,8 +130,10 @@ to a query with `get_network(include_entities = )`.
   visualization](https://vitek-lab.github.io/MSstatsBioNet/vignettes/Cytoscape-Visualization.Rmd)
 - [Filter by
   context](https://vitek-lab.github.io/MSstatsBioNet/vignettes/Filter-By-Context.Rmd)
-- [PTM
-  analysis](https://vitek-lab.github.io/MSstatsBioNet/vignettes/PTM-Analysis.Rmd)
+- [Case study: CHEK1
+  inhibition](https://vitek-lab.github.io/MSstatsBioNet/vignettes/CHEK1-Case-Study.Rmd)
+- [Case study: IFN-gamma stimulation (PTM sites and global
+  profiling)](https://vitek-lab.github.io/MSstatsBioNet/vignettes/IFNG-Case-Study.Rmd)
 - [Metabolomics
   analysis](https://vitek-lab.github.io/MSstatsBioNet/vignettes/Metabolomics-Analysis.Rmd)
 - [Official website: msstats.org](http://msstats.org)

@@ -130,8 +130,10 @@ to a query with `get_network(include_entities = )`.
   visualization](https://vitek-lab.github.io/MSstatsBioNet/vignettes/Cytoscape-Visualization.Rmd)
 - [Filter by
   context](https://vitek-lab.github.io/MSstatsBioNet/vignettes/Filter-By-Context.Rmd)
-- [PTM
-  analysis](https://vitek-lab.github.io/MSstatsBioNet/vignettes/PTM-Analysis.Rmd)
+- [Case study: CHEK1
+  inhibition](https://vitek-lab.github.io/MSstatsBioNet/vignettes/CHEK1-Case-Study.Rmd)
+- [Case study: IFN-gamma stimulation (PTM sites and global
+  profiling)](https://vitek-lab.github.io/MSstatsBioNet/vignettes/IFNG-Case-Study.Rmd)
 - [Metabolomics
   analysis](https://vitek-lab.github.io/MSstatsBioNet/vignettes/Metabolomics-Analysis.Rmd)
 - [Official website: msstats.org](http://msstats.org)
@@ -276,13 +278,15 @@ licenses.
 
 ### All vignettes
 
+- [Case Study: CHEK1 Inhibition in THP-1
+  Cells](https://vitek-lab.github.io/MSstatsBioNet/articles/CHEK1-Case-Study.md):
 - [Visualization Engine with
   CytoscapeJS](https://vitek-lab.github.io/MSstatsBioNet/articles/Cytoscape-Visualization.md):
 - [Filtering Subnetworks by Biological
   Context](https://vitek-lab.github.io/MSstatsBioNet/articles/Filter-By-Context.md):
+- [Case Study: IFN-gamma Stimulation of Glomerular Endothelial
+  Cells](https://vitek-lab.github.io/MSstatsBioNet/articles/IFNG-Case-Study.md):
 - [Metabolomics
   Analysis](https://vitek-lab.github.io/MSstatsBioNet/articles/Metabolomics-Analysis.md):
 - [MSstatsBioNet
   Introduction](https://vitek-lab.github.io/MSstatsBioNet/articles/MSstatsBioNet.md):
-- [PTM Analysis with Global
-  Profiling](https://vitek-lab.github.io/MSstatsBioNet/articles/PTM-Analysis.md):

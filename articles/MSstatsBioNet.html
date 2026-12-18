@@ -33,10 +33,11 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/Cytoscape-Visualization.html">Visualization Engine with CytoscapeJS</a></li>
+<li><a class="dropdown-item" href="../articles/CHEK1-Case-Study.html">Case Study: CHEK1 Inhibition in THP-1 Cells</a></li>
+    <li><a class="dropdown-item" href="../articles/Cytoscape-Visualization.html">Visualization Engine with CytoscapeJS</a></li>
     <li><a class="dropdown-item" href="../articles/Filter-By-Context.html">Filtering Subnetworks by Biological Context</a></li>
+    <li><a class="dropdown-item" href="../articles/IFNG-Case-Study.html">Case Study: IFN-gamma Stimulation of Glomerular Endothelial Cells</a></li>
     <li><a class="dropdown-item" href="../articles/Metabolomics-Analysis.html">Metabolomics Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/PTM-Analysis.html">PTM Analysis with Global Profiling</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -54,8 +55,8 @@
 
 
 
-
-<div class="row">
+<link href="MSstatsBioNet_files/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="MSstatsBioNet_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="MSstatsBioNet_files/dagre-0.8.5/dagre.min.js"></script><script src="MSstatsBioNet_files/cytoscape-3.32.0/cytoscape.min.js"></script><script src="MSstatsBioNet_files/cytoscape-dagre-2.3.0/cytoscape-dagre.js"></script><script src="MSstatsBioNet_files/cytoscapeNetwork-binding-1.7.0/cytoscapeNetwork.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>MSstatsBioNet Introduction</h1>
@@ -83,275 +84,305 @@
 <h2 id="purpose-of-msstatsbionet">Purpose of MSstatsBioNet<a class="anchor" aria-label="anchor" href="#purpose-of-msstatsbionet"></a>
 </h2>
 <p>The <code>MSstatsBioNet</code> package is a member of the
-<code>MSstats</code> family of packages. It contains a set of functions
-for interpretation of mass spectrometry (MS) statistical analysis
-results in the context of protein-protein interaction networks. The
-package is designed to be used in conjunction with the
-<code>MSstats</code> package.</p>
+<code>MSstats</code> family of packages. It interprets the results of a
+differential abundance analysis of mass spectrometry data in the context
+of prior knowledge networks: it asks a network database, currently <a href="https://www.indra.bio/" class="external-link">INDRA</a>, how the analytes that changed
+are connected, and draws the answer.</p>
+<p>This vignette is a quick start. It runs the four steps of every
+analysis on a small example:</p>
+<ol style="list-style-type: decimal">
+<li>describe the analytes and convert their identifiers
+(<code>prepare_entities</code>, <code>convert_ids</code>),</li>
+<li>select the analytes to query (<code>select_entities</code>),</li>
+<li>ask the network database how they are connected
+(<code>get_network</code>), and</li>
+<li>draw the network (<code>cytoscapeNetwork</code>).</li>
+</ol>
+<p>The other vignettes, listed at the end, show each step in more
+depth.</p>
 </div>
 <div class="section level2">
 <h2 id="dataset">Dataset<a class="anchor" aria-label="anchor" href="#dataset"></a>
 </h2>
-<p>We will be taking a subset of the dataset found in this <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7331093/" class="external-link">paper</a>.</p>
+<p>MSstatsBioNet starts from differential abundance results, with one
+row per analyte and comparison: the <code>ComparisonResult</code> table
+of <code>groupComparison</code> in MSstats,
+<code>groupComparisonTMT</code> in MSstatsTMT, or
+<code>groupComparisonPTM</code> in MSstatsPTM. Any table in the same
+format works.</p>
+<p>The example contains 10 proteins from the comparison of normal
+adjacent tissue (<code>NAT</code>) with tumor (<code>T</code>), a subset
+of the dataset of this <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7331093/" class="external-link">paper</a>. The
+proteins were identified with FragPipe and analyzed with MSstats;
+<code>inst/script/groupComparisonModel.R</code> records the steps:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">input</span> <span class="op">=</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fread.html" class="external-link">fread</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
-<span>    <span class="st">"extdata/msstats.csv"</span>,</span>
-<span>    package <span class="op">=</span> <span class="st">"MSstatsBioNet"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="msstats-convert-from-upstream-dataset">MSstats Convert from Upstream Dataset<a class="anchor" aria-label="anchor" href="#msstats-convert-from-upstream-dataset"></a>
-</h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">MSstatsConvert</span><span class="op">)</span></span>
-<span><span class="va">msstats_imported</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/MSstatsConvert/man/FragPipetoMSstatsFormat.html" class="external-link">FragPipetoMSstatsFormat</a></span><span class="op">(</span><span class="va">input</span>, use_log_file <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Raw data from FragPipe imported successfully.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Using annotation extracted from quantification data.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Run labels were standardized to remove symbols such as '.' or '%'.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** The following options are used:</span></span>
-<span><span class="co">#&gt;   - Features will be defined by the columns: PeptideSequence, PrecursorCharge, FragmentIon, ProductCharge</span></span>
-<span><span class="co">#&gt;   - Shared peptides will be removed.</span></span>
-<span><span class="co">#&gt;   - Proteins with single feature will not be removed.</span></span>
-<span><span class="co">#&gt;   - Features with less than 3 measurements across runs will be removed.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Features with all missing measurements across runs are removed.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Shared peptides are removed.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Multiple measurements in a feature and a run are summarized by summaryforMultipleRows: max</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Features with one or two measurements across runs are removed.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Run annotation merged with quantification data.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Features with one or two measurements across runs are removed.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Fractionation handled.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Updated quantification data to make balanced design. Missing values are marked by NA</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:02] ** Finished preprocessing. The dataset is ready to be processed by the dataProcess function.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">msstats_imported</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   ProteinName PeptideSequence PrecursorCharge FragmentIon ProductCharge</span></span>
-<span><span class="co">#&gt; 1      P05023   AVAGDASESALLK               2         b12             1</span></span>
-<span><span class="co">#&gt; 2      P05023   AVAGDASESALLK               2         b12             1</span></span>
-<span><span class="co">#&gt; 3      P05023   AVAGDASESALLK               2         b12             1</span></span>
-<span><span class="co">#&gt; 4      P05023   AVAGDASESALLK               2         b12             1</span></span>
-<span><span class="co">#&gt; 5      P05023   AVAGDASESALLK               2         b12             1</span></span>
-<span><span class="co">#&gt; 6      P05023   AVAGDASESALLK               2         b12             1</span></span>
-<span><span class="co">#&gt;   IsotopeLabelType Condition BioReplicate</span></span>
-<span><span class="co">#&gt; 1                L       NAT            1</span></span>
-<span><span class="co">#&gt; 2                L         T            1</span></span>
-<span><span class="co">#&gt; 3                L       NAT            2</span></span>
-<span><span class="co">#&gt; 4                L         T            2</span></span>
-<span><span class="co">#&gt; 5                L       NAT            3</span></span>
-<span><span class="co">#&gt; 6                L         T            3</span></span>
-<span><span class="co">#&gt;                                              Run Fraction Intensity</span></span>
-<span><span class="co">#&gt; 1 CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00418_NAT        1  69915.91</span></span>
-<span><span class="co">#&gt; 2   CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00418_T        1 101726.53</span></span>
-<span><span class="co">#&gt; 3 CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00606_NAT        1  36215.18</span></span>
-<span><span class="co">#&gt; 4   CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-00606_T        1  24927.36</span></span>
-<span><span class="co">#&gt; 5 CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-01882_NAT        1        NA</span></span>
-<span><span class="co">#&gt; 6   CPTAC_CCRCC_W_JHU_20190112_LUMOS_C3L-01882_T        1        NA</span></span></code></pre></div>
-<p>We will first convert the input data to a format that can be
-processed by MSstats. In this example, the
-<code>MetamorpheusToMSstatsFormat</code> function is used to convert the
-input data from Metamorpheus to MSstats format. The MSstats format will
-contain the necessary information for downstream analysis, such as
-peptide information, abundance values, run ID, and experimental
-annotation information.</p>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://msstats.org" class="external-link">MSstats</a></span><span class="op">)</span></span>
+<span><span class="va">msstats_input</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MSstatsConvert/man/FragPipetoMSstatsFormat.html" class="external-link">FragPipetoMSstatsFormat</a></span><span class="op">(</span><span class="va">fragpipe_output</span><span class="op">)</span></span>
+<span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MSstats/man/dataProcess.html" class="external-link">dataProcess</a></span><span class="op">(</span><span class="va">msstats_input</span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MSstats/man/groupComparison.html" class="external-link">groupComparison</a></span><span class="op">(</span>contrast.matrix <span class="op">=</span> <span class="st">"pairwise"</span>, data <span class="op">=</span> <span class="va">processed</span><span class="op">)</span></span>
+<span><span class="va">input</span> <span class="op">&lt;-</span> <span class="va">model</span><span class="op">$</span><span class="va">ComparisonResult</span></span></code></pre></div>
+<p>The results are shipped with the package:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">input</span> <span class="op">=</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fread.html" class="external-link">fread</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
+<span>    <span class="st">"extdata/groupComparisonModel.csv"</span>,</span>
+<span>    package <span class="op">=</span> <span class="st">"MSstatsBioNet"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">input</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Protein"</span>, <span class="st">"Label"</span>, <span class="st">"log2FC"</span>, <span class="st">"adj.pvalue"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Protein</th>
+<th align="left">Label</th>
+<th align="right">log2FC</th>
+<th align="right">adj.pvalue</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">O00217</td>
+<td align="left">NAT vs T</td>
+<td align="right">2.0285031</td>
+<td align="right">0.0138219</td>
+</tr>
+<tr class="even">
+<td align="left">O00330</td>
+<td align="left">NAT vs T</td>
+<td align="right">1.3000941</td>
+<td align="right">0.0044570</td>
+</tr>
+<tr class="odd">
+<td align="left">O60313</td>
+<td align="left">NAT vs T</td>
+<td align="right">0.9299641</td>
+<td align="right">0.0195842</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
-<h2 id="msstats-process-and-groupcomparison">MSstats Process and GroupComparison<a class="anchor" aria-label="anchor" href="#msstats-process-and-groupcomparison"></a>
+<h2 id="id-conversion">ID Conversion<a class="anchor" aria-label="anchor" href="#id-conversion"></a>
 </h2>
+<p><code>prepare_entities</code> builds the entity table, with one row
+per analyte. It records what each analyte is (<code>entity_type</code>)
+and which identifier it is given by (<code>id_type</code>); here UniProt
+accessions of proteins. For PTM sites use
+<code>entity_type = "ptm_site"</code>, and for metabolites
+<code>entity_type = "metabolite"</code> with
+<code>id_type = "chemical_name"</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://msstats.org" class="external-link">MSstats</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'MSstats'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:grDevices':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     savePlot</span></span>
-<span><span class="va">QuantData</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MSstats/man/dataProcess.html" class="external-link">dataProcess</a></span><span class="op">(</span><span class="va">msstats_imported</span>, use_log_file <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04] ** Log2 intensities under cutoff = 9.2885  were considered as censored missing values.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04] ** Log2 intensities = NA were considered as censored missing values.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04] ** Use top100 features that have highest average of log2(intensity) across runs.</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04] </span></span>
-<span><span class="co">#&gt;  # proteins: 10</span></span>
-<span><span class="co">#&gt;  # peptides per protein: 1-8</span></span>
-<span><span class="co">#&gt;  # features per peptide: 7-12</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04] </span></span>
-<span><span class="co">#&gt;                     NAT T</span></span>
-<span><span class="co">#&gt;              # runs   5 5</span></span>
-<span><span class="co">#&gt;     # bioreplicates   5 5</span></span>
-<span><span class="co">#&gt;  # tech. replicates   1 1</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04] Some features are completely missing in at least one condition:  </span></span>
-<span><span class="co">#&gt;  ELEAEIQQLR_2_b5_1,</span></span>
-<span><span class="co">#&gt;  ELEAEIQQLR_2_b8_1,</span></span>
-<span><span class="co">#&gt;  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b13_2,</span></span>
-<span><span class="co">#&gt;  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b3_1,</span></span>
-<span><span class="co">#&gt;  NLEAVETLGSTSTIC(UniMod:4)SDK_3_b4_1 ...</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:04]  == Start the summarization per subplot...</span></span>
-<span><span class="co">#&gt;   |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:05]  == Summarization is done.</span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/MSstats/man/groupComparison.html" class="external-link">groupComparison</a></span><span class="op">(</span></span>
-<span>    contrast.matrix <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
-<span>    data <span class="op">=</span> <span class="va">QuantData</span>,</span>
-<span>    use_log_file <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:05]  == Start to test and get inference in whole plot ...</span></span>
-<span><span class="co">#&gt;   |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%</span></span>
-<span><span class="co">#&gt; INFO  [2026-12-17 21:25:05]  == Comparisons for all proteins are done.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="va">ComparisonResult</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   Protein    Label     log2FC        SE     Tvalue DF       pvalue  adj.pvalue</span></span>
-<span><span class="co">#&gt; 1  O00217 NAT vs T  2.0285031 0.4364177   4.648077  4 0.0096753522 0.013821932</span></span>
-<span><span class="co">#&gt; 2  O00330 NAT vs T  1.3000941 0.1320659   9.844285  3 0.0022285170 0.004457034</span></span>
-<span><span class="co">#&gt; 3  O60313 NAT vs T  0.9299641 0.2387992   3.894336  4 0.0176257617 0.019584180</span></span>
-<span><span class="co">#&gt; 4  O60879 NAT vs T -1.9484511 0.1695323 -11.493098  4 0.0003271868 0.001635934</span></span>
-<span><span class="co">#&gt; 5  O75306 NAT vs T  2.4745040 0.3530857   7.008225  4 0.0021825029 0.004457034</span></span>
-<span><span class="co">#&gt; 6  P05023 NAT vs T  1.8391155 0.2122058   8.666660  4 0.0009753219 0.003251073</span></span>
-<span><span class="co">#&gt;   issue MissingPercentage ImputationPercentage</span></span>
-<span><span class="co">#&gt; 1    NA        0.14166667           0.14166667</span></span>
-<span><span class="co">#&gt; 2    NA        0.20833333           0.10833333</span></span>
-<span><span class="co">#&gt; 3    NA        0.29756098           0.29756098</span></span>
-<span><span class="co">#&gt; 4    NA        0.09583333           0.09583333</span></span>
-<span><span class="co">#&gt; 5    NA        0.16111111           0.16111111</span></span>
-<span><span class="co">#&gt; 6    NA        0.11702128           0.11702128</span></span></code></pre></div>
-<p>Next, we will preprocess the data using the <code>dataProcess</code>
-function and perform a statistical analysis using the
-<code>groupComparison</code> function. The output of
-<code>groupComparison</code> is a table containing a list of
-differentially abundant proteins with their associated p-values and log
-fold changes.</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://msstats.org" class="external-link">MSstatsBioNet</a></span><span class="op">)</span></span>
+<span><span class="va">entities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/prepare_entities.html">prepare_entities</a></span><span class="op">(</span><span class="va">input</span>, entity_type <span class="op">=</span> <span class="st">"protein"</span>,</span>
+<span>                             id_type <span class="op">=</span> <span class="st">"uniprot"</span><span class="op">)</span></span></code></pre></div>
+<p><code>convert_ids</code> maps each identifier to the namespace the
+database uses, here HGNC genes for INDRA.</p>
+<p>So that this vignette builds without network access, the chunks that
+call INDRA (<code>convert_ids</code> and <code>get_network</code>) are
+not run when the vignette is built. Their results were saved with
+<code>inst/script/quickstart-network.R</code> and are loaded from
+<code>extdata/quickstart-network.rds</code> instead. The output below
+comes from those saved results.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">indra</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/indra_backend.html">indra_backend</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">entities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/convert_ids.html">convert_ids</a></span><span class="op">(</span><span class="va">indra</span>, <span class="va">entities</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">entities</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"namespace"</span>, <span class="st">"entity_id"</span>,</span>
+<span>                               <span class="st">"entity_name"</span>, <span class="st">"logFC"</span>, <span class="st">"adj.pvalue"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">id</th>
+<th align="left">namespace</th>
+<th align="left">entity_id</th>
+<th align="left">entity_name</th>
+<th align="right">logFC</th>
+<th align="right">adj.pvalue</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">O00217</td>
+<td align="left">HGNC</td>
+<td align="left">7715</td>
+<td align="left">NDUFS8</td>
+<td align="right">2.0285031</td>
+<td align="right">0.0138219</td>
+</tr>
+<tr class="even">
+<td align="left">O00330</td>
+<td align="left">HGNC</td>
+<td align="left">21350</td>
+<td align="left">PDHX</td>
+<td align="right">1.3000941</td>
+<td align="right">0.0044570</td>
+</tr>
+<tr class="odd">
+<td align="left">O60313</td>
+<td align="left">HGNC</td>
+<td align="left">8140</td>
+<td align="left">OPA1</td>
+<td align="right">0.9299641</td>
+<td align="right">0.0195842</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
-<h2 id="msstatsbionet-analysis">MSstatsBioNet Analysis<a class="anchor" aria-label="anchor" href="#msstatsbionet-analysis"></a>
+<h2 id="subnetwork-search">Subnetwork search<a class="anchor" aria-label="anchor" href="#subnetwork-search"></a>
 </h2>
-<div class="section level3">
-<h3 id="id-conversion">ID Conversion<a class="anchor" aria-label="anchor" href="#id-conversion"></a>
-</h3>
-<p>First, we need to convert the group comparison results to a format
-that can be processed by INDRA. The <code>getSubnetworkFromIndra</code>
-function requires a table containing HGNC IDs. We can use the
-<code>annotateProteinInfoFromIndra</code> function to obtain these
-mappings.</p>
-<p>In the below example, we convert uniprot IDs to their corresponding
-Hgnc IDs. We can also extract other information, such as hgnc gene name
-and protein function.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://msstats.org" class="external-link">MSstatsBioNet</a></span><span class="op">)</span></span>
-<span><span class="va">annotated_df</span> <span class="op">=</span> <span class="fu"><a href="../reference/annotateProteinInfoFromIndra.html">annotateProteinInfoFromIndra</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="va">ComparisonResult</span>, <span class="st">"Uniprot"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">annotated_df</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   Protein    Label     log2FC        SE     Tvalue DF       pvalue  adj.pvalue</span></span>
-<span><span class="co">#&gt; 1  O00217 NAT vs T  2.0285031 0.4364177   4.648077  4 0.0096753522 0.013821932</span></span>
-<span><span class="co">#&gt; 2  O00330 NAT vs T  1.3000941 0.1320659   9.844285  3 0.0022285170 0.004457034</span></span>
-<span><span class="co">#&gt; 3  O60313 NAT vs T  0.9299641 0.2387992   3.894336  4 0.0176257617 0.019584180</span></span>
-<span><span class="co">#&gt; 4  O60879 NAT vs T -1.9484511 0.1695323 -11.493098  4 0.0003271868 0.001635934</span></span>
-<span><span class="co">#&gt; 5  O75306 NAT vs T  2.4745040 0.3530857   7.008225  4 0.0021825029 0.004457034</span></span>
-<span><span class="co">#&gt; 6  P05023 NAT vs T  1.8391155 0.2122058   8.666660  4 0.0009753219 0.003251073</span></span>
-<span><span class="co">#&gt;   issue MissingPercentage ImputationPercentage GlobalProtein UniprotId</span></span>
-<span><span class="co">#&gt; 1    NA        0.14166667           0.14166667        O00217    O00217</span></span>
-<span><span class="co">#&gt; 2    NA        0.20833333           0.10833333        O00330    O00330</span></span>
-<span><span class="co">#&gt; 3    NA        0.29756098           0.29756098        O60313    O60313</span></span>
-<span><span class="co">#&gt; 4    NA        0.09583333           0.09583333        O60879    O60879</span></span>
-<span><span class="co">#&gt; 5    NA        0.16111111           0.16111111        O75306    O75306</span></span>
-<span><span class="co">#&gt; 6    NA        0.11702128           0.11702128        P05023    P05023</span></span>
-<span><span class="co">#&gt;   EntityNamespace EntityId EntityName IsTranscriptionFactor IsKinase</span></span>
-<span><span class="co">#&gt; 1            HGNC     7715     NDUFS8                 FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 2            HGNC    21350       PDHX                 FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 3            HGNC     8140       OPA1                 FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 4            HGNC     2877     DIAPH2                 FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 5            HGNC     7708     NDUFS2                 FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 6            HGNC      799     ATP1A1                 FALSE    FALSE</span></span>
-<span><span class="co">#&gt;   IsPhosphatase</span></span>
-<span><span class="co">#&gt; 1         FALSE</span></span>
-<span><span class="co">#&gt; 2         FALSE</span></span>
-<span><span class="co">#&gt; 3         FALSE</span></span>
-<span><span class="co">#&gt; 4         FALSE</span></span>
-<span><span class="co">#&gt; 5         FALSE</span></span>
-<span><span class="co">#&gt; 6         FALSE</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="subnetwork-query">Subnetwork Query<a class="anchor" aria-label="anchor" href="#subnetwork-query"></a>
-</h3>
-<p>The package provides a function <code>getSubnetworkFromIndra</code>
-that retrieves a subnetwork of proteins from the INDRA database based on
-differential abundance analysis results.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">subnetwork</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getSubnetworkFromIndra.html">getSubnetworkFromIndra</a></span><span class="op">(</span></span>
-<span>    <span class="va">annotated_df</span>, </span>
-<span>    pvalueCutoff <span class="op">=</span> <span class="fl">0.05</span>, </span>
-<span>    statement_types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Complex"</span>, <span class="st">"IncreaseAmount"</span>, <span class="st">"DecreaseAmount"</span>, <span class="st">"Inhibition"</span>, <span class="st">"Activation"</span>, <span class="st">"Phosphorylation"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?</span></span>
-<span><span class="co">#&gt; Warning in getSubnetworkFromIndra(annotated_df, pvalueCutoff = 0.05, statement_types = c("Complex", : NOTICE: This function includes third-party software components</span></span>
-<span><span class="co">#&gt;         that are licensed under the BSD 2-Clause License. Please ensure to</span></span>
-<span><span class="co">#&gt;         include the third-party licensing agreements if redistributing this</span></span>
-<span><span class="co">#&gt;         package or utilizing the results based on this package.</span></span>
-<span><span class="co">#&gt;         See the LICENSE file for more details.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">subnetwork</span><span class="op">$</span><span class="va">nodes</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       id entity_type entity_name namespace entity_id measured included_in_query</span></span>
-<span><span class="co">#&gt; 1 O00217     protein      NDUFS8      HGNC      7715     TRUE              TRUE</span></span>
-<span><span class="co">#&gt; 2 O60313     protein        OPA1      HGNC      8140     TRUE              TRUE</span></span>
-<span><span class="co">#&gt; 3 O75306     protein      NDUFS2      HGNC      7708     TRUE              TRUE</span></span>
-<span><span class="co">#&gt; 4 P05023     protein      ATP1A1      HGNC       799     TRUE              TRUE</span></span>
-<span><span class="co">#&gt; 5 P05067     protein         APP      HGNC       620     TRUE              TRUE</span></span>
-<span><span class="co">#&gt; 6 P05090     protein        APOD      HGNC       612     TRUE              TRUE</span></span>
-<span><span class="co">#&gt;        node_role site has_measured_sites     logFC  adj.pvalue</span></span>
-<span><span class="co">#&gt; 1 passed_cutoffs &lt;NA&gt;              FALSE 2.0285031 0.013821932</span></span>
-<span><span class="co">#&gt; 2 passed_cutoffs &lt;NA&gt;              FALSE 0.9299641 0.019584180</span></span>
-<span><span class="co">#&gt; 3 passed_cutoffs &lt;NA&gt;              FALSE 2.4745040 0.004457034</span></span>
-<span><span class="co">#&gt; 4 passed_cutoffs &lt;NA&gt;              FALSE 1.8391155 0.003251073</span></span>
-<span><span class="co">#&gt; 5 passed_cutoffs &lt;NA&gt;              FALSE 0.7360012 0.020306662</span></span>
-<span><span class="co">#&gt; 6 passed_cutoffs &lt;NA&gt;              FALSE 0.5683951 0.013715050</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">subnetwork</span><span class="op">$</span><span class="va">edges</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   source target    interaction directed site confidence evidence_count</span></span>
-<span><span class="co">#&gt; 1 P05090 P05067        Complex    FALSE &lt;NA&gt;  0.4261616              1</span></span>
-<span><span class="co">#&gt; 2 P05067 O75306        Complex    FALSE &lt;NA&gt;  0.8302067              1</span></span>
-<span><span class="co">#&gt; 3 P05067 O60313        Complex    FALSE &lt;NA&gt;  0.6896123             23</span></span>
-<span><span class="co">#&gt; 4 P05067 P05090        Complex    FALSE &lt;NA&gt;  0.4261616              1</span></span>
-<span><span class="co">#&gt; 5 P05067 O60313 IncreaseAmount     TRUE &lt;NA&gt;  0.4844527              1</span></span>
-<span><span class="co">#&gt; 6 P05067 P05362 IncreaseAmount     TRUE &lt;NA&gt;  0.5028536              3</span></span>
-<span><span class="co">#&gt;                                                               evidence_url</span></span>
-<span><span class="co">#&gt; 1 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html</span></span>
-<span><span class="co">#&gt; 2  https://db.indra.bio/statements/from_hash/22463147519060585?format=html</span></span>
-<span><span class="co">#&gt; 3 https://db.indra.bio/statements/from_hash/-12253697417005038?format=html</span></span>
-<span><span class="co">#&gt; 4 https://db.indra.bio/statements/from_hash/-12767134142318095?format=html</span></span>
-<span><span class="co">#&gt; 5 https://db.indra.bio/statements/from_hash/-22980781739692673?format=html</span></span>
-<span><span class="co">#&gt; 6  https://db.indra.bio/statements/from_hash/29503060009374668?format=html</span></span>
-<span><span class="co">#&gt;         statement_id backend_database query_type              evidence_sources</span></span>
-<span><span class="co">#&gt; 1 -12767134142318095            INDRA subnetwork                {"sparser": 1}</span></span>
-<span><span class="co">#&gt; 2  22463147519060585            INDRA subnetwork                {"biogrid": 1}</span></span>
-<span><span class="co">#&gt; 3 -12253697417005038            INDRA subnetwork {"sparser": 21, "biogrid": 2}</span></span>
-<span><span class="co">#&gt; 4 -12767134142318095            INDRA subnetwork                {"sparser": 1}</span></span>
-<span><span class="co">#&gt; 5 -22980781739692673            INDRA subnetwork                  {"reach": 1}</span></span>
-<span><span class="co">#&gt; 6  29503060009374668            INDRA subnetwork                  {"reach": 3}</span></span>
-<span><span class="co">#&gt;   paperCount</span></span>
-<span><span class="co">#&gt; 1          1</span></span>
-<span><span class="co">#&gt; 2          1</span></span>
-<span><span class="co">#&gt; 3          1</span></span>
-<span><span class="co">#&gt; 4          1</span></span>
-<span><span class="co">#&gt; 5          1</span></span>
-<span><span class="co">#&gt; 6          1</span></span></code></pre></div>
+<p><code>select_entities</code> flags the analytes to send to the
+database. Here we keep those with an adjusted p-value below 0.05, which
+is all 10. It can also filter by fold change (<code>logfc_cutoff</code>)
+and direction (<code>direction</code>).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_entities.html">select_entities</a></span><span class="op">(</span><span class="va">entities</span>, pvalue_cutoff <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">selected</span><span class="op">$</span><span class="va">included_in_query</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 10</span></span></code></pre></div>
+<p><code>get_network</code> with <code><a href="../reference/subnetwork_query.html">subnetwork_query()</a></code> asks
+INDRA how the selected proteins are connected to each other. Other
+queries add neighbors that were not measured
+(<code><a href="../reference/neighborhood_query.html">neighborhood_query()</a></code>) or the other statements of the
+papers behind the edges
+(<code><a href="../reference/literature_expanded_subnetwork_query.html">literature_expanded_subnetwork_query()</a></code>), and arguments
+such as <code>interaction_types</code> and <code>min_evidence</code>
+narrow the search.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">network</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_network.html">get_network</a></span><span class="op">(</span><span class="va">indra</span>, <span class="va">selected</span>, <span class="fu"><a href="../reference/subnetwork_query.html">subnetwork_query</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; INDRA subnetwork: how are 10 selected proteins connected to each other, with no other nodes added?</span></span></code></pre></div>
+<p>The result has a table of nodes and a table of edges. Each edge is
+one INDRA statement, with the number of pieces of evidence supporting
+it.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">network</span><span class="op">$</span><span class="va">nodes</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"entity_name"</span>, <span class="st">"logFC"</span>,</span>
+<span>                                    <span class="st">"adj.pvalue"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">id</th>
+<th align="left">entity_name</th>
+<th align="right">logFC</th>
+<th align="right">adj.pvalue</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">O00217</td>
+<td align="left">NDUFS8</td>
+<td align="right">2.0285031</td>
+<td align="right">0.0138219</td>
+</tr>
+<tr class="even">
+<td align="left">O60313</td>
+<td align="left">OPA1</td>
+<td align="right">0.9299641</td>
+<td align="right">0.0195842</td>
+</tr>
+<tr class="odd">
+<td align="left">O75306</td>
+<td align="left">NDUFS2</td>
+<td align="right">2.4745040</td>
+<td align="right">0.0044570</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">network</span><span class="op">$</span><span class="va">edges</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">network</span><span class="op">$</span><span class="va">edges</span><span class="op">$</span><span class="va">evidence_count</span><span class="op">)</span>,</span>
+<span>                                <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source"</span>, <span class="st">"target"</span>, <span class="st">"interaction"</span>,</span>
+<span>                                  <span class="st">"evidence_count"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>             row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">source</th>
+<th align="left">target</th>
+<th align="left">interaction</th>
+<th align="right">evidence_count</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">P05067</td>
+<td align="left">O60313</td>
+<td align="left">Complex</td>
+<td align="right">23</td>
+</tr>
+<tr class="even">
+<td align="left">O60313</td>
+<td align="left">P05067</td>
+<td align="left">Complex</td>
+<td align="right">23</td>
+</tr>
+<tr class="odd">
+<td align="left">P05067</td>
+<td align="left">P05362</td>
+<td align="left">Complex</td>
+<td align="right">13</td>
+</tr>
+<tr class="even">
+<td align="left">P05362</td>
+<td align="left">P05067</td>
+<td align="left">Complex</td>
+<td align="right">13</td>
+</tr>
+<tr class="odd">
+<td align="left">P05067</td>
+<td align="left">P05362</td>
+<td align="left">IncreaseAmount</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
 <p>This package is distributed under the <a href="https://opensource.org/licenses/Artistic-2.0" class="external-link">Artistic-2.0</a>
 license. However, its dependencies may have different licenses. In this
-example, getSubnetworkFromIndra depends on INDRA, which is distributed
+example, <code>get_network</code> depends on INDRA, which is distributed
 under the <a href="https://opensource.org/license/bsd-2-clause" class="external-link">BSD
 2-Clause</a> license. Furthermore, INDRA’s knowledge sources may have
 different licenses for commercial applications. Please refer to the <a href="https://github.com/sorgerlab/indra?tab=readme-ov-file#indra-modules" class="external-link">INDRA
 README</a> for more information on its knowledge sources and their
 associated licenses.</p>
 </div>
-<div class="section level3">
-<h3 id="visualize-networks">Visualize Networks<a class="anchor" aria-label="anchor" href="#visualize-networks"></a>
-</h3>
-<p>The function <code>previewNetworkInBrowser</code> then takes the
-output of <code>getSubnetworkFromIndra</code> and visualizes the
-subnetwork. The function requires an internet browser to view the
-subnetwork</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/previewNetworkInBrowser.html">previewNetworkInBrowser</a></span><span class="op">(</span><span class="va">subnetwork</span><span class="op">$</span><span class="va">nodes</span>, <span class="va">subnetwork</span><span class="op">$</span><span class="va">edges</span>, displayLabelType <span class="op">=</span> <span class="st">"entity_name"</span><span class="op">)</span></span></code></pre></div>
-<p>In the network diagram displayed using CytoscapeJS, you should see
-three arrows connecting two nodes, APP and APOD. These arrows represent
-the interactions between these two proteins, notably Activation,
-IncreaseAmount (e.g. via transcriptional regulation), and forming a
-protein complex.</p>
+<div class="section level2">
+<h2 id="network-visualization">Network visualization<a class="anchor" aria-label="anchor" href="#network-visualization"></a>
+</h2>
+<p><code>cytoscapeNetwork</code> draws the network. It embeds in R
+Markdown documents, and also renders in the RStudio Viewer and in Shiny.
+Nodes are colored by <code>logFC</code>, from blue (lower in
+<code>NAT</code>) to red (higher in <code>NAT</code>). Click an edge to
+read the evidence behind it.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/cytoscapeNetwork.html">cytoscapeNetwork</a></span><span class="op">(</span><span class="va">network</span><span class="op">$</span><span class="va">nodes</span>, <span class="va">network</span><span class="op">$</span><span class="va">edges</span>,</span>
+<span>                 displayLabelType <span class="op">=</span> <span class="st">"entity_name"</span><span class="op">)</span></span></code></pre></div>
+<div class="cytoscapeNetwork html-widget html-fill-item" id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:700px;height:432.632880098888px;"></div>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"elements":[{"data":{"id":"O00217","label":"NDUFS8","color":"#FFA590","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":68,"height":42}},{"data":{"id":"O60313","label":"OPA1","color":"#F4B0A0","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":60,"height":40}},{"data":{"id":"O75306","label":"NDUFS2","color":"#FFA590","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":68,"height":42}},{"data":{"id":"P05023","label":"ATP1A1","color":"#FFA590","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":68,"height":42}},{"data":{"id":"P05067","label":"APP","color":"#EDB7AB","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":60,"height":40}},{"data":{"id":"P05090","label":"APOD","color":"#E7BDB4","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":60,"height":40}},{"data":{"id":"P05362","label":"ICAM1","color":"#ADD8E6","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":60,"height":40}},{"data":{"id":"P08574","label":"CYC1","color":"#F4AF9F","status":"measured","passed_cutoffs":true,"shape":"round-rectangle","entity_type":"protein","node_type":"protein","width":60,"height":40}},{"data":{"id":"P05090-P05067-Complex","source":"P05090","target":"P05067","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-12767134142318095?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P05067-O75306-Complex","source":"P05067","target":"O75306","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/22463147519060585?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P05067-O60313-Complex","source":"P05067","target":"O60313","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-12253697417005038?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P05067-O60313-IncreaseAmount","source":"P05067","target":"O60313","interaction":"IncreaseAmount","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/-22980781739692673?format=html","color":"#4488FF","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05067-P05362-IncreaseAmount","source":"P05067","target":"P05362","interaction":"IncreaseAmount","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/29503060009374668?format=html","color":"#4488FF","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05067-P05362-Complex","source":"P05067","target":"P05362","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-20220236678417803?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P05067-O60313-DecreaseAmount","source":"P05067","target":"O60313","interaction":"DecreaseAmount","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/30849589365071782?format=html","color":"#FF8844","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05067-O60313-Inhibition","source":"P05067","target":"O60313","interaction":"Inhibition","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/7372838414298085?format=html","color":"#FF4444","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05067-O60313-Activation","source":"P05067","target":"O60313","interaction":"Activation","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/3948742039105656?format=html","color":"#44AA44","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05067-P05090-IncreaseAmount","source":"P05067","target":"P05090","interaction":"IncreaseAmount","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/13542679335950199?format=html","color":"#4488FF","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05067-P05090-Activation","source":"P05067","target":"P05090","interaction":"Activation","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/-29584637466835468?format=html","color":"#44AA44","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"O60313-P05067-Inhibition","source":"O60313","target":"P05067","interaction":"Inhibition","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/-29074770327942981?format=html","color":"#FF4444","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"O60313-O00217-Complex","source":"O60313","target":"O00217","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-19747883270157675?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"O60313-P05067-DecreaseAmount","source":"O60313","target":"P05067","interaction":"DecreaseAmount","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/25014180627717502?format=html","color":"#FF8844","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P08574-O75306-Complex","source":"P08574","target":"O75306","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/6349003830434161?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P08574-P05023-Complex","source":"P08574","target":"P05023","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-27854856016676857?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P08574-O00217-Complex","source":"P08574","target":"O00217","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-15796466026283356?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P05362-P05067-Activation","source":"P05362","target":"P05067","interaction":"Activation","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/-23993099719984481?format=html","color":"#44AA44","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"P05362-P05067-Inhibition","source":"P05362","target":"P05067","interaction":"Inhibition","edge_type":"directed","category":"regulatory","evidence_url":"https://db.indra.bio/statements/from_hash/9695924180473951?format=html","color":"#FF4444","line_style":"solid","arrow_shape":"triangle","width":3,"tooltip":""}},{"data":{"id":"O00217-O75306-Complex","source":"O00217","target":"O75306","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/35453498871697150?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}},{"data":{"id":"P05023-O75306-Complex","source":"P05023","target":"O75306","interaction":"Complex","edge_type":"undirected","category":"complex","evidence_url":"https://db.indra.bio/statements/from_hash/-5813063534036006?format=html","color":"#8B4513","line_style":"solid","arrow_shape":"none","width":4,"tooltip":""}}],"layout":{"name":"dagre","rankDir":"TB","animate":true,"fit":true,"padding":30,"spacingFactor":1.5,"nodeSep":50,"edgeSep":20,"rankSep":80},"node_font_size":12},"evals":[],"jsHooks":[]}</script><p>Two of the 10 proteins, PDHX and DIAPH2, have no statement connecting
+them to the others, so they are not in the network. APP and NDUFS2 are
+each connected to four of the others.</p>
+<p><code>exportNetworkToHTML</code> saves the same view to a standalone
+HTML file, and <code>previewNetworkInBrowser</code> opens it in a web
+browser.</p>
 </div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<ul>
+<li>
+<strong>Case Study: CHEK1 Inhibition in THP-1 Cells</strong>: adding
+a drug target to the query, curating edges, coverage metrics from a
+neighborhood query, comparing the subnetwork with random sets of
+proteins, and expanding it with the literature.</li>
+<li>
+<strong>Case Study: IFN-gamma Stimulation of Glomerular Endothelial
+Cells</strong>: PTM sites, sites detected in one condition only, keeping
+edges that act on a measured site, adding global profiling, and
+following up on proteins that were not measured.</li>
+<li>
+<strong>Metabolomics Analysis</strong>: metabolites, and networks
+that mix compounds and proteins.</li>
+<li>
+<strong>Filtering Subnetworks by Biological Context</strong>:
+keeping the edges whose evidence matches a biological context, and
+grouping them into topics.</li>
+<li>
+<strong>Visualization Engine with CytoscapeJS</strong>: every option
+of <code>cytoscapeNetwork</code>, Shiny integration, and HTML
+export.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="session-info">Session info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -374,8 +405,7 @@ protein complex.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] MSstatsBioNet_1.7.0   MSstats_4.20.0        MSstatsConvert_1.22.1</span></span>
-<span><span class="co">#&gt; [4] BiocStyle_2.40.0     </span></span>
+<span><span class="co">#&gt; [1] MSstatsBioNet_1.7.0 MSstats_4.20.0      BiocStyle_2.40.0   </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          </span></span>
@@ -385,7 +415,7 @@ protein complex.</p>
 <span><span class="co">#&gt; [13] magrittr_2.0.5        compiler_4.6.2        rlang_1.3.0          </span></span>
 <span><span class="co">#&gt; [16] sass_0.5.0            tools_4.6.2           yaml_2.3.12          </span></span>
 <span><span class="co">#&gt; [19] data.table_1.18.6.1   knitr_1.52            stopwords_2.3        </span></span>
-<span><span class="co">#&gt; [22] htmlwidgets_1.6.4     curl_8.3.0            marray_1.90.0        </span></span>
+<span><span class="co">#&gt; [22] htmlwidgets_1.6.4     MSstatsConvert_1.22.1 marray_1.90.0        </span></span>
 <span><span class="co">#&gt; [25] xml2_1.6.0            RColorBrewer_1.1-3    KernSmooth_2.23-27   </span></span>
 <span><span class="co">#&gt; [28] purrr_1.3.0           desc_1.4.3            grid_4.6.2           </span></span>
 <span><span class="co">#&gt; [31] preprocessCore_1.74.0 caTools_1.18.5        ggplot2_4.0.5        </span></span>
@@ -397,18 +427,17 @@ protein complex.</p>
 <span><span class="co">#&gt; [49] BiocManager_1.30.27   vctrs_0.7.4           boot_1.3-32          </span></span>
 <span><span class="co">#&gt; [52] Matrix_1.7-6          jsonlite_2.0.0        bookdown_0.48        </span></span>
 <span><span class="co">#&gt; [55] ggrepel_0.9.8         systemfonts_1.3.6     limma_3.68.5         </span></span>
-<span><span class="co">#&gt; [58] plotly_4.12.1         lgr_0.5.2             jquerylib_0.1.4      </span></span>
-<span><span class="co">#&gt; [61] tidyr_1.3.2           glue_1.8.1            nloptr_2.2.1         </span></span>
-<span><span class="co">#&gt; [64] pkgdown_2.2.1         stringi_1.8.9         gtable_0.3.6         </span></span>
-<span><span class="co">#&gt; [67] lme4_2.1-0            mlapi_0.1.1           tibble_3.3.1         </span></span>
-<span><span class="co">#&gt; [70] pillar_1.11.1         htmltools_0.5.9       gplots_3.3.0         </span></span>
-<span><span class="co">#&gt; [73] float_0.3-4           rsparse_0.5.3         R6_2.6.1             </span></span>
-<span><span class="co">#&gt; [76] textshaping_1.1.0     Rdpack_2.6.6          evaluate_1.0.5       </span></span>
-<span><span class="co">#&gt; [79] lattice_0.23-1        rentrez_1.3.0         rbibutils_2.4.1      </span></span>
-<span><span class="co">#&gt; [82] backports_1.5.1       RhpcBLASctl_0.23-42   bslib_0.12.0         </span></span>
-<span><span class="co">#&gt; [85] text2vec_0.6.6        Rcpp_1.1.2            nlme_3.1-171         </span></span>
-<span><span class="co">#&gt; [88] checkmate_2.3.4       xfun_0.63             fs_2.1.0             </span></span>
-<span><span class="co">#&gt; [91] pkgconfig_2.0.3</span></span></code></pre></div>
+<span><span class="co">#&gt; [58] plotly_4.12.1         lgr_0.5.2             tidyr_1.3.2          </span></span>
+<span><span class="co">#&gt; [61] jquerylib_0.1.4       glue_1.8.1            nloptr_2.2.1         </span></span>
+<span><span class="co">#&gt; [64] pkgdown_2.2.1         gtable_0.3.6          lme4_2.1-0           </span></span>
+<span><span class="co">#&gt; [67] mlapi_0.1.1           tibble_3.3.1          pillar_1.11.1        </span></span>
+<span><span class="co">#&gt; [70] htmltools_0.5.9       gplots_3.3.0          float_0.3-4          </span></span>
+<span><span class="co">#&gt; [73] rsparse_0.5.3         R6_2.6.1              textshaping_1.1.0    </span></span>
+<span><span class="co">#&gt; [76] Rdpack_2.6.6          evaluate_1.0.5        lattice_0.23-1       </span></span>
+<span><span class="co">#&gt; [79] rentrez_1.3.0         rbibutils_2.4.1       backports_1.5.1      </span></span>
+<span><span class="co">#&gt; [82] RhpcBLASctl_0.23-42   bslib_0.12.0          text2vec_0.6.6       </span></span>
+<span><span class="co">#&gt; [85] Rcpp_1.1.2            nlme_3.1-171          checkmate_2.3.4      </span></span>
+<span><span class="co">#&gt; [88] xfun_0.63             fs_2.1.0              pkgconfig_2.0.3</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

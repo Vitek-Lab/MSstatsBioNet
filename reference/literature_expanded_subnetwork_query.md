@@ -125,8 +125,8 @@ network <- get_network(indra, entities,
                        literature_expanded_subnetwork_query())
 #> INDRA literature-expanded subnetwork: how are 3 selected proteins connected to each other, and what else in the input do the papers behind those connections link?
 #> Fetching the statements of 131 PubMed ID(s), one request each.
-#> Warning: Skipped 2 PubMed ID(s) whose INDRA request failed: 33961781, 33127641.
-#> Dropped 243575 of 243645 statement(s) with an entity that is not in the input (measured_only = TRUE).
+#> Warning: Skipped 1 PubMed ID(s) whose INDRA request failed: 33961781.
+#> Dropped 243577 of 243647 statement(s) with an entity that is not in the input (measured_only = TRUE).
 #> Literature expansion: 131 PubMed ID(s) behind 37 subnetwork statement(s) added 33 edge(s).
 table(network$edges$literature_expansion)
 #> 
