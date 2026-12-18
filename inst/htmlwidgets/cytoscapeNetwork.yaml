@@ -6,14 +6,14 @@
 # (and the vignettes that embed it) render without network access.
 # Licenses are listed in inst/htmlwidgets/lib/LICENSES.md.
 #
-# Load order matters: graphlib → dagre → cytoscape → cytoscape-dagre
+# Load order matters: dagre → cytoscape → cytoscape-dagre. dagre.min.js
+# bundles graphlib, so graphlib is not loaded separately.
+#
+# html2canvas (lib/html2canvas-1.4.1, for the legend PNG) is not listed
+# here: cytoscapeNetwork() adds it, except while knitting, through
+# .html2canvas_dependency() in R/utils_cytoscapeNetwork.R.
 
 dependencies:
-  - name: graphlib
-    version: 2.1.8
-    src: htmlwidgets/lib/graphlib-2.1.8
-    script: graphlib.min.js
-
   - name: dagre
     version: 0.8.5
     src: htmlwidgets/lib/dagre-0.8.5
@@ -28,8 +28,3 @@ dependencies:
     version: 2.3.0
     src: htmlwidgets/lib/cytoscape-dagre-2.3.0
     script: cytoscape-dagre.js
-
-  - name: html2canvas
-    version: 1.4.1
-    src: htmlwidgets/lib/html2canvas-1.4.1
-    script: html2canvas.min.js

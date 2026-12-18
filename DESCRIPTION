@@ -23,6 +23,7 @@ Imports:
     jsonlite,
     tidyr,
     htmlwidgets,
+    htmltools,
     grDevices,
     stats,
     text2vec,

@@ -719,3 +719,23 @@ test_that(".buildElements passes evidence_url through to the widget edges", {
                  "https://db.indra.bio/statements/from_hash/1?format=html")
     expect_null(edge_data$evidenceLink)
 })
+
+test_that("cytoscapeNetwork adds html2canvas outside knitr", {
+    old <- options(knitr.in.progress = NULL)
+    on.exit(options(old))
+    widget <- cytoscapeNetwork(create_mock_nodes(), data.frame())
+    dep_names <- vapply(widget$dependencies, `[[`, character(1), "name")
+    expect_equal(dep_names, "html2canvas")
+    expect_true(file.exists(system.file(
+        widget$dependencies[[1]]$src$file,
+        widget$dependencies[[1]]$script,
+        package = "MSstatsBioNet"
+    )))
+})
+
+test_that("cytoscapeNetwork leaves out html2canvas while knitting", {
+    old <- options(knitr.in.progress = TRUE)
+    on.exit(options(old))
+    widget <- cytoscapeNetwork(create_mock_nodes(), data.frame())
+    expect_length(widget$dependencies, 0)
+})

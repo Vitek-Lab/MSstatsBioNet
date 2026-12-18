@@ -52,6 +52,7 @@ importFrom(grDevices,
   colorRamp,
   rgb
 )
+importFrom(htmltools,htmlDependency)
 importFrom(htmlwidgets,
   createWidget,
   shinyRenderWidget,

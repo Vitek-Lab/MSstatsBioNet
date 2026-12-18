@@ -292,11 +292,15 @@ release and be removed in the one after.
 ## Internal changes
 
 * The JavaScript libraries of the `cytoscapeNetwork()` widget (Cytoscape.js,
-cytoscape-dagre, dagre, graphlib, html2canvas) are now bundled in
+cytoscape-dagre, dagre, html2canvas) are now bundled in
 `inst/htmlwidgets/lib/` in place of being loaded from unpkg.com and
 cdnjs.cloudflare.com, so the widget and the vignettes render without
 network access. Their MIT licenses are listed in
-`inst/htmlwidgets/lib/LICENSES.md`.
+`inst/htmlwidgets/lib/LICENSES.md`. The widget no longer loads graphlib
+separately, since the dagre bundle includes it, and leaves out html2canvas
+while knitr renders a document. Each vignette page with a widget is about
+370 KB smaller as a result; in R Markdown output, the *Export PNG* button
+saves the network but not the legend. htmltools is a new import.
 * `getSubnetworkFromIndra()` now runs through an internal INDRA backend
 object and the S4 generic `get_network()`, the first step toward supporting
 network databases other than INDRA.
