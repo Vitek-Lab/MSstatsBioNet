@@ -757,6 +757,35 @@ test_that("widget loads dagre (with bundled graphlib) before cytoscape-dagre and
     expect_true(any(grepl("Graph.prototype.setNode", bundle, fixed = TRUE)))
 })
 
+test_that("every bundled library ships its license notice, as the MIT License requires", {
+    # The MIT License requires the copyright notice in every copy.
+    # saveWidget(selfcontained = FALSE) copies only each dependency's src
+    # folder, so lib/LICENSES.md does not travel with it: each folder needs its
+    # own LICENSE. Self-contained pages inline only the script, so the script
+    # itself must carry a notice too (cytoscape-dagre.js has a banner added).
+    deps <- c(htmlwidgets::getDependency("cytoscapeNetwork", "MSstatsBioNet"),
+              list(MSstatsBioNet:::.html2canvas_dependency()))
+    deps <- Filter(function(dep) identical(dep$package, "MSstatsBioNet") &&
+                       startsWith(dep$src$file, "htmlwidgets/lib/"), deps)
+    expect_setequal(vapply(deps, `[[`, character(1), "name"),
+                    c("dagre", "cytoscape", "cytoscape-dagre", "html2canvas"))
+    for (dep in deps) {
+        dir <- system.file(dep$src$file, package = "MSstatsBioNet")
+        expect_true(file.exists(file.path(dir, "LICENSE")),
+                    label = paste0(dep$name, "/LICENSE exists"))
+        script <- readLines(file.path(dir, dep$script), n = 5, warn = FALSE)
+        expect_true(any(grepl("Copyright|\\(c\\) [0-9]{4}", script)),
+                    label = paste0(dep$name, " script carries a copyright notice"))
+    }
+
+    # The dagre bundle contains graphlib and lodash, whose notices must ship
+    # with it as well.
+    dagre_dir <- system.file("htmlwidgets/lib/dagre-0.8.5",
+                             package = "MSstatsBioNet")
+    expect_true(file.exists(file.path(dagre_dir, "LICENSE-graphlib")))
+    expect_true(file.exists(file.path(dagre_dir, "LICENSE-lodash")))
+})
+
 test_that("html2canvas is not a yaml dependency, so knitted pages can leave it out", {
     # Dependencies in cytoscapeNetwork.yaml are always included. html2canvas
     # (~200 KB) must be added per widget by .html2canvas_dependency() instead,
