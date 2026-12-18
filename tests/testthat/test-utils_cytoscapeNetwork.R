@@ -720,20 +720,68 @@ test_that(".buildElements passes evidence_url through to the widget edges", {
     expect_null(edge_data$evidenceLink)
 })
 
-test_that("cytoscapeNetwork adds html2canvas outside knitr", {
+# -- Widget JavaScript dependencies ------------------------------------------
+# The widget's JavaScript is vendored in inst/htmlwidgets/lib/ and trimmed so
+# that vignettes build offline (Bioconductor builders) and stay small: every
+# page with a widget inlines these libraries once.
+
+test_that("widget libraries load from local files, so vignettes render without network access", {
+    # pandoc inlines each dependency into self-contained HTML. A CDN URL makes
+    # every vignette build download it, which fails on offline builders.
+    deps <- htmlwidgets::getDependency("cytoscapeNetwork", "MSstatsBioNet")
+    for (dep in deps) {
+        expect_null(dep$src$href, label = paste0(dep$name, " src$href"))
+        expect_false(is.null(dep$src$file), label = paste0(dep$name, " has a local src"))
+        for (script in dep$script) {
+            expect_true(nzchar(system.file(dep$src$file, script,
+                                           package = dep$package)),
+                        label = paste0(dep$name, "/", script, " exists"))
+        }
+    }
+})
+
+test_that("widget loads dagre (with bundled graphlib) before cytoscape-dagre and no separate graphlib", {
+    # graphlib was dropped (~170 KB per page) because dagre.min.js 0.8.5 is the
+    # browser bundle that already contains it. If dagre is upgraded to a build
+    # without graphlib (e.g. @dagrejs/dagre 1.x), the layout fails at runtime,
+    # so check the bundle still defines graphlib's Graph.
+    deps <- htmlwidgets::getDependency("cytoscapeNetwork", "MSstatsBioNet")
+    dep_names <- vapply(deps, `[[`, character(1), "name")
+    expect_false("graphlib" %in% dep_names)
+    expect_lt(match("dagre", dep_names), match("cytoscape-dagre", dep_names))
+    expect_lt(match("cytoscape", dep_names), match("cytoscape-dagre", dep_names))
+
+    dagre <- deps[[match("dagre", dep_names)]]
+    bundle <- readLines(system.file(dagre$src$file, dagre$script,
+                                    package = "MSstatsBioNet"), warn = FALSE)
+    expect_true(any(grepl("Graph.prototype.setNode", bundle, fixed = TRUE)))
+})
+
+test_that("html2canvas is not a yaml dependency, so knitted pages can leave it out", {
+    # Dependencies in cytoscapeNetwork.yaml are always included. html2canvas
+    # (~200 KB) must be added per widget by .html2canvas_dependency() instead,
+    # or the knitr check below has no effect.
+    deps <- htmlwidgets::getDependency("cytoscapeNetwork", "MSstatsBioNet")
+    dep_names <- vapply(deps, `[[`, character(1), "name")
+    expect_false("html2canvas" %in% dep_names)
+})
+
+test_that("cytoscapeNetwork adds html2canvas outside knitr, so Export PNG also saves the legend", {
+    # In the RStudio Viewer, Shiny, and exportNetworkToHTML() the legend PNG
+    # export (drawn by html2canvas) must keep working.
     old <- options(knitr.in.progress = NULL)
     on.exit(options(old))
     widget <- cytoscapeNetwork(create_mock_nodes(), data.frame())
     dep_names <- vapply(widget$dependencies, `[[`, character(1), "name")
     expect_equal(dep_names, "html2canvas")
-    expect_true(file.exists(system.file(
-        widget$dependencies[[1]]$src$file,
-        widget$dependencies[[1]]$script,
-        package = "MSstatsBioNet"
-    )))
+    dep <- widget$dependencies[[1]]
+    expect_true(file.exists(system.file(dep$src$file, dep$script,
+                                        package = "MSstatsBioNet")))
 })
 
-test_that("cytoscapeNetwork leaves out html2canvas while knitting", {
+test_that("cytoscapeNetwork leaves out html2canvas while knitting, to keep vignette HTML small", {
+    # Self-contained R Markdown output inlines html2canvas (~200 KB) in every
+    # page with a widget; there the button exports the network only.
     old <- options(knitr.in.progress = TRUE)
     on.exit(options(old))
     widget <- cytoscapeNetwork(create_mock_nodes(), data.frame())
